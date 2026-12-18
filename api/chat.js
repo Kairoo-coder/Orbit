@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now } = req.body || {};
+    const { messages, now, memory } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -44,7 +44,8 @@ module.exports = async (req, res) => {
       role: m.role === "orbit" ? "orbit" : "user",
       text: String(m.text || "").slice(0, 2000),
     }));
-    const result = await askOrbit(trimmed, { now });
+    const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 40) : [];
+    const result = await askOrbit(trimmed, { now, memory: safeMemory });
     return res.status(200).json(result);
   } catch (e) {
     console.error(e);
