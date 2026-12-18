@@ -1,0 +1,1 @@
+{"name":"orbit","version":"1.0.0","description":"Orbit — brutally honest Gen Z parent-friend AI","main":"server.js","scripts":{"start":"node server.js"},"engines":{"node":">=18"}}
