@@ -1,0 +1,55 @@
+// Vercel serverless version of the chat endpoint, with a small shield:
+// - per-visitor rate limit, so one spammer can't burn the whole free quota
+// - caps on how much history/text each request can send to Gemini
+// - generic error messages (no raw Gemini errors shown to visitors)
+// Set GEMINI_API_KEY in Vercel > Project > Settings > Environment Variables.
+const { askOrbit } = require("../lib/orbit");
+
+// Best-effort in-memory limiter. Serverless instances reset, so this stops
+// bursts and casual spam rather than being a perfect wall — that's fine here.
+const hits = new Map(); // ip -> [timestamps]
+const LIMIT = 30; // messages
+const WINDOW_MS = 10 * 60 * 1000; // per 10 minutes
+
+function rateLimited(ip) {
+  const now = Date.now();
+  const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
+  recent.push(now);
+  hits.set(ip, recent);
+  if (hits.size > 5000) hits.clear(); // don't grow forever
+  return recent.length > LIMIT;
+}
+
+module.exports = async (req, res) => {
+  if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
+
+  const ip =
+    String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  if (rateLimited(ip)) {
+    return res.status(429).json({
+      error: "slow down. you've sent a lot of messages — give it a few minutes.",
+    });
+  }
+
+  try {
+    const { messages, now } = req.body || {};
+    if (!Array.isArray(messages) || messages.length === 0) {
+      return res.status(400).json({ error: "No messages sent." });
+    }
+    // Only the last 20 messages, each capped — enough for Orbit to
+    // cross-check your story, not enough to waste quota on huge payloads.
+    const trimmed = messages.slice(-20).map((m) => ({
+      role: m.role === "orbit" ? "orbit" : "user",
+      text: String(m.text || "").slice(0, 2000),
+    }));
+    const result = await askOrbit(trimmed, { now });
+    return res.status(200).json(result);
+  } catch (e) {
+    console.error(e);
+    return res.status(502).json({
+      error: "Orbit's brain hiccuped. Try again in a minute.",
+    });
+  }
+};
