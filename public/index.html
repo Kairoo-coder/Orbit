@@ -34,6 +34,15 @@
   .menu hr { border:none; border-top:1px solid #ffffff14; margin:6px 4px; }
   .menu .about { padding:10px 12px; color:#9a9aa5; font-size:12.5px; line-height:1.5; display:none; }
   .menu .about.show { display:block; }
+  .chat-list { max-height:240px; overflow-y:auto; display:none; padding:4px 0; }
+  .chat-list.show { display:block; }
+  .chat-item { display:flex; align-items:center; gap:6px; padding:9px 12px; border-radius:10px; cursor:pointer; font-size:13.5px; color:#d6d6de; }
+  .chat-item:hover { background:#ffffff12; }
+  .chat-item.active { background:#a78bfa26; color:#fff; }
+  .chat-item .title { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .chat-item .del { background:none; border:none; color:#fca5a5; cursor:pointer; font-size:14px; padding:2px 6px; }
+  .memory-box { padding:10px 12px; color:#c4b5fd; font-size:12.5px; line-height:1.6; display:none; max-height:200px; overflow-y:auto; }
+  .memory-box.show { display:block; }
   .logo { width:40px; height:40px; }
   header h1 { font-size:20px; letter-spacing:.2px; }
   header p { font-size:12px; color:#9a9aa5; }
@@ -89,12 +98,16 @@
   <button class="menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
   <div class="menu" id="menu">
     <button id="newChat">✦&ensp;New chat</button>
+    <button id="pastBtn">◷&ensp;Past chats</button>
+    <div class="chat-list" id="chatList"></div>
+    <button id="memoryBtn">🧠&ensp;Astra's memory</button>
+    <div class="memory-box" id="memoryBox"></div>
     <button id="shareBtn">↗&ensp;Share Astra</button>
     <hr>
     <button id="aboutBtn">◎&ensp;About Astra</button>
     <div class="about" id="aboutBox">Astra is your brutally honest Gen Z friend. He chats about anything, but if you're lying about homework, he will know 🤦‍♂️<br><br>Built by Naqaash · Kairoo-coder</div>
     <hr>
-    <button class="danger" id="clearBtn">✕&ensp;Clear chat history</button>
+    <button class="danger" id="clearBtn">✕&ensp;Delete this chat</button>
   </div>
 </header>
 
@@ -122,8 +135,28 @@ const wrap = document.getElementById('wrap');
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
-let history = JSON.parse(localStorage.getItem('orbit-history') || '[]');
 
+// ---- storage: multiple chats + long-term memory (this device) ----
+let chats = JSON.parse(localStorage.getItem('astra-chats') || '[]');
+let memory = JSON.parse(localStorage.getItem('astra-memory') || '[]');
+let activeId = localStorage.getItem('astra-active') || null;
+// migrate old single-history format
+const old = JSON.parse(localStorage.getItem('orbit-history') || '[]');
+if (!chats.length && old.length) {
+  chats = [{ id: 'c' + Date.now(), title: (old.find(m=>m.role==='user')?.text || 'Old chat').slice(0,42), messages: old, updated: Date.now() }];
+  localStorage.removeItem('orbit-history');
+}
+if (!chats.length) chats = [{ id: 'c' + Date.now(), title: 'New chat', messages: [], updated: Date.now() }];
+if (!chats.find(c => c.id === activeId)) activeId = chats[0].id;
+const active = () => chats.find(c => c.id === activeId);
+let history = active().messages;
+function save(){
+  active().messages = history.slice(-60); active().updated = Date.now();
+  chats.sort((a,b)=>b.updated-a.updated);
+  localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,30)));
+  localStorage.setItem('astra-active', activeId);
+  localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
+}
 function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
 function addUser(text){
   const d=document.createElement('div'); d.className='msg user'; d.textContent=text; wrap.appendChild(d); scrollDown();
@@ -142,36 +175,78 @@ function addOrbit(r){
   }
   wrap.appendChild(d); scrollDown();
 }
-if(history.length){
-  document.getElementById('greet').remove(); document.getElementById('chips').remove();
+function render(){
+  wrap.querySelectorAll('.msg').forEach(e=>e.remove());
+  const greet=document.getElementById('greet'), chips=document.getElementById('chips');
+  if(history.length){ greet?.remove(); chips?.remove(); }
   for(const m of history){ m.role==='user' ? addUser(m.text) : addOrbit(m); }
+  scrollDown();
 }
+render(); save();
 async function send(text){
   text=(text||'').trim(); if(!text) return;
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
-  addUser(text); history.push({role:'user', text});
+  if(!history.length) active().title = text.slice(0,42);
+  addUser(text); history.push({role:'user', text}); save();
   input.value=''; sendBtn.disabled=true;
   const t=document.createElement('div'); t.className='msg orbit typing'; t.textContent='Astra is judging…'; wrap.appendChild(t); scrollDown();
   try{
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history, now:new Date().toString()})});
+      body:JSON.stringify({messages:history, now:new Date().toString(), memory})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     addOrbit(data); history.push({role:'orbit', text:data.reply, ...data});
-  }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, verdict:'Tell whoever deployed me to check the API key.', badge:'CHECKS OUT', suspicion:0}); }
-  localStorage.setItem('orbit-history', JSON.stringify(history.slice(-40)));
+    if(Array.isArray(data.remember)){
+      for(const f of data.remember){
+        if(f && !memory.some(m=>m.toLowerCase()===String(f).toLowerCase())) memory.push(String(f));
+      }
+    }
+  }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, verdict:'Try again in a minute.', badge:'CHECKS OUT', suspicion:0}); }
+  save();
   sendBtn.disabled=false; input.focus();
 }
 document.getElementById('form').addEventListener('submit', e=>{e.preventDefault(); send(input.value);});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>send(c.textContent)));
 
-// menu
+// ---- menu: past chats, delete, memory ----
 const menu=document.getElementById('menu');
 document.getElementById('menuBtn').addEventListener('click',e=>{e.stopPropagation();menu.classList.toggle('open');});
 document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.classList.remove('open');});
-function resetChat(){localStorage.removeItem('orbit-history');location.reload();}
-document.getElementById('newChat').addEventListener('click',resetChat);
-document.getElementById('clearBtn').addEventListener('click',resetChat);
+function renderChatList(){
+  const list=document.getElementById('chatList'); list.innerHTML='';
+  if(!chats.length){ list.innerHTML='<div class="chat-item">No past chats yet</div>'; return; }
+  for(const c of chats){
+    const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
+    const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
+    const del=document.createElement('button'); del.className='del'; del.textContent='✕'; del.title='Delete chat';
+    row.addEventListener('click',()=>{ activeId=c.id; history=active().messages; save(); location.reload(); });
+    del.addEventListener('click',e=>{ e.stopPropagation(); deleteChat(c.id); });
+    row.append(title,del); list.appendChild(row);
+  }
+}
+function deleteChat(id){
+  chats = chats.filter(c=>c.id!==id);
+  if(!chats.length) chats=[{id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()}];
+  if(activeId===id) activeId=chats[0].id;
+  history=active().messages; save(); location.reload();
+}
+document.getElementById('pastBtn').addEventListener('click',()=>{
+  renderChatList(); document.getElementById('chatList').classList.toggle('show');
+});
+document.getElementById('memoryBtn').addEventListener('click',()=>{
+  const box=document.getElementById('memoryBox');
+  box.innerHTML = memory.length
+    ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#fca5a5;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
+    : 'Astra doesn\'t know you yet. Chat with him and he\'ll remember what matters 🧠';
+  box.classList.toggle('show');
+  const wipe=document.getElementById('wipeMemory');
+  if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Astra forgot everything 🥀'; });
+});
+document.getElementById('newChat').addEventListener('click',()=>{
+  const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()};
+  chats.unshift(c); activeId=c.id; history=c.messages; save(); location.reload();
+});
+document.getElementById('clearBtn').addEventListener('click',()=>deleteChat(activeId));
 document.getElementById('aboutBtn').addEventListener('click',()=>document.getElementById('aboutBox').classList.toggle('show'));
 document.getElementById('shareBtn').addEventListener('click',async()=>{
   const data={title:'Astra',text:'I made an AI called Astra ✨ brutally honest Gen Z friend, try lying to him about homework',url:location.href};
