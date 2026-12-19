@@ -597,6 +597,23 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .doc-actions{border-top:1px solid var(--line)}
   .doc-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px}
   .doc-btn:hover{background:var(--hover);border-color:var(--accent);transform:none}
+  /* voice talk-back */
+  .speak-row{display:flex;align-items:center;gap:8px;margin-top:8px}
+  .speak-btn{display:inline-flex;align-items:center;gap:7px;background:transparent;border:1px solid var(--line);
+    color:var(--mut);border-radius:999px;padding:5px 12px 5px 10px;font:inherit;font-size:12.5px;font-weight:550;
+    cursor:pointer;transition:border-color .15s,color .15s,background .15s}
+  .speak-btn:hover:not(:disabled){background:var(--hover);color:var(--ink);border-color:var(--accent)}
+  .speak-btn:disabled{opacity:.45;cursor:not-allowed}
+  .speak-btn .speak-icon{font-size:13px;line-height:1}
+  .speak-btn .eq{display:none;align-items:flex-end;gap:2px;height:12px}
+  .speak-btn .eq i{display:block;width:3px;border-radius:2px;background:var(--accent);height:4px}
+  .speak-btn.speaking{color:var(--accent);border-color:var(--accent);background:var(--hover)}
+  .speak-btn.speaking .eq{display:inline-flex}
+  .speak-btn.speaking .eq i{animation:vex-eq .7s ease-in-out infinite}
+  .speak-btn.speaking .eq i:nth-child(2){animation-delay:.18s}
+  .speak-btn.speaking .eq i:nth-child(3){animation-delay:.36s}
+  @keyframes vex-eq{0%,100%{height:4px}50%{height:12px}}
+  @media (prefers-reduced-motion:reduce){.speak-btn.speaking .eq i{animation:none;height:8px}}
   @media (max-width:760px){#chat{padding:20px 14px 24px}.wrap{gap:24px}.greet{margin-top:7vh}
     header{padding:12px 14px}form{padding:8px 10px 6px}.chips{grid-template-columns:1fr 1fr}}
 </style>
@@ -683,6 +700,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   <div class="side-footer">
     <div class="auth-box" id="authBox" hidden></div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode">🌙&ensp;Dark mode</button>
+    <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies">🔊&ensp;Auto-speak: Off</button>
     <button class="side-btn" id="installBtn" hidden>⬇&ensp;Install Vex</button>
     <button class="side-btn" id="shareBtn">↗&ensp;Share Vex</button>
     <button class="side-btn" id="aboutBtn">◎&ensp;About Vex</button>
@@ -1032,6 +1050,210 @@ function buildDocCard(rawDoc){
   card.append(head, body, actions);
   return card;
 }
+
+// ---- voice talk-back: Vex speaks his replies (speechSynthesis) ----
+// Speaker button on every Vex reply; tap again to stop. Optional
+// auto-speak (sidebar toggle, persisted, DEFAULT OFF) speaks each fresh
+// reply as it arrives — never history re-renders. Everything fails safe:
+// no speechSynthesis (old browser / blocked) = buttons disabled, chat
+// completely unaffected. No server, no quota, voice is on-device.
+const voiceSupported = (()=>{ try{
+  return 'speechSynthesis' in window && typeof SpeechSynthesisUtterance !== 'undefined';
+}catch(e){ return false; } })();
+let autoSpeak = false;
+try{ autoSpeak = voiceSupported && localStorage.getItem('vex-auto-speak') === '1'; }catch(e){}
+let speakingBtn = null;      // the button whose reply is currently speaking
+let speakSession = 0;        // bumped on every stop/start: stale onend ignored
+let speakKeepAlive = null;   // Chrome pauses long utterances; resume() nudges it
+let cachedVoice = null;
+
+function pickVoice(){
+  if(!voiceSupported) return null;
+  let voices = [];
+  try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){}
+  if(!voices.length) return cachedVoice;
+  const score = v => {
+    const name = String(v.name || ''), lang = String(v.lang || '').toLowerCase().replace('_','-');
+    if(!lang.startsWith('en')) return -1000;
+    let n = 0;
+    if(lang === 'en-us') n += 30; else if(lang === 'en-gb') n += 26; else n += 14;
+    // Natural / neural voices sound human; novelty & robotic ones don't.
+    if(/natural|neural|premium|enhanced/i.test(name)) n += 60;
+    if(/google us english/i.test(name)) n += 55;
+    if(/google uk english/i.test(name)) n += 50;
+    if(/microsoft (aria|jenny|guy|christopher|eric|ryan|sonia|libby)/i.test(name)) n += 48;
+    if(/\b(samantha|daniel|karen|moira|tessa|fiona|serena|alex|zira|david|mark)\b/i.test(name)) n += 40;
+    if(/online/i.test(name)) n += 18;
+    if(v.default) n += 8;
+    if(/espeak|festival|robot|whisper|zarvox|trinoids|bells|bad news|good news|organ|cellos/i.test(name)) n -= 80;
+    return n;
+  };
+  const best = voices.slice().sort((a,b)=>score(b)-score(a))[0];
+  cachedVoice = (best && score(best) > -1000) ? best : (voices.find(v=>v.default) || voices[0] || null);
+  return cachedVoice;
+}
+if(voiceSupported){
+  try{
+    pickVoice(); // voices often load async; warm the cache + refresh on arrival
+    if(window.speechSynthesis.addEventListener)
+      window.speechSynthesis.addEventListener('voiceschanged', pickVoice);
+    else window.speechSynthesis.onvoiceschanged = pickVoice;
+  }catch(e){}
+}
+
+function cleanSpeechText(text){
+  let t = decodeEntities(String(text || ''));
+  t = t
+    .replace(/```[\s\S]*?```/g, ' ')                 // never read code blocks aloud
+    .replace(/!\[[^\]]*\]\([^)]*\)/g, ' ')           // markdown images
+    .replace(/\[([^\]]+)\]\([^)]*\)/g, '$1')         // links -> their text
+    .replace(/https?:\/\/\S+/g, ' link ')             // bare URLs
+    .replace(/<[^>]+>/g, ' ')                        // stray HTML tags
+    .replace(/^#{1,6}\s+/gm, '')                     // headings
+    .replace(/^\s*>\s?/gm, '')                       // blockquotes
+    .replace(/^\s*(?:[-*+]|\d+[.)])\s+/gm, '')       // list markers
+    .replace(/(\*\*|__)(.*?)\1/g, '$2')              // bold
+    .replace(/(\*|_)(.*?)\1/g, '$2')                 // italic
+    .replace(/~~(.*?)~~/g, '$1')                     // strikethrough
+    .replace(/`([^`]*)`/g, '$1')                     // inline code -> words only
+    .replace(/\|/g, ', ')                            // table pipes
+    .replace(/&/g, ' and ')
+    // Emoji, pictographs, dingbats, flags, skin tones, ZWJ/variation marks:
+    .replace(/[\p{Extended_Pictographic}\p{Regional_Indicator}\u{1F3FB}-\u{1F3FF}\uFE0F\u200D\u20E3]/gu, ' ')
+    .replace(/[✦✧★☆◆◇●○■□▪▸▍•·→←↑↓✓✔✕✖⬇↗◎🧠]/g, ' ')
+    .replace(/\s+([,.!?;:])/g, '$1')
+    .replace(/\s+/g, ' ')
+    .trim();
+  return t;
+}
+function speechChunks(t){
+  // Short utterances dodge Chrome's long-utterance cutoff.
+  const parts = t.match(/[^.!?…]+[.!?…]+["')\]]*\s*|[^.!?…]+$/g) || [t];
+  const chunks = [];
+  for(let p of parts){
+    p = p.trim(); if(!p) continue;
+    while(p.length > 180){
+      let cut = p.lastIndexOf(' ', 180); if(cut < 60) cut = 180;
+      chunks.push(p.slice(0, cut).trim()); p = p.slice(cut).trim();
+    }
+    if(p) chunks.push(p);
+  }
+  return chunks.length ? chunks : [t];
+}
+function setSpeakingUI(btn, on){
+  if(!btn) return;
+  btn.classList.toggle('speaking', !!on);
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.setAttribute('aria-label', on ? 'Stop speaking' : 'Listen to this reply');
+  btn.title = on ? 'Stop' : 'Listen';
+  const icon = btn.querySelector('.speak-icon'), label = btn.querySelector('.speak-label');
+  if(icon) icon.textContent = on ? '⏹' : '🔊';
+  if(label) label.textContent = on ? 'Speaking… tap to stop' : 'Listen';
+}
+function stopSpeaking(){
+  speakSession++;
+  if(speakKeepAlive){ clearInterval(speakKeepAlive); speakKeepAlive = null; }
+  if(speakingBtn){ setSpeakingUI(speakingBtn, false); speakingBtn = null; }
+  if(voiceSupported){ try{ window.speechSynthesis.cancel(); }catch(e){} }
+}
+function speakReply(text, btn){
+  if(!voiceSupported) return false;
+  // Tap the speaking reply's button again = stop (toggle).
+  if(btn && speakingBtn === btn){ stopSpeaking(); return true; }
+  const clean = cleanSpeechText(text);
+  if(!clean) return false;
+  stopSpeaking();                       // one voice at a time
+  const session = ++speakSession;
+  const voice = pickVoice();
+  const chunks = speechChunks(clean);
+  let remaining = chunks.length;
+  speakingBtn = btn || null;
+  setSpeakingUI(speakingBtn, true);
+  const finishOne = () => {
+    if(session !== speakSession) return;   // superseded / stopped: ignore
+    if(--remaining <= 0){
+      if(speakKeepAlive){ clearInterval(speakKeepAlive); speakKeepAlive = null; }
+      setSpeakingUI(speakingBtn, false); speakingBtn = null;
+    }
+  };
+  try{
+    for(const chunk of chunks){
+      const u = new SpeechSynthesisUtterance(chunk);
+      if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
+      u.rate = 1.02; u.pitch = 0.98; u.volume = 1;
+      u.onend = finishOne;
+      u.onerror = finishOne;   // incl. interrupted/canceled: UI always resets
+      window.speechSynthesis.speak(u);
+    }
+    // Chrome desktop bug: speech silently pauses after ~15s. Nudge it.
+    speakKeepAlive = setInterval(()=>{
+      if(session !== speakSession){ clearInterval(speakKeepAlive); speakKeepAlive = null; return; }
+      try{
+        if(window.speechSynthesis.speaking && !window.speechSynthesis.paused)
+          window.speechSynthesis.resume();
+      }catch(e){}
+    }, 5000);
+    return true;
+  }catch(e){
+    if(session === speakSession){ setSpeakingUI(speakingBtn, false); speakingBtn = null; }
+    return false;
+  }
+}
+function makeSpeakButton(fullText){
+  if(!cleanSpeechText(fullText)) return null;   // image-only etc.: nothing to say
+  const row = document.createElement('div'); row.className = 'speak-row';
+  const btn = document.createElement('button');
+  btn.type = 'button'; btn.className = 'speak-btn';
+  btn.setAttribute('aria-pressed', 'false');
+  const icon = document.createElement('span'); icon.className = 'speak-icon'; icon.setAttribute('aria-hidden','true');
+  const label = document.createElement('span'); label.className = 'speak-label';
+  const eq = document.createElement('span'); eq.className = 'eq'; eq.setAttribute('aria-hidden','true');
+  eq.append(document.createElement('i'), document.createElement('i'), document.createElement('i'));
+  btn.append(icon, label, eq);
+  if(!voiceSupported){
+    btn.disabled = true;
+    icon.textContent = '🔇'; label.textContent = 'Voice unavailable';
+    btn.title = 'Voice not supported in this browser';
+    btn.setAttribute('aria-label', 'Voice not supported in this browser');
+  } else {
+    icon.textContent = '🔊'; label.textContent = 'Listen';
+    btn.title = 'Listen'; btn.setAttribute('aria-label', 'Listen to this reply');
+    btn.addEventListener('click', e=>{ e.stopPropagation(); speakReply(fullText, btn); });
+  }
+  row.appendChild(btn);
+  return row;
+}
+// Auto-speak toggle: persisted, default off, stops speech when turned off.
+function applyAutoSpeak(save){
+  const b = document.getElementById('autoSpeakBtn');
+  if(b){
+    if(!voiceSupported){
+      b.disabled = true; b.innerHTML = '🔇&ensp;Voice unavailable';
+      b.title = 'Voice not supported in this browser';
+      b.setAttribute('aria-pressed', 'false');
+    } else {
+      b.innerHTML = autoSpeak ? '🔊&ensp;Auto-speak: On' : '🔊&ensp;Auto-speak: Off';
+      b.setAttribute('aria-pressed', autoSpeak ? 'true' : 'false');
+    }
+  }
+  if(save){ try{ localStorage.setItem('vex-auto-speak', autoSpeak ? '1' : '0'); }catch(e){} }
+}
+applyAutoSpeak(false);
+document.getElementById('autoSpeakBtn')?.addEventListener('click', ()=>{
+  if(!voiceSupported) return;
+  autoSpeak = !autoSpeak;
+  applyAutoSpeak(true);
+  if(autoSpeak){
+    // Prime speech inside this tap so iOS/Safari allows later auto-speak.
+    try{
+      const u = new SpeechSynthesisUtterance(' ');
+      u.volume = 0; const v = pickVoice(); if(v){ u.voice = v; u.lang = v.lang; }
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  } else stopSpeaking();
+});
+window.addEventListener('pagehide', stopSpeaking);
+
 function addOrbit(r, stream){
   const d=document.createElement('div'); d.className='msg orbit';
   const cls = r.badge==='CAUGHT YOU' ? 'b-caught' : r.badge==='NOT BUYING IT' ? 'b-sus' : 'b-ok';
@@ -1062,6 +1284,8 @@ function addOrbit(r, stream){
     d.appendChild(gone);
   }
   d.appendChild(body);
+  const speakRow = makeSpeakButton(fullText);
+  if(speakRow) d.appendChild(speakRow);
   // Document card (if Vex made one). Stored in history, so it
   // re-renders with copy/download/print on every visit.
   try{
@@ -1074,8 +1298,11 @@ function addOrbit(r, stream){
   if(!stream || reduced || !fullText){
     textNode.data = fullText;
     scrollDown();
+    if(stream && autoSpeak && fullText)
+      speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
     return;
   }
+  if(autoSpeak) speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
 
   // Typewriter reveal: badge is already visible, reply text streams in.
   d.classList.add('streaming');
@@ -1561,7 +1788,7 @@ async function send(text){
   addUser(text, img ? img.dataUrl : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
   history.push({role:'user', text: img ? '[image] ' + text : text}); save(); renderChatList();
-  input.value=''; clearPendingImage(); sendBtn.disabled=true; blurInputOnTouch();
+  input.value=''; clearPendingImage(); sendBtn.disabled=true; blurInputOnTouch(); stopSpeaking();
   // Gmail/Calendar ask but that service is not connected: answer
   // locally (no quota spent, no pretending) and point at that
   // service's own Connect button. Asking about Calendar never
@@ -1729,6 +1956,7 @@ if(!SpeechRec){
   let rec=null, listening=false;
   micBtn.addEventListener('click',()=>{
     if(listening){ rec && rec.stop(); return; }
+    stopSpeaking();
     rec=new SpeechRec();
     rec.lang=navigator.language||'en-US';
     rec.interimResults=true; rec.continuous=false;
