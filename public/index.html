@@ -158,7 +158,7 @@
     transition:opacity .45s ease, visibility 0s linear .45s;
     /* CSS-only fallback: even if every script fails, the splash
        fades itself away and stops intercepting taps. */
-    animation:splashAutoHide .35s ease 2s forwards; }
+    animation:splashAutoHide .35s ease 3.5s forwards; }
   #splash.splash-done { opacity:0; visibility:hidden; pointer-events:none; }
   @keyframes splashAutoHide {
     from { pointer-events:none; }
@@ -242,7 +242,7 @@
     .splash-dots span { animation:none !important; }
     .splash-name, .splash-name span, .splash-tagline { opacity:1; }
     #splash { transition:opacity .15s ease, visibility 0s linear .15s;
-      animation:splashAutoHide .15s ease 2s forwards; }
+      animation:splashAutoHide .15s ease 3.5s forwards; }
   }
 
   @media (max-width: 760px) {
@@ -310,8 +310,8 @@
   try {
     reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) {}
-  var minShow = reduced ? 350 : 1200;
-  var maxShow = 2000;
+  var minShow = reduced ? 600 : 2600;
+  var maxShow = 3500;
   var ready = document.readyState !== 'loading';
   var hidden = false;
   function hide() {

@@ -1,6 +1,6 @@
 // Astra service worker — cache the app shell, NEVER cache the API.
 // Bump CACHE_VERSION whenever the shell changes so installed apps update.
-const CACHE_VERSION = 'astra-v1';
+const CACHE_VERSION = 'astra-v2';
 const SHELL = [
   '/',
   '/index.html',
