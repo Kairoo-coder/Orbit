@@ -113,6 +113,17 @@
   .verdict { margin-top:10px; border:1px solid #ffffff1f; border-left:3px solid #a78bfa;
     background:#ffffff08; border-radius:12px; padding:10px 14px; font-size:14px; }
   .verdict b { color:#c4b5fd; font-size:11px; letter-spacing:.8px; display:block; margin-bottom:3px; }
+
+  /* streaming-feel typewriter reveal */
+  .stream-cursor { color:#a78bfa; animation:streamBlink .7s steps(1) infinite; }
+  @keyframes streamBlink { 0%,55%{opacity:1} 56%,100%{opacity:0} }
+  .verdict.pending { opacity:0; transform:translateY(6px); }
+  .verdict.show { opacity:1; transform:none; transition:opacity .45s ease, transform .45s ease; }
+  .msg.orbit.streaming { cursor:pointer; }
+  @media (prefers-reduced-motion: reduce){
+    .stream-cursor{animation:none}
+    .verdict.show{transition:none}
+  }
   .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:2vh; }
   .chip { background:#171126b8; border:1px solid #ffffff1f; color:#ece8fb; border-radius:18px;
     padding:16px; cursor:pointer; font-size:14.5px; text-align:left; line-height:1.45; backdrop-filter:blur(8px); }
@@ -452,19 +463,67 @@ function addUser(text, imgSrc){
   if(imgSrc){ const im=document.createElement('img'); im.src=imgSrc; im.alt='Sent image'; d.appendChild(im); }
   d.appendChild(document.createTextNode(text)); wrap.appendChild(d); scrollDown();
 }
-function addOrbit(r){
+function addOrbit(r, stream){
   const d=document.createElement('div'); d.className='msg orbit';
   const cls = r.badge==='CAUGHT YOU' ? 'b-caught' : r.badge==='NOT BUYING IT' ? 'b-sus' : 'b-ok';
   const badge=document.createElement('span'); badge.className='badge '+cls;
   badge.textContent = r.badge + (r.badge!=='CHECKS OUT' ? ' · suspicion '+r.suspicion+'%' : '');
-  const body=document.createElement('div'); body.textContent=r.reply;
+  const fullText = String(r.reply || r.text || '');
+  const body=document.createElement('div');
+  const textNode=document.createTextNode('');
+  body.appendChild(textNode);
   d.append(badge, body);
+  let verdictEl=null;
   if(r.verdict){
-    const v=document.createElement('div'); v.className='verdict';
+    verdictEl=document.createElement('div'); verdictEl.className='verdict';
     const b=document.createElement('b'); b.textContent='VERDICT — DO THIS';
-    v.append(b, document.createTextNode(r.verdict)); d.appendChild(v);
+    verdictEl.append(b, document.createTextNode(r.verdict)); d.appendChild(verdictEl);
   }
   wrap.appendChild(d); scrollDown();
+
+  const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if(!stream || reduced || !fullText){
+    textNode.data = fullText;
+    if(verdictEl) verdictEl.classList.add('show');
+    scrollDown();
+    return;
+  }
+
+  // Typewriter reveal: badge is already visible, verdict fades in at the end.
+  if(verdictEl) verdictEl.classList.add('pending');
+  d.classList.add('streaming');
+  d.title = 'Tap to show full reply';
+  const cursor=document.createElement('span');
+  cursor.className='stream-cursor'; cursor.textContent='▍';
+  cursor.setAttribute('aria-hidden','true');
+  body.appendChild(cursor);
+
+  const tokens = fullText.match(/\S+\s*/g) || [fullText];
+  // ~18ms per word (2-word chunks every 36ms), scaling chunk size so
+  // even long replies finish within ~2.5s.
+  const chunk = Math.max(2, Math.ceil(tokens.length / 70));
+  let i = 0, done = false, timer = null;
+  function nearBottom(){
+    return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 180;
+  }
+  function finish(){
+    if(done) return;
+    done = true;
+    if(timer) clearInterval(timer);
+    textNode.data = fullText;
+    cursor.remove();
+    d.classList.remove('streaming');
+    d.removeAttribute('title');
+    if(verdictEl){ verdictEl.classList.remove('pending'); verdictEl.classList.add('show'); }
+    if(nearBottom()) scrollDown();
+  }
+  d.addEventListener('click', finish);
+  timer = setInterval(()=>{
+    i = Math.min(tokens.length, i + chunk);
+    textNode.data = tokens.slice(0, i).join('');
+    if(nearBottom()) scrollDown();
+    if(i >= tokens.length) finish();
+  }, 36);
 }
 function render(){
   wrap.querySelectorAll('.msg').forEach(e=>e.remove());
@@ -491,14 +550,14 @@ async function send(text){
       body:JSON.stringify({messages:history, now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
-    addOrbit(data); history.push({role:'orbit', text:data.reply, ...data});
+    addOrbit(data, true); history.push({role:'orbit', text:data.reply, ...data});
     if(Array.isArray(data.remember)){
       for(const f of data.remember){
         if(f && !memory.some(m=>m.toLowerCase()===String(f).toLowerCase())) memory.push(String(f));
       }
       renderMemory();
     }
-  }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, verdict:'Try again in a minute.', badge:'CHECKS OUT', suspicion:0}); }
+  }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, verdict:'Try again in a minute.', badge:'CHECKS OUT', suspicion:0}, true); }
   save(); renderChatList();
   sendBtn.disabled=false; input.focus();
 }
