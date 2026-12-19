@@ -345,6 +345,11 @@
   .auth-sync{font-size:11px;color:#86efac;margin-top:2px}
   .signout-btn{background:none;border:1px solid #ffffff2e;color:#e9e4ff;border-radius:999px;padding:6px 10px;font-size:12px;cursor:pointer;flex:none}
   .signout-btn:hover{background:#ffffff14}
+  .apps-btn{display:flex;width:100%;align-items:center;justify-content:center;gap:8px;margin-top:10px;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:1px solid #38bdf888;border-radius:10px;padding:9px 12px;font-size:13px;font-weight:700;cursor:pointer}
+  .apps-btn:hover{border-color:#38bdf8;box-shadow:0 8px 22px #7c3aed44}
+  .apps-btn:disabled{opacity:.55;cursor:wait}
+  .apps-status{margin-top:10px;font-size:12px;color:#4ade80;text-align:center;line-height:1.45}
+  .apps-disconnect{display:block;margin:6px auto 0;background:none;border:none;color:#9a9aa3;font-size:11.5px;cursor:pointer;text-decoration:underline}
 
   /* ---- documents ---- */
   .doc-card{margin:12px 0 4px;max-width:min(680px,100%);background:linear-gradient(180deg,#1e1738f2,#171126f2);
@@ -573,6 +578,7 @@
       <button class="chip">I’m drained, I can’t study tonight</button>
       <button class="chip">Just give me the homework answers</button>
       <button class="chip">Write me a document: a cover letter for a coding internship</button>
+      <button class="chip">Check my Gmail and my calendar — anything important?</button>
     </div>
   </div></div>
 
@@ -878,6 +884,147 @@ function render(){
   for(const m of history){ m.role==='user' ? addUser(m.text) : addOrbit(m); }
   scrollDown();
 }
+
+// ---- Gmail + Calendar (read-only, opt-in) ----
+// Normal Google sign-in asks for NO Gmail/Calendar access. Only the
+// "Connect Gmail + Calendar" button re-auths with the two read-only
+// scopes. The Google provider token is kept in sessionStorage ONLY
+// (this tab, gone when the tab closes) — never localStorage, never
+// sent to Vex's server. The browser fetches small metadata summaries
+// itself and sends only those summaries in the chat payload.
+const GOOGLE_APPS_SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
+const APPS_TOKEN_KEY = 'vex-google-provider-token';
+const APPS_PENDING_KEY = 'vex-google-apps-pending';
+function appsStorageGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function appsStorageSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
+function appsStorageRemove(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+function googleAppsToken(){ return appsStorageGet(APPS_TOKEN_KEY) || null; }
+function isGoogleAppsConnected(){ return !!googleAppsToken(); }
+function clearGoogleApps(){
+  appsStorageRemove(APPS_TOKEN_KEY);
+  appsStorageRemove(APPS_PENDING_KEY);
+}
+// Called with every Supabase session. Only a token that arrives right
+// after the Connect button (pending flag set) is stored — a normal
+// sign-in token has no Gmail/Calendar scopes and must not be treated
+// as connected.
+function captureGoogleAppsToken(session){
+  try{
+    if(session && session.provider_token && appsStorageGet(APPS_PENDING_KEY)){
+      appsStorageSet(APPS_TOKEN_KEY, session.provider_token);
+      appsStorageRemove(APPS_PENDING_KEY);
+    }
+  }catch(e){}
+}
+async function connectGoogleApps(btn){
+  if(!sb) return;
+  if(btn) btn.disabled = true;
+  appsStorageSet(APPS_PENDING_KEY, '1');
+  try{
+    const {error} = await sb.auth.signInWithOAuth({
+      provider: 'google',
+      options: {
+        redirectTo: location.origin + location.pathname,
+        scopes: GOOGLE_APPS_SCOPES,
+        queryParams: { access_type: 'offline', prompt: 'consent' }
+      }
+    });
+    if(error) throw error;
+  }catch(e){
+    appsStorageRemove(APPS_PENDING_KEY);
+    if(btn) btn.disabled = false;
+    alert('Connecting Gmail + Calendar failed — try again in a bit 🤦‍♂️');
+  }
+}
+const GMAIL_INTENT_RE = /\b(gmail|inbox|unread|e-?mails?)\b/i;
+const GMAIL_WRITE_RE = /\b(write|draft|compose|send|reply to|respond to)\b[^.]{0,40}\b(e-?mail|letter|message)\b/i;
+function wantsGmail(text){
+  const t = String(text || '');
+  return GMAIL_INTENT_RE.test(t) && !GMAIL_WRITE_RE.test(t);
+}
+const CALENDAR_INTENT_RE = /\b(calendar|agenda|appointments?|my schedule|schedule (?:today|tomorrow|this week)|what(?:'s| is) on (?:today|tomorrow|this week|my calendar|my schedule)|events? (?:today|tomorrow|this week|coming up)|upcoming events?|meetings? (?:today|tomorrow|this week))\b/i;
+function wantsCalendar(text){
+  return CALENDAR_INTENT_RE.test(String(text || ''));
+}
+async function googleApiFetch(url){
+  const token = googleAppsToken();
+  if(!token) { const e = new Error('not connected'); e.code = 'NOT_CONNECTED'; throw e; }
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 12000);
+  let res;
+  try{
+    res = await fetch(url, { headers: { Authorization: 'Bearer ' + token }, signal: controller.signal });
+  } finally { clearTimeout(timer); }
+  if(res.status === 401 || res.status === 403){
+    // Token expired or scopes not granted: forget it so the sidebar
+    // shows Connect again instead of failing silently forever.
+    clearGoogleApps();
+    try{ renderAuth(); }catch(e){}
+    const e = new Error('google auth refused'); e.code = 'AUTH'; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error('google api error'); e.code = 'HTTP'; e.status = res.status; throw e; }
+  return res.json();
+}
+// Returns {items:[...]} on success (possibly empty) or {error:true}.
+// Never throws — Gmail must never break chat.
+async function fetchGmailContext(){
+  try{
+    const q = encodeURIComponent('newer_than:14d');
+    const list = await googleApiFetch(
+      'https://gmail.googleapis.com/gmail/v1/users/me/messages?maxResults=10&q=' + q);
+    const ids = (Array.isArray(list.messages) ? list.messages : [])
+      .map(m=>m && m.id).filter(Boolean).slice(0,10);
+    const settled = await Promise.allSettled(ids.map(id =>
+      googleApiFetch('https://gmail.googleapis.com/gmail/v1/users/me/messages/' +
+        encodeURIComponent(id) +
+        '?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date')));
+    const items = [];
+    for(const r of settled){
+      if(r.status !== 'fulfilled' || !r.value) continue;
+      const msg = r.value;
+      const headers = {};
+      const raw = (msg.payload && Array.isArray(msg.payload.headers)) ? msg.payload.headers : [];
+      for(const h of raw){ if(h && h.name) headers[String(h.name).toLowerCase()] = String(h.value || ''); }
+      items.push({
+        from: (headers.from || '').slice(0,200),
+        subject: (headers.subject || '').slice(0,200),
+        date: (headers.date || '').slice(0,80),
+        snippet: String(msg.snippet || '').slice(0,300),
+        unread: Array.isArray(msg.labelIds) && msg.labelIds.includes('UNREAD')
+      });
+    }
+    return { items };
+  }catch(e){ return { error: true }; }
+}
+async function fetchCalendarContext(){
+  try{
+    const now = new Date();
+    const later = new Date(now.getTime() + 7 * 24 * 60 * 60 * 1000);
+    const params = new URLSearchParams({
+      timeMin: now.toISOString(),
+      timeMax: later.toISOString(),
+      singleEvents: 'true',
+      orderBy: 'startTime',
+      maxResults: '20'
+    });
+    const data = await googleApiFetch(
+      'https://www.googleapis.com/calendar/v3/calendars/primary/events?' + params.toString());
+    const items = (Array.isArray(data.items) ? data.items : []).slice(0,20).map(ev=>{
+      const start = (ev && ev.start) || {};
+      const end = (ev && ev.end) || {};
+      return {
+        summary: String((ev && ev.summary) || '').slice(0,200),
+        start: String(start.dateTime || start.date || '').slice(0,80),
+        end: String(end.dateTime || end.date || '').slice(0,80),
+        location: String((ev && ev.location) || '').slice(0,200),
+        description: String((ev && ev.description) || '').slice(0,300),
+        allDay: !start.dateTime && !!start.date
+      };
+    }).filter(e=>e.summary || e.start);
+    return { items };
+  }catch(e){ return { error: true }; }
+}
+
 let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 async function send(text){
   text=(text||'').trim();
@@ -890,16 +1037,45 @@ async function send(text){
   // History stores a placeholder, never full base64 (localStorage would blow up).
   history.push({role:'user', text: img ? '[image] ' + text : text}); save(); renderChatList();
   input.value=''; clearPendingImage(); sendBtn.disabled=true;
+  // Gmail/Calendar ask but not connected: answer locally (no quota
+  // spent, no pretending) and point at the Connect button.
+  const askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  if((askGmail || askCalendar) && !isGoogleAppsConnected()){
+    const what = askGmail && askCalendar ? 'Gmail and calendar' : askGmail ? 'Gmail' : 'calendar';
+    const reply = currentUser
+      ? 'nah I can’t see your ' + what + ' yet 🤦‍♂️ tap Connect Gmail + Calendar in the sidebar (read-only, I can’t send or change anything), then ask me again.'
+      : 'nah I can’t see your ' + what + ' yet 🤦‍♂️ sign in with Google first, then tap Connect Gmail + Calendar in the sidebar (read-only), then ask me again.';
+    addOrbit({reply, badge:'CHECKS OUT', suspicion:0}, true);
+    history.push({role:'orbit', text:reply, reply, badge:'CHECKS OUT', suspicion:0});
+    save(); renderChatList();
+    sendBtn.disabled=false; input.focus();
+    return;
+  }
   const creating=/\b(draw|sketch|paint|illustrate|generate|create|make|design)\b[^.]{0,60}\b(image|picture|photo|drawing|art|illustration|painting|poster|wallpaper|logo|avatar|meme)\b/i.test(text)
     || /^\s*(draw|sketch|paint|illustrate)\s+/i.test(text);
   const writing=/\b(write|create|draft|make|compose|prepare|generate)\b[^.]{0,60}\b(document|essay|letter|cover letter|notes?|report|speech|cv|resume|plan|proposal|article|story|poem|script|application)\b/i.test(text);
   const t=document.createElement('div'); t.className='msg orbit typing'; t.setAttribute('role','status');
   t.setAttribute('aria-label', creating ? 'Vex is creating your image' : writing ? 'Vex is writing your document' : 'Vex is thinking');
-  t.innerHTML=(creating ? '🎨 Vex is creating' : writing ? '📝 Vex is writing' : 'Vex is thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  const checking = askGmail && askCalendar ? '📧🗓️ Vex is checking your Gmail + calendar'
+    : askGmail ? '📧 Vex is checking your Gmail'
+    : askCalendar ? '🗓️ Vex is checking your calendar' : null;
+  t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
+  t.innerHTML=(checking ? checking : creating ? '🎨 Vex is creating' : writing ? '📝 Vex is writing' : 'Vex is thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
   try{
+    // Fetch only what was asked for; failures become an honest
+    // gmailError/calendarError flag, never a broken chat.
+    let gmailContext = null, calendarContext = null, gmailError = false, calendarError = false;
+    if(askGmail || askCalendar){
+      const [g, c] = await Promise.all([
+        askGmail ? fetchGmailContext() : Promise.resolve(null),
+        askCalendar ? fetchCalendarContext() : Promise.resolve(null)
+      ]);
+      if(g){ if(g.error) gmailError = true; else gmailContext = g.items; }
+      if(c){ if(c.error) calendarError = true; else calendarContext = c.items; }
+    }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, gmailContext, calendarContext, gmailError, calendarError})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     addOrbit(data, true);
@@ -1143,7 +1319,7 @@ function renderAuth(){
       }catch(e){ btn.disabled = false; alert('Google sign-in failed — try again in a bit 🤦‍♂️'); }
     });
     const note = document.createElement('div'); note.className='auth-note';
-    note.textContent = 'Sync Vex’s memory + chats across your devices. Guest mode still works without it.';
+    note.textContent = 'Sync Vex’s memory + chats across your devices, then optionally connect Gmail + Calendar (read-only). Guest mode still works without it.';
     box.append(btn, note);
   } else {
     const meta = currentUser.user_metadata || {};
@@ -1163,11 +1339,28 @@ function renderAuth(){
     const out = document.createElement('button');
     out.className='signout-btn'; out.type='button'; out.textContent='Sign out';
     out.addEventListener('click', async ()=>{
+      clearGoogleApps();
       try{ await sb.auth.signOut(); }catch(e){}
       currentUser = null; renderAuth();
     });
     row.append(img, metaBox, out);
     box.appendChild(row);
+    if(isGoogleAppsConnected()){
+      const status = document.createElement('div'); status.className='apps-status';
+      status.textContent = '✓ Gmail + Calendar connected (read-only, this tab)';
+      const disc = document.createElement('button');
+      disc.className='apps-disconnect'; disc.type='button'; disc.textContent='Disconnect apps';
+      disc.addEventListener('click', ()=>{ clearGoogleApps(); renderAuth(); });
+      box.append(status, disc);
+    } else {
+      const connect = document.createElement('button');
+      connect.className='apps-btn'; connect.type='button';
+      connect.textContent = '📧🗓️ Connect Gmail + Calendar';
+      connect.addEventListener('click', ()=>connectGoogleApps(connect));
+      const note = document.createElement('div'); note.className='auth-note';
+      note.textContent = 'Read-only: Vex can check your inbox + next 7 days, never send or change anything.';
+      box.append(connect, note);
+    }
   }
 }
 (async function initAuth(){
@@ -1175,10 +1368,13 @@ function renderAuth(){
     if(!authConfigured() || !window.supabase || !window.supabase.createClient) return;
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const {data} = await sb.auth.getSession();
+    captureGoogleAppsToken(data && data.session);
     currentUser = (data && data.session && data.session.user) || null;
     renderAuth();
     if(currentUser) pullCloud();
     sb.auth.onAuthStateChange((event, session)=>{
+      if(event === 'SIGNED_OUT') clearGoogleApps();
+      captureGoogleAppsToken(session);
       const user = (session && session.user) || null;
       const changed = (user && user.id) !== (currentUser && currentUser.id);
       currentUser = user;
