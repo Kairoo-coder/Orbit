@@ -2,7 +2,9 @@
 // - per-visitor rate limit, so one spammer can't burn the whole free quota
 // - caps on how much history/text each request can send to Gemini
 // - generic error messages (no raw Gemini errors shown to visitors)
-// Set GEMINI_API_KEY (and optionally TAVILY_API_KEY) in Vercel > Project > Settings > Environment Variables.
+// Set GEMINI_API_KEY (and optionally TAVILY_API_KEY, GEMINI_IMAGE_MODEL) in Vercel > Project > Settings > Environment Variables.
+// Image generation rides the same rate limit; askOrbit's result (including
+// a generated image, when present) passes through unchanged below.
 const { askOrbit } = require("../lib/orbit");
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
