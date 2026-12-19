@@ -1,66 +1,46 @@
-# Orbit 🛰️
+# Astra ✨
 
-Brutally honest. On your side. A Gen Z parent-friend AI that calls out
-self-lying, tells you clearly what you SHOULD do, puts study before fun,
-and teaches homework instead of handing over answers.
+**Your brutally honest Gen Z friend.**
 
-## Get your API key (free)
+👉 **Live:** [askastra.vercel.app](https://askastra.vercel.app)
 
-1. Go to [Google AI Studio](https://aistudio.google.com) and sign in.
-2. Click **Get API key** → **Create API key**.
-3. Copy the key. **Never** put it in the code, never share it, never
-   commit it to GitHub. It only ever goes in environment variables.
+Astra is not a polite chatbot. He's a real friend first — chats about gaming, music, football, life, whatever — but the second you start lying to yourself about homework, he switches to parent mode and calls it out. 🤦‍♂️😭🥀
 
-## Run it on your computer
+Every reply comes with a verdict and a lie-detector badge: **CHECKS OUT**, **NOT BUYING IT**, or **CAUGHT YOU**.
 
-You need [Node.js](https://nodejs.org) 18 or newer. No installs needed —
-Orbit has zero dependencies.
+## Features
 
-```bash
-cd orbit-deploy
-GEMINI_API_KEY=your_key_here node server.js
-```
+- 🗣️ **Brutally honest personality** — says what you *should* do, clearly. Warm when you're drained, blunt when you're avoiding work. Never cruel, never fake-polite.
+- 📚 **Teach, don't copy** — Astra teaches homework step by step and makes you try. He will not hand over answers to copy, no matter what your "teacher said".
+- 🧠 **Long-term memory** — remembers durable facts about you across chats (your name, goals, routines) and uses them to cross-check your excuses.
+- 💬 **Past chats** — multiple conversations, switchable from the sidebar, deletable any time.
+- 👁️ **Image vision** — send a homework photo and he'll teach it; send a fit pic and he'll rate it honestly.
+- 🎙️ **Voice input** — talk instead of typing (supported browsers).
+- 🔍 **Web search** — live answers for weather, news, scores and prices via Tavily, with sources. He won't invent live facts.
+- 🛡️ **Spam shield** — per-visitor rate limiting and payload caps so one spammer can't burn the whole quota.
 
-Then open http://localhost:3000
+## Tech stack
 
-## Put it online so other people can use it
+- **Model:** Gemini 3.5 Flash-Lite (Google AI Studio / Gemini API)
+- **Search:** Tavily API
+- **Hosting:** Vercel serverless functions
+- **Frontend:** Vanilla JS, single self-contained HTML file — no framework, no build step
 
-### Option A: Vercel (easiest)
-1. Put this folder in a GitHub repo (the `.gitignore` keeps your key out).
-2. Go to [vercel.com](https://vercel.com), **Add New → Project**, import the repo.
-3. In **Settings → Environment Variables**, add:
-   - `GEMINI_API_KEY` = your key
-4. Deploy. You get a public link like `orbit-xyz.vercel.app` to share.
+## Privacy note
 
-### Option B: Render
-1. Put this folder in a GitHub repo.
-2. Go to [render.com](https://render.com), **New → Web Service**, connect the repo.
-3. Start command: `node server.js`
-4. Add environment variable `GEMINI_API_KEY` = your key.
-5. Deploy and share the link.
+Memory and past chats are stored **per-device in your browser's localStorage**. There's no account and no server-side database: your Astra remembers you, a friend's Astra remembers them, and "Forget everything" wipes it instantly.
 
-## Settings
+## Run your own
 
-| Variable | What it does |
-|---|---|
-| `GEMINI_API_KEY` | Required. Your key from Google AI Studio. |
-| `GEMINI_MODEL` | Optional. Defaults to `gemini-2.5-flash`. |
-| `PORT` | Optional. Defaults to `3000` (hosts set this for you). |
+1. Fork/clone this repo.
+2. Get a free Gemini API key from [Google AI Studio](https://aistudio.google.com) and (optionally) a free Tavily key from [tavily.com](https://tavily.com).
+3. Deploy to Vercel and set these environment variables in **Project → Settings → Environment Variables**:
+   - `GEMINI_API_KEY` — required
+   - `TAVILY_API_KEY` — optional, enables live web search
+4. Redeploy. That's it — no build command needed.
 
-## How it works
+> ⚠️ Never commit API keys to the repo. Environment variables only.
 
-- `public/index.html` — the dark chat UI. No key in here, ever.
-- `lib/orbit.js` — Orbit's personality (system prompt) + the Gemini call.
-  This is the file to edit if you want to change how Orbit behaves.
-- `server.js` — tiny zero-dependency server for local/Render/Railway.
-- `api/chat.js` — the same endpoint as a Vercel serverless function.
+## Built by
 
-The browser sends the chat history to `/api/chat`; the server adds the
-system prompt and your key, calls Gemini, and returns Orbit's reply with
-a verdict and a suspicion badge (CHECKS OUT / NOT BUYING IT / CAUGHT YOU).
-
-## Watch your usage
-
-Anyone with your link uses **your** API key and your free quota. That's
-fine for friends. If Orbit blows up, add rate limiting and check your
-usage in Google AI Studio.
+**Naqaash** ([@Kairoo-coder](https://github.com/Kairoo-coder)) — a student building toward a career in AI models and research. Astra started as "Orbit" and grew up fast.
