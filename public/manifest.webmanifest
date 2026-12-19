@@ -1,13 +1,13 @@
 {
-  "name": "Astra",
-  "short_name": "Astra",
-  "description": "Try Astra ✨ the AI that knows when you're lying",
-  "id": "/",
+  "name": "Vex",
+  "short_name": "Vex",
+  "description": "Try Vex \u2728 the AI that knows when you're lying",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
-  "background_color": "#12081f",
-  "theme_color": "#12081f",
+  "orientation": "any",
+  "background_color": "#050505",
+  "theme_color": "#050505",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -33,6 +33,5 @@
       "type": "image/png",
       "purpose": "maskable"
     }
-  ],
-  "orientation": "any"
+  ]
 }

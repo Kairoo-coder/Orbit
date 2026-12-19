@@ -12,19 +12,19 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23050505'/%3E%3Cpolygon points='8,12 34,12 50,62 42,88' fill='%23ffffff'/%3E%3Cpolygon points='66,12 92,12 58,88 50,62' fill='%23e11d2e'/%3E%3C/svg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vex">
 <meta property="og:title" content="Vex — brutally honest. on your side.">
 <meta property="og:description" content="Try Vex ✨ the AI that knows when you're lying.">
-<meta property="og:url" content="https://askastra.vercel.app/">
-<meta property="og:image" content="https://askastra.vercel.app/og.jpg">
+<meta property="og:url" content="https://askvex.vercel.app/">
+<meta property="og:image" content="https://askvex.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Vex — brutally honest. on your side.">
 <meta name="twitter:description" content="Try Vex ✨ the AI that knows when you're lying.">
-<meta name="twitter:image" content="https://askastra.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://askvex.vercel.app/og.jpg">
 <style>
   * { box-sizing: border-box; margin: 0; }
   :root { --sidebar-w: 288px; }
@@ -70,14 +70,14 @@
   .chat-item.active { background:#7c3aed4d; border-color:#a78bfa66; }
   .chat-item .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden;
     text-overflow:ellipsis; color:#ffffff; font-weight:550; opacity:1; }
-  .chat-item .del { flex:none; background:none; border:none; color:#fca5a5; cursor:pointer;
+  .chat-item .del { flex:none; background:none; border:none; color:#c4b5fd; cursor:pointer;
     font-size:14px; padding:3px 6px; border-radius:8px; opacity:.75; }
   .chat-item .del:hover { opacity:1; background:#ffffff14; }
   .side-section { border-top:1px solid #ffffff14; margin-top:8px; padding-top:6px; }
   .side-btn { display:flex; width:100%; align-items:center; gap:10px; background:none; border:none;
     color:#ececf1; text-align:left; padding:10px 12px; border-radius:12px; font-size:14px; cursor:pointer; }
   .side-btn:hover { background:#ffffff12; }
-  .side-btn.danger { color:#fca5a5; }
+  .side-btn.danger { color:#c4b5fd; }
   .memory-box { padding:6px 12px 10px; color:#d8ccff; font-size:12.5px; line-height:1.6;
     display:none; max-height:180px; overflow-y:auto; }
   .memory-box.show { display:block; }
@@ -109,7 +109,7 @@
     padding:3px 9px; border-radius:999px; margin-bottom:6px; }
   .b-ok { background:#14532d; color:#86efac; }
   .b-sus { background:#713f12; color:#fde68a; }
-  .b-caught { background:#7f1d1d; color:#fca5a5; }
+  .b-caught { background:#7f1d1d; color:#c4b5fd; }
 
   /* streaming-feel typewriter reveal */
   .stream-cursor { color:#a78bfa; animation:streamBlink .7s steps(1) infinite; }
@@ -142,7 +142,7 @@
   #imgPreview { display:none; align-items:center; gap:10px; margin:0 4px 8px; }
   #imgPreview.show { display:flex; }
   #imgPreview img { width:52px; height:52px; object-fit:cover; border-radius:12px; border:1px solid #ffffff33; }
-  #imgPreview .rm { background:#ffffff14; border:1px solid #ffffff2a; color:#fca5a5; width:26px; height:26px;
+  #imgPreview .rm { background:#ffffff14; border:1px solid #ffffff2a; color:#c4b5fd; width:26px; height:26px;
     border-radius:50%; cursor:pointer; font-size:13px; line-height:1; }
   #imgPreview span { color:#c9c3e0; font-size:12.5px; }
   .msg.user img { display:block; max-width:240px; width:100%; border-radius:14px; margin-bottom:6px; }
@@ -374,89 +374,93 @@
   .doc-btn:hover{background:#2a1c4d;border-color:#a78bfa99;transform:translateY(-1px)}
 
   /* ============ VEX dark sharp redesign ============ */
-  :root{--violet:#e11d2e;--pink:#ff2a3c;--sky:#ffffff;--red:#e11d2e;--red2:#ff2a3c;--ink:#050505;--panel:#0c0c0e;--line:#ffffff1c;--mut:#9a9aa3}
+  :root{--violet:#7c3aed;--pink:#38bdf8;--sky:#ffffff;--red:#7c3aed;--red2:#38bdf8;--ink:#050505;--panel:#0c0c0e;--line:#ffffff1c;--mut:#9a9aa3}
   body{background:
-    linear-gradient(115deg,transparent 0 62%,#e11d2e14 62% 62.4%,transparent 62.4%),
+    linear-gradient(115deg,transparent 0 62%,#7c3aed14 62% 62.4%,transparent 62.4%),
     linear-gradient(115deg,transparent 0 78%,#ffffff08 78% 78.25%,transparent 78.25%),
     repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 44px),
     repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 44px),
-    radial-gradient(700px 420px at 92% -10%,#e11d2e26,transparent 70%),
+    radial-gradient(700px 420px at 92% -10%,#7c3aed26,transparent 70%),
     linear-gradient(160deg,#0a0a0b,#050505 55%,#000);color:#f4f4f5}
-  ::selection{background:#e11d2e;color:#fff}
+  ::selection{background:#7c3aed;color:#fff}
   button:focus-visible,.chat-item:focus-visible,input:focus-visible{outline-color:var(--red2)}
   #sidebar{background:#080809e8;border-right:1px solid var(--line);box-shadow:18px 0 50px #000c}
   .brand h1{letter-spacing:3px;text-transform:uppercase;font-weight:800}
   .brand p,.head-sub,.foot,.auth-note,.auth-email,.doc-sub{color:var(--mut)}
-  .brand .logo{filter:drop-shadow(0 0 10px #e11d2e66)}
-  #newChat{background:linear-gradient(90deg,#e11d2e,#8f0f1d);border:1px solid #ff2a3c88;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:0 8px 24px #e11d2e33;text-transform:uppercase;letter-spacing:1px;font-size:13px}
-  #newChat:hover{background:linear-gradient(90deg,#ff2a3c,#a81224);border-color:#ff2a3c;box-shadow:0 10px 30px #e11d2e55}
+  .brand .logo{filter:drop-shadow(0 0 10px #7c3aed66)}
+  #newChat{background:linear-gradient(90deg,#7c3aed,#2563eb);border:1px solid #38bdf888;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:0 8px 24px #7c3aed33;text-transform:uppercase;letter-spacing:1px;font-size:13px}
+  #newChat:hover{background:linear-gradient(90deg,#38bdf8,#1d4ed8);border-color:#38bdf8;box-shadow:0 10px 30px #7c3aed55}
   .side-label{color:#77777f;letter-spacing:2px}
   .chat-item{border-radius:8px}
   .chat-item:hover{background:#ffffff0d}
-  .chat-item.active{background:#e11d2e22;border-color:#e11d2e77;box-shadow:inset 3px 0 0 var(--red)}
-  .chat-item .del{color:#ff6b76}.side-btn{border-radius:8px;color:#e7e7ea}
-  .side-btn:hover{background:#ffffff0d}.side-btn.danger{color:#ff6b76}
+  .chat-item.active{background:#7c3aed22;border-color:#7c3aed77;box-shadow:inset 3px 0 0 var(--red)}
+  .chat-item .del{color:#7dd3fc}.side-btn{border-radius:8px;color:#e7e7ea}
+  .side-btn:hover{background:#ffffff0d}.side-btn.danger{color:#7dd3fc}
   .side-section,.side-footer{border-top-color:#ffffff12}
   .memory-box{color:#d6d6da}.about{color:#a8a8b0}
   header{background:linear-gradient(180deg,#050505cc,transparent)}
   .head-name{letter-spacing:2.5px;text-transform:uppercase;font-weight:800}
   .icon-btn{background:#101012;border-color:var(--line);color:#fff;border-radius:8px}
-  .icon-btn:hover{border-color:#e11d2e88;background:#161618}
-  #chat{scrollbar-color:#e11d2e88 transparent}
-  #chat::-webkit-scrollbar-thumb,.chat-list::-webkit-scrollbar-thumb,.memory-box::-webkit-scrollbar-thumb{background:linear-gradient(#ff2a3c,#8f0f1d)}
-  .greet h2{background:linear-gradient(92deg,#fff 55%,#ff2a3c);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;animation:none;font-weight:800;letter-spacing:-1px;text-transform:uppercase}
+  .icon-btn:hover{border-color:#7c3aed88;background:#161618}
+  #chat{scrollbar-color:#7c3aed88 transparent}
+  #chat::-webkit-scrollbar-thumb,.chat-list::-webkit-scrollbar-thumb,.memory-box::-webkit-scrollbar-thumb{background:linear-gradient(#38bdf8,#2563eb)}
+  .greet h2{background:linear-gradient(92deg,#fff 55%,#38bdf8);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;animation:none;font-weight:800;letter-spacing:-1px;text-transform:uppercase}
   .greet p{color:#a8a8b0}
   .user{background:linear-gradient(135deg,#1a1a1e,#101012);border:1px solid #ffffff1c;border-left:3px solid var(--red);border-radius:10px 10px 2px 10px;box-shadow:0 8px 24px #000a}
   .badge{border-radius:4px;letter-spacing:1.2px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);padding:4px 12px 4px 9px}
   .b-ok{background:#0f2417;color:#4ade80;border-color:#4ade8055}
   .b-sus{background:#2a1e05;color:#fbbf24;border-color:#fbbf2455}
-  .b-caught{background:#e11d2e;color:#fff;border-color:#ff2a3c}
+  .b-caught{background:#7c3aed;color:#fff;border-color:#38bdf8}
   .stream-cursor{color:var(--red2)}
   .chip{background:#0c0c0ee0;border:1px solid var(--line);border-radius:10px;color:#e7e7ea;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
-  .chip:hover{background:#141416;border-color:#e11d2e88;box-shadow:0 14px 30px #e11d2e26}
+  .chip:hover{background:#141416;border-color:#7c3aed88;box-shadow:0 14px 30px #7c3aed26}
   .composer{background:#0c0c0ef2;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 14px 36px #000c}
-  .composer:focus-within{border-color:#e11d2eaa;box-shadow:0 0 0 3px #e11d2e2e,0 14px 38px #000c}
+  .composer:focus-within{border-color:#7c3aedaa;box-shadow:0 0 0 3px #7c3aed2e,0 14px 38px #000c}
   .composer .tool-btn{color:#a8a8b0;border-radius:10px}
   .composer .tool-btn:hover:not(:disabled){background:#ffffff12;color:#fff}
   #input{color:#fff}#input::placeholder{color:#77777f}
-  button.send{background:linear-gradient(135deg,#ff2a3c,#a81224);color:#fff;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);box-shadow:0 6px 18px #e11d2e55}
-  button.send:hover:not(:disabled){box-shadow:0 10px 24px #e11d2e88}
-  .typing{color:#e7e7ea;background:#0c0c0ee6;border:1px solid #e11d2e55;border-radius:10px}
-  .typing-dots span{background:#fff}.typing-dots span:nth-child(2){background:#ff2a3c}.typing-dots span:nth-child(3){background:#8f0f1d}
+  button.send{background:linear-gradient(135deg,#38bdf8,#1d4ed8);color:#fff;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);box-shadow:0 6px 18px #7c3aed55}
+  button.send:hover:not(:disabled){box-shadow:0 10px 24px #7c3aed88}
+  .typing{color:#e7e7ea;background:#0c0c0ee6;border:1px solid #7c3aed55;border-radius:10px}
+  .typing-dots span{background:#fff}.typing-dots span:nth-child(2){background:#38bdf8}.typing-dots span:nth-child(3){background:#2563eb}
   #imgPreview img{border-radius:8px;border-color:#ffffff2e}
-  #imgPreview .rm{background:#161618;border-color:#ffffff2a;color:#ff6b76}
+  #imgPreview .rm{background:#161618;border-color:#ffffff2a;color:#7dd3fc}
   #imgPreview span{color:#a8a8b0}
   .msg.user img{border-radius:8px}
-  .gen-img{border-radius:10px;border-color:#e11d2e55}
-  .gen-download{background:#0c0c0e;border:1px solid #e11d2e77;color:#fff;border-radius:8px}
-  .gen-download:hover{background:#1a0508;border-color:#ff2a3c}
-  .gen-img-gone{background:#0c0c0e;border-color:#e11d2e55;color:#a8a8b0;border-radius:8px}
-  #micBtn.listening{background:#e11d2e}
+  .gen-img{border-radius:10px;border-color:#7c3aed55}
+  .gen-download{background:#0c0c0e;border:1px solid #7c3aed77;color:#fff;border-radius:8px}
+  .gen-download:hover{background:#0b1026;border-color:#38bdf8}
+  .gen-img-gone{background:#0c0c0e;border-color:#7c3aed55;color:#a8a8b0;border-radius:8px}
+  #micBtn.listening{background:#7c3aed}
   /* splash */
-  #splash{background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 44px),radial-gradient(700px 420px at 85% -10%,#e11d2e33,transparent 70%),linear-gradient(160deg,#0a0a0b,#050505 60%,#000);color:#fff}
-  #splash::before{background:linear-gradient(115deg,transparent 0 58%,#e11d2e22 58% 58.5%,transparent 58.5%);animation:none}
+  #splash{background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 44px),radial-gradient(700px 420px at 85% -10%,#7c3aed33,transparent 70%),linear-gradient(160deg,#0a0a0b,#050505 60%,#000);color:#fff}
+  #splash::before{background:linear-gradient(115deg,transparent 0 58%,#7c3aed22 58% 58.5%,transparent 58.5%);animation:none}
   .splash-star{display:none}
-  .splash-logo{filter:drop-shadow(0 0 24px #e11d2e77);animation:splashGlow 1.8s ease-in-out infinite}
-  @keyframes splashGlow{0%,100%{filter:drop-shadow(0 0 14px #e11d2e55);transform:scale(1)}50%{filter:drop-shadow(0 0 32px #ff2a3c99);transform:scale(1.035)}}
-  .splash-name{background:linear-gradient(92deg,#fff 45%,#ff2a3c);-webkit-background-clip:text;background-clip:text;font-weight:900;letter-spacing:.55em;text-indent:.55em}
+  .splash-logo{filter:drop-shadow(0 0 24px #7c3aed77);animation:splashGlow 1.8s ease-in-out infinite}
+  @keyframes splashGlow{0%,100%{filter:drop-shadow(0 0 14px #7c3aed55);transform:scale(1)}50%{filter:drop-shadow(0 0 32px #38bdf899);transform:scale(1.035)}}
+  .splash-name{background:linear-gradient(92deg,#fff 45%,#38bdf8);-webkit-background-clip:text;background-clip:text;font-weight:900;letter-spacing:.55em;text-indent:.55em}
   .splash-tagline{color:#a8a8b0;text-transform:uppercase;letter-spacing:2.5px;font-size:12px}
   .splash-bar{border-radius:2px;background:#ffffff1a}
-  .splash-bar-fill{border-radius:2px;background:linear-gradient(90deg,#8f0f1d,#ff2a3c,#fff,#ff2a3c)}
+  .splash-bar-fill{border-radius:2px;background:linear-gradient(90deg,#2563eb,#38bdf8,#fff,#38bdf8)}
   .splash-dots span{border-radius:1px;background:#fff;transform:rotate(45deg)}
-  .splash-dots span:nth-child(2){background:#ff2a3c}.splash-dots span:nth-child(3){background:#8f0f1d}
+  .splash-dots span:nth-child(2){background:#38bdf8}.splash-dots span:nth-child(3){background:#2563eb}
   /* auth + docs */
   .auth-box{border-color:var(--line);background:#ffffff06;border-radius:10px}
   .google-btn{border-radius:10px}
-  .auth-avatar{border-color:#e11d2e;background:#161618}
+  .auth-avatar{border-color:#7c3aed;background:#161618}
   .auth-sync{color:#4ade80}.signout-btn{color:#e7e7ea;border-radius:8px}
-  .doc-card{background:linear-gradient(180deg,#101012,#0a0a0b);border-color:#e11d2e55;border-radius:12px}
-  .doc-head{background:linear-gradient(90deg,#e11d2e26,transparent);border-bottom-color:#ffffff12}
+  .doc-card{background:linear-gradient(180deg,#101012,#0a0a0b);border-color:#7c3aed55;border-radius:12px}
+  .doc-head{background:linear-gradient(90deg,#7c3aed26,transparent);border-bottom-color:#ffffff12}
   .doc-body{color:#e7e7ea}.doc-body h2,.doc-body h3,.doc-body h4,.doc-body h5,.doc-body h6{color:#fff}
-  .doc-body blockquote{border-left-color:#e11d2e;color:#d6d6da}
-  .doc-body pre{background:#050505}.doc-body a{color:#ff6b76}
+  .doc-body blockquote{border-left-color:#7c3aed;color:#d6d6da}
+  .doc-body pre{background:#050505}.doc-body a{color:#7dd3fc}
   .doc-actions{border-top-color:#ffffff12}
-  .doc-btn{background:#101012;border-color:#e11d2e66;color:#fff;border-radius:8px}
-  .doc-btn:hover{background:#1a0508;border-color:#ff2a3c}
+  .doc-btn{background:#101012;border-color:#7c3aed66;color:#fff;border-radius:8px}
+  .doc-btn:hover{background:#0b1026;border-color:#38bdf8}
+
+  /* Vex shard logo */
+  .brand .logo{object-fit:cover;border-radius:10px}
+  .splash-logo{object-fit:cover;border-radius:28px}
 </style>
 </head>
 <body>
@@ -474,12 +478,7 @@
   <span class="splash-star" style="left:18%;top:38%;width:2px;height:2px;animation-delay:.7s"></span>
   <span class="splash-star" style="left:84%;top:66%;width:2px;height:2px;animation-delay:1.35s"></span>
   <div class="splash-inner">
-    <svg class="splash-logo" viewBox="0 0 100 100" aria-hidden="true">
-      <defs><linearGradient id="vexGradSplash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8f0f1d"/></linearGradient></defs>
-      <polygon points="4,8 32,8 50,64 40,92" fill="#ffffff"/>
-      <polygon points="68,8 96,8 60,92 50,64" fill="url(#vexGradSplash)"/>
-      <polygon points="40,92 50,64 60,92" fill="#e11d2e"/>
-    </svg>
+    <img class="splash-logo" src="/icon-512.png" alt="" aria-hidden="true">
     <div class="splash-name" aria-hidden="true"><span>V</span><span>E</span><span>X</span></div>
     <p class="splash-tagline">brutally honest. on your side.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
@@ -533,12 +532,7 @@
 </script>
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
-    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-      <defs><linearGradient id="vexGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8f0f1d"/></linearGradient></defs>
-      <polygon points="4,8 32,8 50,64 40,92" fill="#ffffff"/>
-      <polygon points="68,8 96,8 60,92 50,64" fill="url(#vexGrad)"/>
-      <polygon points="40,92 50,64 60,92" fill="#e11d2e"/>
-    </svg>
+    <img class="logo" src="/icon-512.png" alt="" aria-hidden="true">
     <div><h1>Vex</h1><p>brutally honest · on your side</p></div>
   </div>
   <button id="newChat">✦&ensp;New chat</button>
@@ -960,7 +954,7 @@ function deleteChat(id){
 function renderMemory(){
   const box=document.getElementById('memoryBox');
   box.innerHTML = memory.length
-    ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#fca5a5;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
+    ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#c4b5fd;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
     : 'Vex doesn\'t know you yet. Chat with him and he\'ll remember what matters 🧠';
   const wipe=document.getElementById('wipeMemory');
   if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Vex forgot everything 🥀'; });
