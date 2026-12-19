@@ -2,7 +2,7 @@
 // - per-visitor rate limit, so one spammer can't burn the whole free quota
 // - caps on how much history/text each request can send to Gemini
 // - generic error messages (no raw Gemini errors shown to visitors)
-// Set GEMINI_API_KEY in Vercel > Project > Settings > Environment Variables.
+// Set GEMINI_API_KEY (and optionally TAVILY_API_KEY) in Vercel > Project > Settings > Environment Variables.
 const { askOrbit } = require("../lib/orbit");
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
@@ -61,8 +61,18 @@ module.exports = async (req, res) => {
     return res.status(200).json(result);
   } catch (e) {
     console.error(e);
+    const quota =
+      e?.code === "QUOTA" ||
+      e?.upstreamStatus === 429 ||
+      /quota|RESOURCE_EXHAUSTED/i.test(String(e?.message || ""));
+    if (quota) {
+      return res.status(429).json({
+        error:
+          "Astra is recharging — too many people talking at once 🤦‍♂️ give him a bit and try again.",
+      });
+    }
     return res.status(502).json({
-      error: "Orbit's brain hiccuped. Try again in a minute.",
+      error: "Astra's brain hiccuped. Try again in a minute.",
     });
   }
 };
