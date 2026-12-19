@@ -84,11 +84,11 @@ module.exports = async (req, res) => {
     if (quota) {
       return res.status(429).json({
         error:
-          "Astra is recharging — too many people talking at once 🤦‍♂️ give him a bit and try again.",
+          "Vex is recharging — too many people talking at once 🤦‍♂️ give him a bit and try again.",
       });
     }
     return res.status(502).json({
-      error: "Astra's brain hiccuped. Try again in a minute.",
+      error: "Vex's brain hiccuped. Try again in a minute.",
     });
   }
 };
