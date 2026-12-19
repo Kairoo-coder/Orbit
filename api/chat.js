@@ -5,6 +5,9 @@
 // Set GEMINI_API_KEY (and optionally TAVILY_API_KEY, GEMINI_IMAGE_MODEL) in Vercel > Project > Settings > Environment Variables.
 // Image generation rides the same rate limit; askOrbit's result (including
 // a generated image, when present) passes through unchanged below.
+// Gmail + Calendar: the browser sends small metadata summaries it fetched
+// with the user's own read-only Google token (the token itself never
+// reaches this server). Sanitised/capped below, then injected by orbit.js.
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
@@ -15,6 +18,40 @@ const { askOrbit } = require("../lib/orbit");
 const hits = new Map(); // ip -> [timestamps]
 const LIMIT = 30; // messages
 const WINDOW_MS = 10 * 60 * 1000; // per 10 minutes
+
+function cleanText(v, cap) {
+  return typeof v === "string" ? v.replace(/[\u0000-\u001f\u007f]/g, " ").trim().slice(0, cap) : "";
+}
+// null = not requested / not provided; [] = checked, nothing found.
+function sanitizeGmailContext(list) {
+  if (!Array.isArray(list)) return null;
+  return list.slice(0, 10).map((e) => {
+    if (!e || typeof e !== "object") return null;
+    const out = {
+      from: cleanText(e.from, 200),
+      subject: cleanText(e.subject, 200),
+      date: cleanText(e.date, 80),
+      snippet: cleanText(e.snippet, 300),
+      unread: e.unread === true,
+    };
+    return (out.from || out.subject || out.snippet) ? out : null;
+  }).filter(Boolean);
+}
+function sanitizeCalendarContext(list) {
+  if (!Array.isArray(list)) return null;
+  return list.slice(0, 20).map((e) => {
+    if (!e || typeof e !== "object") return null;
+    const out = {
+      summary: cleanText(e.summary, 200),
+      start: cleanText(e.start, 80),
+      end: cleanText(e.end, 80),
+      location: cleanText(e.location, 200),
+      description: cleanText(e.description, 300),
+      allDay: e.allDay === true,
+    };
+    return (out.summary || out.start) ? out : null;
+  }).filter(Boolean);
+}
 
 function rateLimited(ip) {
   const now = Date.now();
@@ -39,7 +76,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image } = req.body || {};
+    const { messages, now, memory, image, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -73,7 +110,13 @@ module.exports = async (req, res) => {
       }
       safeImage = { mimeType: image.mimeType, data: image.data };
     }
-    const result = await askOrbit(trimmed, { now, memory: safeMemory, image: safeImage });
+    const result = await askOrbit(trimmed, {
+      now, memory: safeMemory, image: safeImage,
+      gmailContext: sanitizeGmailContext(gmailContext),
+      calendarContext: sanitizeCalendarContext(calendarContext),
+      gmailError: gmailError === true,
+      calendarError: calendarError === true,
+    });
     return res.status(200).json(result);
   } catch (e) {
     console.error(e);
@@ -92,3 +135,6 @@ module.exports = async (req, res) => {
     });
   }
 };
+
+module.exports.sanitizeGmailContext = sanitizeGmailContext;
+module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
