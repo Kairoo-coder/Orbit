@@ -648,9 +648,134 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .thumb-btn:hover{background:var(--hover);color:var(--ink);border-color:var(--accent);opacity:1}
   .thumb-btn.selected{color:var(--accent);border-color:var(--accent);background:var(--hover);opacity:1}
   .reply-feedback-note{font-size:12px;color:var(--mut)}
+  /* message actions / code / study */
+  .msg-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:8px}
+  .msg-action-btn{display:inline-flex;align-items:center;gap:5px;background:transparent;border:1px solid var(--line);
+    color:var(--mut);border-radius:999px;padding:5px 11px;font:inherit;font-size:12.5px;font-weight:550;cursor:pointer}
+  .msg-action-btn:hover:not(:disabled){background:var(--hover);color:var(--ink);border-color:var(--accent)}
+  .msg-action-btn:disabled{opacity:.45;cursor:not-allowed}
+  .msg-action-btn[hidden]{display:none}
+  .msg.user .msg-actions{justify-content:flex-end}
+  .msg.user .msg-action-btn{color:inherit;opacity:.75}
+  .edit-note{font-size:12px;color:var(--mut);margin:0 4px 6px;text-align:left}
+  .edit-note[hidden]{display:none}
+  .code-block{border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:10px 0;background:var(--panel2);white-space:normal}
+  .code-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:7px 10px 7px 13px;
+    border-bottom:1px solid var(--line);font-size:11.5px;font-weight:650;letter-spacing:.04em;text-transform:uppercase;color:var(--mut)}
+  .code-copy{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;
+    padding:4px 10px;font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;text-transform:none;letter-spacing:0}
+  .code-copy:hover{background:var(--hover);color:var(--ink);border-color:var(--accent)}
+  .code-block pre{margin:0;padding:13px 14px;overflow-x:auto;background:transparent;border:none;border-radius:0}
+  .code-block pre code{background:none;border:none;padding:0;white-space:pre;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.55;color:var(--ink)}
+  .doc-body .code-block pre{margin:0}
+  .study-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 8px;background:var(--panel2)}
+  .study-panel[hidden]{display:none}
+  .study-time{font-size:34px;font-weight:650;letter-spacing:.02em;color:var(--ink);text-align:center;font-variant-numeric:tabular-nums;line-height:1.15}
+  .study-sub{font-size:12px;color:var(--mut);text-align:center;line-height:1.5;margin-top:3px}
+  .study-bar{height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:10px 0}
+  .study-bar i{display:block;height:100%;width:0;background:var(--accent);border-radius:99px;transition:width .5s linear}
+  .study-btns{display:flex;gap:6px}
+  .study-btn{flex:1;background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;
+    padding:8px 10px;font:inherit;font-size:13px;font-weight:600;cursor:pointer}
+  .study-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+  .study-btn:hover{opacity:.86}
+  .study-msg{font-size:12.5px;color:var(--mut);line-height:1.5;margin-top:8px;text-align:center}
+  .study-msg:empty{display:none}
 
   @media (max-width:760px){#chat{padding:20px 14px 24px}.wrap{gap:24px}.greet{margin-top:7vh}
     header{padding:12px 14px}form{padding:8px 10px 6px}.chips{grid-template-columns:1fr 1fr}}
+
+  /* ============ VEX polish — premium minimal controls ============ */
+  :root,html[data-theme="light"]{--radius:12px;--radius-sm:9px;--panel:#fbfbfc;--panel2:#f4f4f5;--line:#e7e7ea;--hover:#f1f1f3;--mut:#71717a;--shadow:0 12px 36px rgba(17,17,19,.07)}
+  html[data-theme="dark"]{--panel:#0a0a0b;--panel2:#131314;--line:#ffffff18;--hover:#ffffff0d;--mut:#a1a1aa;--shadow:0 16px 42px rgba(0,0,0,.5)}
+  button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+  button:active{transform:none}
+  .ui-icon{width:17px;height:17px;flex:none;display:block}
+  .btn-label{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .btn-meta{margin-left:auto;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
+  #sidebar{width:292px;padding:18px 14px 12px;background:var(--panel)}
+  .brand{padding:2px 8px 18px;gap:10px}
+  .brand .logo{width:30px;height:30px;border-radius:9px}
+  .brand h1{font-size:15px;letter-spacing:.24em}
+  .brand p{font-size:11px;margin-top:3px}
+  #newChat{min-height:42px;justify-content:flex-start;gap:10px;padding:10px 13px;border-radius:var(--radius);font-size:14px;font-weight:600}
+  #newChat .ui-icon{width:16px;height:16px}
+  #newChat:hover{background:var(--hover)}
+  .side-label{padding:20px 9px 7px;font-size:10px;font-weight:650;letter-spacing:.16em}
+  .side-label.compact{padding-top:14px}
+  .chat-list{padding:0 1px}
+  .chat-item{min-height:38px;margin:1px 0;padding:8px 10px;border-radius:var(--radius-sm);font-size:13.5px;transition:background .15s ease,color .15s ease}
+  .chat-item:hover{transform:none}
+  .chat-item.active{background:var(--hover)}
+  .chat-item .del{display:grid;place-items:center;width:26px;height:26px;padding:0;border-radius:7px;opacity:0;transition:opacity .15s,background .15s}
+  .chat-item:hover .del,.chat-item:focus-within .del{opacity:.72}
+  .chat-item .del:hover{opacity:1}
+  .chat-item .del .ui-icon{width:14px;height:14px}
+  .side-section,.side-footer{border-top:1px solid var(--line);margin-top:10px;padding-top:4px}
+  .side-footer{overflow-y:auto;scrollbar-width:none;min-height:0}
+  .side-footer::-webkit-scrollbar{display:none}
+  .side-btn{min-height:38px;gap:10px;padding:8px 10px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:500;line-height:1.25;transition:background .15s ease,color .15s ease}
+  .side-btn:hover{transform:none;background:var(--hover)}
+  .side-btn .ui-icon{color:var(--mut);transition:color .15s ease}
+  .side-btn:hover .ui-icon{color:var(--ink)}
+  .side-btn.danger{color:var(--mut)} .side-btn.danger:hover{color:#dc2626;background:#dc26260d}
+  html[data-theme="dark"] .side-btn.danger:hover{color:#f87171}
+  .side-btn.danger:hover .ui-icon{color:inherit}
+  .side-btn:disabled{opacity:.48;cursor:not-allowed}
+  .memory-box,.about{padding:7px 10px 10px;font-size:12.5px}
+  .auth-box{margin:6px 0 8px;padding:12px;border-radius:var(--radius);background:transparent}
+  .google-btn,.apps-btn,.rating-submit{min-height:40px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;box-shadow:none}
+  .google-btn{gap:9px}.google-g{font-size:15px}
+  .apps-btn{gap:9px;border-color:var(--line);color:var(--ink)}
+  .apps-btn:hover{border-color:var(--accent);background:var(--hover)}
+  .apps-service{margin-top:12px;padding-top:12px;border-top:1px solid var(--line)}
+  .apps-status{margin-top:0;font-size:12px;text-align:left}
+  .apps-disconnect{margin:5px 0 0;padding:3px 0;font-size:12px;text-decoration:none}
+  .apps-disconnect:hover{text-decoration:underline}
+  .auth-note{text-align:left;margin-top:8px}
+  .signout-btn{border-radius:var(--radius-sm);padding:6px 9px}
+  header{min-height:62px;padding:10px 20px;gap:12px}
+  .icon-btn{display:grid;place-items:center;width:38px;height:38px;border-radius:var(--radius-sm)}
+  .icon-btn .ui-icon{width:18px;height:18px}
+  .greet{margin-top:9vh}.greet p{max-width:560px;line-height:1.6}
+  .chips{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;max-width:680px}
+  .chip{min-height:58px;padding:14px 15px;border-radius:var(--radius);font-size:14px;font-weight:500;line-height:1.4;transition:border-color .15s ease,background .15s ease,transform .15s ease}
+  .chip:hover{transform:translateY(-1px);background:var(--panel);border-color:color-mix(in srgb,var(--accent) 55%,var(--line))}
+  .chip:active{transform:none}
+  .badge{font-size:9.5px;font-weight:650;letter-spacing:.13em;padding:4px 9px;margin-bottom:9px}
+  .msg-actions,.speak-row{gap:6px;margin-top:9px}
+  .msg-action-btn,.speak-btn,.doc-btn,.code-copy,.rating-share-btn,.study-btn,.gen-download{min-height:32px;border-radius:999px;padding:6px 11px;font-size:12.5px;font-weight:550;transition:background .15s ease,border-color .15s ease,color .15s ease}
+  .msg-action-btn .ui-icon,.speak-btn .ui-icon,.doc-btn .ui-icon,.code-copy .ui-icon,.rating-share-btn .ui-icon,.gen-download .ui-icon{width:14px;height:14px}
+  .msg-action-btn:hover:not(:disabled),.speak-btn:hover:not(:disabled),.doc-btn:hover,.code-copy:hover,.rating-share-btn:hover,.gen-download:hover{transform:none}
+  .thumb-btn{width:32px;height:32px;border-radius:999px;opacity:.72}
+  .thumb-btn .ui-icon{width:15px;height:15px}
+  .doc-card,.code-block,.rating-panel,.study-panel{border-radius:var(--radius)}
+  .doc-actions{gap:7px;padding:12px 14px 14px}
+  .doc-btn{display:inline-flex;align-items:center;gap:7px}
+  .rating-panel,.study-panel{padding:13px;background:transparent}
+  .rating-share-btn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:34px}
+  .rating-star{font-size:25px;padding:2px}
+  .study-btn{min-height:36px;border-radius:var(--radius-sm)}
+  .gen-download{display:inline-flex;align-items:center;gap:7px}
+  form{padding:10px 20px 6px}
+  .composer{max-width:720px;min-height:54px;gap:4px;padding:6px;border-radius:18px;box-shadow:var(--shadow)}
+  .composer:focus-within{border-color:color-mix(in srgb,var(--accent) 48%,var(--line));box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 13%,transparent),var(--shadow)}
+  .composer .tool-btn{display:grid;place-items:center;width:40px;height:40px;border-radius:12px;font-size:inherit}
+  .composer .tool-btn .ui-icon{width:19px;height:19px}
+  #input{font-size:15.5px;padding:0 7px}
+  button.send{display:grid;place-items:center;width:40px;height:40px;border-radius:12px}
+  button.send .ui-icon{width:18px;height:18px}
+  button.send:hover:not(:disabled){opacity:.88}
+  .edit-note{max-width:720px;margin:0 auto 7px;padding:0 4px}
+  #imgPreview{max-width:720px;margin-left:auto;margin-right:auto}
+  .foot{padding-top:5px}
+  @media (max-width:760px){
+    #sidebar{width:min(292px,88vw);box-shadow:20px 0 55px rgba(0,0,0,.24)}
+    header{padding:9px 13px} form{padding:8px 10px 5px}
+    .chips{grid-template-columns:1fr 1fr;gap:8px}.chip{min-height:54px;padding:12px;font-size:13.5px}
+    .composer{border-radius:16px}.chat-item .del{opacity:.55}
+  }
+  @media (prefers-reduced-motion:reduce){.chip,.side-btn,.chat-item,.composer{transition:none}}
 </style>
 </head>
 <body>
@@ -725,19 +850,33 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <img class="logo" src="/icon-512.png" alt="" aria-hidden="true">
     <div><h1>Vex</h1><p>brutally honest · on your side</p></div>
   </div>
-  <button id="newChat">✦&ensp;New chat</button>
+  <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
   <div class="side-label">Recent</div>
   <div class="chat-list" id="chatList"></div>
   <div class="side-section">
-    <button class="side-btn" id="memoryBtn">🧠&ensp;Vex's memory</button>
+    <button class="side-btn" id="memoryBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Vex's memory</span></button>
     <div class="memory-box" id="memoryBox"></div>
   </div>
   <div class="side-footer">
+    <div class="side-label compact">Account</div>
     <div class="auth-box" id="authBox" hidden></div>
-    <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode">🌙&ensp;Dark mode</button>
-    <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies">🔊&ensp;Auto-speak: Off</button>
+    <div class="side-label compact">Preferences</div>
+    <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
+    <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
+    <div class="side-label compact">Tools</div>
 
-    <button class="side-btn" id="rateBtn" aria-expanded="false" aria-controls="ratingPanel">⭐&ensp;Rate Vex</button>
+    <button class="side-btn" id="studyBtn" aria-expanded="false" aria-controls="studyPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="btn-label">Study timer</span></button>
+    <div class="study-panel" id="studyPanel" hidden>
+      <div class="study-time" id="studyTime">25:00</div>
+      <div class="study-sub" id="studySub">25-minute focus session</div>
+      <div class="study-bar" aria-hidden="true"><i id="studyBar"></i></div>
+      <div class="study-btns">
+        <button type="button" class="study-btn primary" id="studyToggle">Start focus</button>
+        <button type="button" class="study-btn" id="studyReset">Reset</button>
+      </div>
+      <div class="study-msg" id="studyMsg" role="status" aria-live="polite"></div>
+    </div>
+    <button class="side-btn" id="rateBtn" aria-expanded="false" aria-controls="ratingPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg><span class="btn-label">Rate Vex</span></button>
     <div class="rating-panel" id="ratingPanel" hidden>
       <div class="rating-title">Rate Vex</div>
       <div class="rating-current" id="ratingCurrent">How’s Vex doing? Be honest — he can take it.</div>
@@ -754,23 +893,23 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
       <button type="button" class="rating-submit" id="ratingSubmit">Send rating</button>
       <div class="rating-thanks" id="ratingThanks" role="status" aria-live="polite"></div>
       <div class="rating-share">
-        <button type="button" class="rating-share-btn" id="ratingCopy">📋 Copy feedback</button>
-        <a class="rating-share-btn" id="ratingMail" href="mailto:?subject=Vex%20feedback">✉️ Email feedback</a>
+        <button type="button" class="rating-share-btn" id="ratingCopy"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg><span>Copy feedback</span></button>
+        <a class="rating-share-btn" id="ratingMail" href="mailto:?subject=Vex%20feedback"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg><span>Email feedback</span></a>
       </div>
       <p class="rating-note">Saved on this device. If you’re signed in, Vex also tries to send it to his feedback table — if that isn’t set up yet, copy or email it instead. Don’t put passwords or private stuff in feedback.</p>
     </div>
-    <button class="side-btn" id="installBtn" hidden>⬇&ensp;Install Vex</button>
-    <button class="side-btn" id="shareBtn">↗&ensp;Share Vex</button>
-    <button class="side-btn" id="aboutBtn">◎&ensp;About Vex</button>
+    <button class="side-btn" id="installBtn" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Vex</span></button>
+    <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Vex</span></button>
+    <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Vex</span></button>
     <div class="about" id="aboutBox">Vex is your brutally honest Gen Z friend. He chats about anything, but if you're lying about homework, he will know 🤦‍♂️<br><br>Built by Naqaash · Vex-coder</div>
-    <button class="side-btn danger" id="clearBtn">✕&ensp;Delete this chat</button>
+    <button class="side-btn danger" id="clearBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg><span class="btn-label">Delete this chat</span></button>
   </div>
 </aside>
 <div id="scrim"></div>
 
 <main>
   <header>
-    <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+    <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div>
       <div class="head-name">Vex</div>
       <div class="head-sub">brutally honest · on your side</div>
@@ -783,7 +922,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
       <p>I’m not here to be polite. I’m here to keep you honest.</p>
     </div>
     <div class="chips" id="chips">
-      <button class="chip">Catch me if I'm lying 👀</button>
+      <button class="chip">Catch me if I'm lying</button>
       <button class="chip">Draw me a galaxy shard</button>
       <button class="chip">Make a presentation about space</button>
       <button class="chip">Create a Roblox obby game</button>
@@ -792,14 +931,14 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     </div>
   </div></div>
 
-  <form id="form"><div class="composer-wrap">
+  <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span>Image attached — Vex will see it</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
     <div class="composer">
-    <button type="button" class="tool-btn" id="plusBtn" title="Add image" aria-label="Add image">+</button>
+    <button type="button" class="tool-btn" id="plusBtn" title="Add image" aria-label="Add image"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <input type="file" id="fileInput" accept="image/*" hidden>
     <input id="input" placeholder="Tell Vex the truth…" autocomplete="off">
-    <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input">🎙</button>
-    <button class="send" id="send" aria-label="Send">↑</button>
+    <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
+    <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
   </div></form>
   <div class="foot">your brutally honest friend. he will call out your excuses tho 🤦‍♂️</div>
@@ -821,6 +960,20 @@ const wrap = document.getElementById('wrap');
 const chat = document.getElementById('chat');
 const input = document.getElementById('input');
 const sendBtn = document.getElementById('send');
+const UI_ICONS = {
+  moon: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg>',
+  sun: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+  speaker: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg>',
+  stop: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="10" height="10" rx="2"/></svg>',
+  timer: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+  star: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg>',
+  copy: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/></svg>',
+  mail: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>',
+  up: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 11V5a2 2 0 0 1 4 0v5h6a2 2 0 0 1 2 2.4l-1 6A2 2 0 0 1 16 20H8a2 2 0 0 1-2-2v-7Z"/></svg>',
+  down: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 13v6a2 2 0 0 1-4 0v-5H7a2 2 0 0 1-2-2.4l1-6A2 2 0 0 1 8 4h8a2 2 0 0 1 2 2v7Z"/></svg>',
+  calendar: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></svg>'
+};
+
 
 // ---- storage: multiple chats + long-term memory (this device) ----
 let chats = JSON.parse(localStorage.getItem('astra-chats') || '[]');
@@ -848,7 +1001,18 @@ function scrollDown(){ chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'});
 function addUser(text, imgSrc){
   const d=document.createElement('div'); d.className='msg user';
   if(imgSrc){ const im=document.createElement('img'); im.src=imgSrc; im.alt='Sent image'; d.appendChild(im); }
-  d.appendChild(document.createTextNode(text)); wrap.appendChild(d); scrollDown();
+  const span=document.createElement('span'); span.textContent=text; d.appendChild(span);
+  try{
+    const row=document.createElement('div'); row.className='msg-actions';
+    const b=document.createElement('button'); b.type='button';
+    b.className='msg-action-btn edit-last-btn'; b.textContent='Edit'; b.hidden=true;
+    b.setAttribute('aria-label','Edit your last message and resend');
+    b.addEventListener('click', e=>{ e.stopPropagation(); try{ startEditLast(); }catch(_){} });
+    row.appendChild(b); d.appendChild(row);
+  }catch(e){}
+  wrap.appendChild(d);
+  try{ refreshLastActions(); }catch(e){}
+  scrollDown();
 }
 
 // ---- documents: safe markdown rendering + copy/download/print ----
@@ -889,19 +1053,19 @@ function appendInline(parent, text){
 function renderMarkdown(markdown){
   const root=document.createElement('div'); root.className='doc-body';
   const lines=String(markdown).replace(/\r\n?/g,'\n').split('\n');
-  let list=null, listType=null, para=[], code=null;
+  let list=null, listType=null, para=[], code=null, codeLang='';
   const flushPara=()=>{ if(para.length){ const el=document.createElement('p');
     appendInline(el, para.join(' ')); root.appendChild(el); para=[]; } };
   const flushList=()=>{ list=null; listType=null; };
   for(const line of lines){
     if(code!==null){
-      if(/^\s*```/.test(line)){ const pre=document.createElement('pre');
-        const c=document.createElement('code'); c.textContent=code.join('\n');
-        pre.appendChild(c); root.appendChild(pre); code=null; }
+      if(/^\s*```/.test(line)){ root.appendChild(makeCodeBlock(code.join('\n'), codeLang)); code=null; codeLang=''; }
       else code.push(line);
       continue;
     }
-    if(/^\s*```/.test(line)){ flushPara(); flushList(); code=[]; continue; }
+    const fence=line.match(/^\s*```\s*([A-Za-z0-9#+._-]{0,24})\s*$/);
+    if(fence){ flushPara(); flushList(); code=[]; codeLang=fence[1]||''; continue; }
+    if(/^\s*```/.test(line)){ flushPara(); flushList(); code=[]; codeLang=''; continue; }
     const heading=line.match(/^(#{1,6})\s+(.+)$/);
     if(heading){ flushPara(); flushList();
       const el=document.createElement('h'+heading[1].length);
@@ -924,9 +1088,7 @@ function renderMarkdown(markdown){
     if(!line.trim()){ flushPara(); flushList(); continue; }
     flushList(); para.push(line.trim());
   }
-  if(code!==null){ const pre=document.createElement('pre');
-    const c=document.createElement('code'); c.textContent=code.join('\n');
-    pre.appendChild(c); root.appendChild(pre); }
+  if(code!==null){ root.appendChild(makeCodeBlock(code.join('\n'), codeLang)); }
   flushPara();
   return root;
 }
@@ -963,8 +1125,8 @@ async function copyDoc(doc, btn){
     try{ document.execCommand('copy'); }catch(_){}
     ta.remove();
   }
-  const old=btn.textContent; btn.textContent='✓ Copied';
-  setTimeout(()=>{ btn.textContent=old; }, 1600);
+  const old=btn.innerHTML; btn.textContent='Copied';
+  setTimeout(()=>{ btn.innerHTML=old; }, 1600);
 }
 function printDoc(doc, bodyEl){
   const w=window.open('', '_blank');
@@ -1032,7 +1194,7 @@ function loadPptx(){
   });
 }
 async function downloadPptx(doc, btn){
-  const old=btn.textContent; btn.textContent='⏳ Making PowerPoint…'; btn.disabled=true;
+  const old=btn.innerHTML; btn.textContent='Making PowerPoint…'; btn.disabled=true;
   try{
     const PptxGenJS=await loadPptx();
     const {title, slides}=parseSlides(doc);
@@ -1064,9 +1226,9 @@ async function downloadPptx(doc, btn){
       if(s.notes.length) slide.addNotes(s.notes.join('\n'));
     });
     await pptx.writeFile({fileName:docFileName(doc,'pptx')});
-    btn.textContent='✓ PowerPoint downloaded';
-  }catch(e){ btn.textContent=old; alert('PowerPoint download failed — check connection and try again, or download the .md.'); }
-  btn.disabled=false; setTimeout(()=>{btn.textContent=old;},2200);
+    btn.textContent='PowerPoint downloaded';
+  }catch(e){ btn.innerHTML=old; alert('PowerPoint download failed — check connection and try again, or download the .md.'); }
+  btn.disabled=false; setTimeout(()=>{btn.innerHTML=old;},2200);
 }
 function extractLua(doc){
   const blocks=[...doc.markdown.matchAll(/```(?:lua|luau)?\s*\n([\s\S]*?)```/gi)].map(m=>m[1].trim()).filter(Boolean);
@@ -1084,7 +1246,7 @@ function buildDocCard(rawDoc){
   if(!doc) return null;
   const card=document.createElement('div'); card.className='doc-card';
   const head=document.createElement('div'); head.className='doc-head';
-  const icon=document.createElement('span'); icon.className='doc-icon'; icon.textContent='📄';
+  const icon=document.createElement('span'); icon.className='doc-icon'; icon.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>';
   const meta=document.createElement('div');
   const title=document.createElement('div'); title.className='doc-title'; title.textContent=doc.title;
   const words=doc.markdown.split(/\s+/).filter(Boolean).length;
@@ -1094,16 +1256,16 @@ function buildDocCard(rawDoc){
   const body=renderMarkdown(doc.markdown);
   const actions=document.createElement('div'); actions.className='doc-actions';
   const mk=(label, fn)=>{ const b=document.createElement('button'); b.type='button';
-    b.className='doc-btn'; b.textContent=label;
+    b.className='doc-btn'; b.innerHTML=label;
     b.addEventListener('click', e=>{ e.stopPropagation(); fn(b); }); return b; };
-  actions.append(mk('📋 Copy', b=>copyDoc(doc, b)));
+  actions.append(mk(UI_ICONS.copy + '<span>Copy</span>', b=>copyDoc(doc, b)));
   const slideData=parseSlides(doc);
-  if(slideData.slides.length>=2) actions.append(mk('⬇ PowerPoint (.pptx)', b=>downloadPptx(doc,b)));
-  if(extractLua(doc)) actions.append(mk('⬇ Roblox script (.lua)', ()=>downloadLua(doc)));
+  if(slideData.slides.length>=2) actions.append(mk(UI_ICONS.download + '<span>PowerPoint (.pptx)</span>', b=>downloadPptx(doc,b)));
+  if(extractLua(doc)) actions.append(mk(UI_ICONS.download + '<span>Roblox script (.lua)</span>', ()=>downloadLua(doc)));
   actions.append(
-    mk('⬇ .md', ()=>downloadDoc(doc, 'md')),
-    mk('⬇ .txt', ()=>downloadDoc(doc, 'txt')),
-    mk('🖨 Print / PDF', ()=>printDoc(doc, body))
+    mk(UI_ICONS.download + '<span>.md</span>', ()=>downloadDoc(doc, 'md')),
+    mk(UI_ICONS.download + '<span>.txt</span>', ()=>downloadDoc(doc, 'txt')),
+    mk(UI_ICONS.download + '<span>Print / PDF</span>', ()=>printDoc(doc, body))
   );
   card.append(head, body, actions);
   return card;
@@ -1205,7 +1367,7 @@ function setSpeakingUI(btn, on){
   btn.setAttribute('aria-label', on ? 'Stop speaking' : 'Listen to this reply');
   btn.title = on ? 'Stop' : 'Listen';
   const icon = btn.querySelector('.speak-icon'), label = btn.querySelector('.speak-label');
-  if(icon) icon.textContent = on ? '⏹' : '🔊';
+  if(icon) icon.innerHTML = on ? UI_ICONS.stop : UI_ICONS.speaker;
   if(label) label.textContent = on ? 'Speaking… tap to stop' : 'Listen';
 }
 function stopSpeaking(){
@@ -1270,11 +1432,11 @@ function makeSpeakButton(fullText){
   btn.append(icon, label, eq);
   if(!voiceSupported){
     btn.disabled = true;
-    icon.textContent = '🔇'; label.textContent = 'Voice unavailable';
+    icon.innerHTML = UI_ICONS.speaker; label.textContent = 'Voice unavailable';
     btn.title = 'Voice not supported in this browser';
     btn.setAttribute('aria-label', 'Voice not supported in this browser');
   } else {
-    icon.textContent = '🔊'; label.textContent = 'Listen';
+    icon.innerHTML = UI_ICONS.speaker; label.textContent = 'Listen';
     btn.title = 'Listen'; btn.setAttribute('aria-label', 'Listen to this reply');
     btn.addEventListener('click', e=>{ e.stopPropagation(); speakReply(fullText, btn); });
   }
@@ -1286,11 +1448,11 @@ function applyAutoSpeak(save){
   const b = document.getElementById('autoSpeakBtn');
   if(b){
     if(!voiceSupported){
-      b.disabled = true; b.innerHTML = '🔇&ensp;Voice unavailable';
+      b.disabled = true; b.innerHTML = UI_ICONS.speaker + '<span class="btn-label">Voice unavailable</span>';
       b.title = 'Voice not supported in this browser';
       b.setAttribute('aria-pressed', 'false');
     } else {
-      b.innerHTML = autoSpeak ? '🔊&ensp;Auto-speak: On' : '🔊&ensp;Auto-speak: Off';
+      b.innerHTML = UI_ICONS.speaker + '<span class="btn-label">Auto-speak</span><span class="btn-meta">' + (autoSpeak ? 'On' : 'Off') + '</span>';
       b.setAttribute('aria-pressed', autoSpeak ? 'true' : 'false');
     }
   }
@@ -1377,11 +1539,11 @@ function makeThumbButtons(r){
       btns[v].setAttribute('aria-pressed', value === v ? 'true' : 'false');
     }
     note.textContent = !announce ? ''
-      : value === 'up' ? 'Thanks 👍' : value === 'down' ? 'Noted — Vex will do better' : '';
+      : value === 'up' ? 'Thanks' : value === 'down' ? 'Noted — Vex will do better' : '';
   };
-  for(const [value, icon, label] of [['up', '👍', 'Good reply'], ['down', '👎', 'Bad reply']]){
+  for(const [value, icon, label] of [['up', UI_ICONS.up, 'Good reply'], ['down', UI_ICONS.down, 'Bad reply']]){
     const b = document.createElement('button');
-    b.type = 'button'; b.className = 'thumb-btn'; b.textContent = icon;
+    b.type = 'button'; b.className = 'thumb-btn'; b.innerHTML = icon;
     b.title = label; b.setAttribute('aria-label', label);
     b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', e=>{
@@ -1452,8 +1614,8 @@ function initRating(){
         + ' — tap Send rating to save any change.'
       : 'How’s Vex doing? Be honest — he can take it.';
     rateBtn.innerHTML = selected
-      ? '⭐&ensp;Your rating: ' + selected + '/5'
-      : '⭐&ensp;Rate Vex';
+      ? UI_ICONS.star + '<span class="btn-label">Your rating</span><span class="btn-meta">' + selected + '/5</span>'
+      : UI_ICONS.star + '<span class="btn-label">Rate Vex</span>';
   }
   function paintShare(){
     const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
@@ -1484,7 +1646,7 @@ function initRating(){
 
   submitBtn?.addEventListener('click', async ()=>{
     if(!selected){
-      thanksEl.textContent = 'Pick a star first ⭐ then send it.';
+      thanksEl.textContent = 'Pick a star first, then send it.';
       starBtns[0]?.focus();
       return;
     }
@@ -1498,8 +1660,8 @@ function initRating(){
     const sent = await trySendRatingToSupabase(selected, feedback);
     submitBtn.disabled = false;
     thanksEl.textContent = sent
-      ? 'Thanks — rating sent ⭐ Vex heard you.'
-      : 'Thanks — saved on this device ⭐ Copy or email it below to share it with Naqaash.';
+      ? 'Thanks — rating sent. Vex heard you.'
+      : 'Thanks — saved on this device. Copy or email it below to share it with Naqaash.';
   });
   copyBtn?.addEventListener('click', async ()=>{
     const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
@@ -1513,12 +1675,262 @@ function initRating(){
       try{ document.execCommand('copy'); }catch(_){}
       ta.remove();
     }
-    const old = copyBtn.textContent; copyBtn.textContent = '✓ Copied';
+    const old = copyBtn.textContent; copyBtn.textContent = 'Copied';
     setTimeout(()=>{ copyBtn.textContent = old; }, 1600);
   });
   paintAll();
 }
 try{ initRating(); }catch(e){ /* rating must never break chat */ }
+
+
+// ---- message actions: copy / regenerate / edit + code blocks + study ----
+let pendingEditIndex = null;
+async function copyTextSafe(text){
+  const t=String(text||'');
+  try{ await navigator.clipboard.writeText(t); return true; }catch(e){}
+  try{
+    const ta=document.createElement('textarea'); ta.value=t;
+    ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function flashBtn(btn, label){
+  if(!btn) return;
+  const old=btn.innerHTML; btn.textContent=label;
+  setTimeout(()=>{ btn.innerHTML=old; }, 1600);
+}
+function makeCodeBlock(codeText, lang){
+  const box=document.createElement('div'); box.className='code-block';
+  const head=document.createElement('div'); head.className='code-head';
+  const label=document.createElement('span');
+  label.textContent=(String(lang||'').trim() || 'code').slice(0,24);
+  const copy=document.createElement('button'); copy.type='button'; copy.className='code-copy';
+  copy.innerHTML=UI_ICONS.copy + '<span>Copy code</span>';
+  copy.setAttribute('aria-label','Copy code block');
+  copy.addEventListener('click', async e=>{
+    e.stopPropagation();
+    flashBtn(copy, await copyTextSafe(codeText) ? 'Copied' : 'Copy failed');
+  });
+  head.append(label, copy);
+  const pre=document.createElement('pre');
+  const c=document.createElement('code'); c.textContent=String(codeText||'');
+  if(lang) c.className='language-'+String(lang).replace(/[^A-Za-z0-9#+._-]/g,'');
+  pre.appendChild(c); box.append(head, pre);
+  return box;
+}
+// Render a reply as plain text, but fenced ``` blocks become proper
+// code cards (language label + copy). Never injects model HTML.
+function renderReplyBody(body, fullText){
+  try{
+    const text=String(fullText||'');
+    if(!text.includes('```')) return false;
+    body.textContent='';
+    const re=/```([A-Za-z0-9#+._-]{0,24})[ \t]*\n?([\s\S]*?)(?:```|$)/g;
+    let last=0, m, made=false;
+    while((m=re.exec(text))!==null){
+      if(m.index>last) body.appendChild(document.createTextNode(text.slice(last,m.index)));
+      body.appendChild(makeCodeBlock(m[2].replace(/\n$/,''), m[1]||''));
+      made=true; last=m.index+m[0].length;
+      if(m[0].length===0) break;
+    }
+    if(last<text.length) body.appendChild(document.createTextNode(text.slice(last)));
+    return made;
+  }catch(e){ try{ body.textContent=String(fullText||''); }catch(_){} return false; }
+}
+function refreshLastActions(){
+  const users=wrap.querySelectorAll('.msg.user .edit-last-btn');
+  users.forEach((b,i)=>{ b.hidden = i!==users.length-1; });
+  const orbits=wrap.querySelectorAll('.msg.orbit:not(.typing) .regen-btn');
+  orbits.forEach((b,i)=>{ b.hidden = i!==orbits.length-1; });
+}
+function lastUserIndex(){
+  for(let i=history.length-1;i>=0;i--) if(history[i] && history[i].role==='user') return i;
+  return -1;
+}
+function setPendingEdit(idx){
+  pendingEditIndex = (typeof idx==='number' && idx>=0) ? idx : null;
+  const note=document.getElementById('editNote');
+  if(note) note.hidden = pendingEditIndex===null;
+}
+function startEditLast(){
+  if(sendBtn.disabled) return;
+  const idx=lastUserIndex(); if(idx<0) return;
+  const raw=String(history[idx].text||'').replace(/^\[image\]\s*/,'');
+  setPendingEdit(idx);
+  input.value=raw;
+  input.focus(); // user tapped Edit, so keyboard opening is intended
+  try{ input.setSelectionRange(input.value.length, input.value.length); }catch(e){}
+  closeSidebar();
+}
+async function regenerateLast(btn){
+  if(sendBtn.disabled) return;
+  const idx=lastUserIndex(); if(idx<0) return;
+  const raw=String(history[idx].text||'');
+  const text=raw.replace(/^\[image\]\s*/,'').trim();
+  if(!text) return;
+  if(btn) btn.disabled=true;
+  setPendingEdit(null);
+  history=history.slice(0, idx); // drop last user + its reply, resend fresh
+  try{ render(); }catch(e){}
+  save();
+  await send(text);
+}
+function makeCopyButton(fullText){
+  const b=document.createElement('button'); b.type='button';
+  b.className='msg-action-btn copy-reply-btn'; b.innerHTML=UI_ICONS.copy + '<span>Copy</span>';
+  b.setAttribute('aria-label','Copy this reply');
+  b.addEventListener('click', async e=>{
+    e.stopPropagation();
+    flashBtn(b, await copyTextSafe(fullText) ? 'Copied' : 'Copy failed');
+  });
+  return b;
+}
+function makeRegenButton(){
+  const b=document.createElement('button'); b.type='button';
+  b.className='msg-action-btn regen-btn'; b.textContent='Regenerate'; b.hidden=true;
+  b.setAttribute('aria-label','Regenerate the last reply');
+  b.addEventListener('click', e=>{ e.stopPropagation(); regenerateLast(b).catch(()=>{}); });
+  return b;
+}
+input.addEventListener('keydown', e=>{
+  if(e.key==='Escape' && pendingEditIndex!==null){ setPendingEdit(null); input.value=''; }
+});
+
+// ---- study timer + streak (local only, fail-safe) ----
+const STUDY_KEY='vex-study';
+const STUDY_SECONDS=25*60;
+let studyTimer=null, studyEndsAt=0, studyRemaining=STUDY_SECONDS, studyRunning=false, studySessionId='';
+function studyLoad(){
+  try{
+    const r=JSON.parse(localStorage.getItem(STUDY_KEY)||'{}');
+    return {days:Array.isArray(r.days)?r.days.filter(d=>/^\d{4}-\d{2}-\d{2}$/.test(d)).slice(-400):[],
+      sessions:Math.max(0,parseInt(r.sessions)||0),
+      totalMinutes:Math.max(0,parseInt(r.totalMinutes)||0),
+      endsAt:Math.max(0,parseInt(r.endsAt)||0),
+      remaining:Math.min(STUDY_SECONDS,Math.max(0,parseInt(r.remaining)||STUDY_SECONDS)),
+      sessionId:String(r.sessionId||''), countedId:String(r.countedId||'')};
+  }catch(e){ return {days:[],sessions:0,totalMinutes:0,endsAt:0,remaining:STUDY_SECONDS,sessionId:'',countedId:''}; }
+}
+function studySave(extra){
+  try{
+    const cur=studyLoad();
+    localStorage.setItem(STUDY_KEY, JSON.stringify({...cur, ...(extra||{}),
+      endsAt:studyRunning?studyEndsAt:0, remaining:studyRemaining, sessionId:studySessionId}));
+  }catch(e){}
+}
+function studyDayKey(d){
+  const x=d||new Date();
+  return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0');
+}
+function studyStreak(days){
+  const set=new Set(days||[]);
+  let streak=0; const cursor=new Date();
+  if(!set.has(studyDayKey(cursor))) cursor.setDate(cursor.getDate()-1); // streak survives until end of today
+  while(set.has(studyDayKey(cursor))){ streak++; cursor.setDate(cursor.getDate()-1); }
+  return streak;
+}
+function studyPaint(msg){
+  try{
+    const data=studyLoad();
+    const left=studyRunning ? Math.max(0,Math.ceil((studyEndsAt-Date.now())/1000)) : studyRemaining;
+    const mm=String(Math.floor(left/60)).padStart(2,'0'), ss=String(left%60).padStart(2,'0');
+    const timeEl=document.getElementById('studyTime');
+    if(timeEl) timeEl.textContent=mm+':'+ss;
+    const bar=document.getElementById('studyBar');
+    if(bar) bar.style.width=Math.min(100,Math.max(0,(1-left/STUDY_SECONDS)*100))+'%';
+    const streak=studyStreak(data.days);
+    const today=data.days.includes(studyDayKey());
+    const sub=document.getElementById('studySub');
+    if(sub) sub.textContent=(streak?(streak+'-day streak'):'No streak yet — one session starts it')
+      +' · '+data.sessions+' session'+(data.sessions===1?'':'s')+' · '+data.totalMinutes+' min total'
+      +(today?' · today done ✓':'');
+    const btn=document.getElementById('studyBtn');
+    if(btn) btn.innerHTML=UI_ICONS.timer+'<span class="btn-label">Study timer</span>'+((streak||studyRunning)?'<span class="btn-meta">'+(studyRunning?(mm+':'+ss):(streak+'-day streak'))+'</span>':'');
+    const toggle=document.getElementById('studyToggle');
+    if(toggle) toggle.textContent=studyRunning?'Pause':(studyRemaining<STUDY_SECONDS&&studyRemaining>0?'Resume focus':'Start focus');
+    if(typeof msg==='string'){ const m=document.getElementById('studyMsg'); if(m) m.textContent=msg; }
+  }catch(e){}
+}
+function studyComplete(){
+  studyRunning=false; studyRemaining=0;
+  if(studyTimer){ clearInterval(studyTimer); studyTimer=null; }
+  try{
+    const data=studyLoad();
+    if(data.countedId!==studySessionId){
+      const today=studyDayKey();
+      if(!data.days.includes(today)) data.days.push(today);
+      studySave({days:data.days, sessions:data.sessions+1,
+        totalMinutes:data.totalMinutes+25, countedId:studySessionId});
+    } else studySave();
+  }catch(e){}
+  studyPaint('Session done. Proud of you — no lie detected. Take a 5-minute break.');
+  try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
+  try{
+    if(window.Notification && Notification.permission==='granted')
+      new Notification('Vex study session done 🔥', {body:'25 minutes locked in. Take a break.'});
+  }catch(e){}
+}
+function studyTick(){
+  if(!studyRunning) return;
+  studyRemaining=Math.max(0,Math.ceil((studyEndsAt-Date.now())/1000));
+  if(studyRemaining<=0){ studyComplete(); return; }
+  studyPaint();
+}
+function initStudy(){
+  const panel=document.getElementById('studyPanel');
+  const btn=document.getElementById('studyBtn');
+  const toggle=document.getElementById('studyToggle');
+  const reset=document.getElementById('studyReset');
+  if(!panel||!btn||!toggle||!reset) return;
+  const saved=studyLoad();
+  studySessionId=saved.sessionId||'';
+  if(saved.endsAt && saved.endsAt>Date.now()){
+    studyRunning=true; studyEndsAt=saved.endsAt;
+    studyRemaining=Math.ceil((studyEndsAt-Date.now())/1000);
+    studyTimer=setInterval(studyTick,1000);
+  } else if(saved.endsAt && saved.endsAt<=Date.now() && saved.sessionId){
+    // Finished while Vex was closed — count it once.
+    studySessionId=saved.sessionId; studyComplete();
+  } else {
+    studyRemaining=saved.remaining||STUDY_SECONDS;
+  }
+  btn.addEventListener('click',()=>{
+    panel.hidden=!panel.hidden;
+    btn.setAttribute('aria-expanded', panel.hidden?'false':'true');
+    studyPaint();
+  });
+  toggle.addEventListener('click',()=>{
+    try{
+      if(studyRunning){
+        studyRemaining=Math.max(0,Math.ceil((studyEndsAt-Date.now())/1000));
+        studyRunning=false;
+        if(studyTimer){ clearInterval(studyTimer); studyTimer=null; }
+        studySave(); studyPaint('Paused. Vex is watching 👀');
+      } else {
+        if(studyRemaining<=0) studyRemaining=STUDY_SECONDS;
+        if(studyRemaining===STUDY_SECONDS || !studySessionId)
+          studySessionId='s'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+        studyRunning=true; studyEndsAt=Date.now()+studyRemaining*1000;
+        if(studyTimer) clearInterval(studyTimer);
+        studyTimer=setInterval(studyTick,1000);
+        studySave(); studyPaint('Locked in. 25 minutes, no excuses 🤦‍♂️');
+        try{
+          if(window.Notification && Notification.permission==='default')
+            Notification.requestPermission().catch(()=>{});
+        }catch(e){}
+      }
+    }catch(e){ studyPaint(); }
+  });
+  reset.addEventListener('click',()=>{
+    studyRunning=false; studyRemaining=STUDY_SECONDS; studySessionId='';
+    if(studyTimer){ clearInterval(studyTimer); studyTimer=null; }
+    studySave(); studyPaint('Reset. Fresh 25 when you are ready.');
+  });
+  document.addEventListener('visibilitychange',()=>{ if(!document.hidden) studyTick(); });
+  studyPaint();
+}
+try{ initStudy(); }catch(e){ /* study timer must never break chat */ }
 
 function addOrbit(r, stream){
   const d=document.createElement('div'); d.className='msg orbit';
@@ -1541,7 +1953,7 @@ function addOrbit(r, stream){
     im.addEventListener('load',()=>scrollDown());
     const ext=r.image.mimeType.split('/')[1].replace('jpeg','jpg');
     const dl=document.createElement('a'); dl.className='gen-download';
-    dl.href=dataUrl; dl.download='vex-image.'+ext; dl.textContent='⬇ Download image';
+    dl.href=dataUrl; dl.download='vex-image.'+ext; dl.innerHTML=UI_ICONS.download + '<span>Download image</span>';
     wrapImg.append(im, dl);
     d.appendChild(wrapImg);
   } else if(r.image && r.image.generated){
@@ -1554,6 +1966,8 @@ function addOrbit(r, stream){
   const actionsRow = speakRow || (()=>{ const row=document.createElement('div');
     row.className='speak-row'; return row; })();
   try{ actionsRow.appendChild(makeThumbButtons(r)); }catch(e){ /* thumbs must never break a reply */ }
+  try{ actionsRow.appendChild(makeCopyButton(fullText)); }catch(e){}
+  try{ actionsRow.appendChild(makeRegenButton()); }catch(e){}
   d.appendChild(actionsRow);
   // Document card (if Vex made one). Stored in history, so it
   // re-renders with copy/download/print on every visit.
@@ -1561,11 +1975,13 @@ function addOrbit(r, stream){
     const card=buildDocCard(r.document);
     if(card) d.appendChild(card);
   }catch(e){ /* a bad document must never break the reply */ }
-  wrap.appendChild(d); scrollDown();
+  wrap.appendChild(d);
+  try{ refreshLastActions(); }catch(e){}
+  scrollDown();
 
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   if(!stream || reduced || !fullText){
-    textNode.data = fullText;
+    if(!renderReplyBody(body, fullText)) textNode.data = fullText;
     scrollDown();
     if(stream && autoSpeak && fullText)
       speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
@@ -1593,7 +2009,7 @@ function addOrbit(r, stream){
     if(done) return;
     done = true;
     if(timer) clearInterval(timer);
-    textNode.data = fullText;
+    if(!renderReplyBody(body, fullText)) textNode.data = fullText;
     cursor.remove();
     d.classList.remove('streaming');
     d.removeAttribute('title');
@@ -1612,6 +2028,7 @@ function render(){
   const greet=document.getElementById('greet'), chips=document.getElementById('chips');
   if(history.length){ greet?.remove(); chips?.remove(); }
   for(const m of history){ m.role==='user' ? addUser(m.text) : addOrbit(m); }
+  try{ refreshLastActions(); }catch(e){}
   scrollDown();
 }
 
@@ -1639,7 +2056,7 @@ function render(){
 // the browser fetches metadata itself.
 const GOOGLE_SERVICES = {
   calendar: {
-    id: 'calendar', label: 'Calendar', icon: '🗓️',
+    id: 'calendar', label: 'Calendar', icon: 'calendar',
     scope: 'https://www.googleapis.com/auth/calendar.readonly',
     scopeName: 'calendar.readonly',
     tokenKey: 'vex-google-calendar-token',
@@ -1647,7 +2064,7 @@ const GOOGLE_SERVICES = {
     errorKey: 'vex-google-calendar-last-error'
   },
   gmail: {
-    id: 'gmail', label: 'Gmail', icon: '📧',
+    id: 'gmail', label: 'Gmail', icon: 'mail',
     scope: 'https://www.googleapis.com/auth/gmail.readonly',
     scopeName: 'gmail.readonly',
     tokenKey: 'vex-google-gmail-token',
@@ -1731,12 +2148,12 @@ function googleServiceDebugStatus(service){
   const r = googleServiceRecord(service);
   if(r){
     const mins = r.exp ? Math.max(0, Math.round((r.exp - Date.now()) / 60000)) : null;
-    return '✓ ' + cfg.label + ' connected (read-only' +
+    return cfg.label + ' connected (read-only' +
       (mins !== null ? ', ~' + mins + ' min left' : '') +
       (r.source ? ', via ' + r.source : '') + ')';
   }
   const err = appsLocalGet(cfg.errorKey);
-  if(appsPendingFresh(service)) return '⏳ ' + cfg.label + ' connect started — finish the Google approval, then ask again.';
+  if(appsPendingFresh(service)) return cfg.label + ' connect started — finish the Google approval, then ask again.';
   if(err) return cfg.label + ' not connected (last try: ' + err + ')';
   return cfg.label + ' not connected yet.';
 }
@@ -2047,6 +2464,14 @@ function blurInputOnTouch(){ if(isTouchLike()) input.blur(); }
 let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 async function send(text){
   text=(text||'').trim();
+  if(pendingEditIndex!==null && text){
+    const idx=pendingEditIndex; setPendingEdit(null);
+    if(idx>=0 && idx<history.length){
+      history=history.slice(0, idx);
+      try{ render(); }catch(e){}
+      save();
+    }
+  }
   const img = pendingImage;
   if(!text && !img) return;
   if(!text) text = 'what do you see? be honest';
@@ -2087,9 +2512,9 @@ async function send(text){
   const writing=/\b(write|create|draft|make|compose|prepare|generate)\b[^.]{0,60}\b(document|essay|letter|cover letter|notes?|report|speech|cv|resume|plan|proposal|article|story|poem|script|application)\b/i.test(text);
   const t=document.createElement('div'); t.className='msg orbit typing'; t.setAttribute('role','status');
   t.setAttribute('aria-label', creating ? 'Vex is creating your image' : writing ? 'Vex is writing your document' : 'Vex is thinking');
-  const checking = askGmail && askCalendar ? '📧🗓️ Vex is checking your Gmail + calendar'
-    : askGmail ? '📧 Vex is checking your Gmail'
-    : askCalendar ? '🗓️ Vex is checking your calendar' : null;
+  const checking = askGmail && askCalendar ? 'Vex is checking your Gmail + calendar'
+    : askGmail ? 'Vex is checking your Gmail'
+    : askCalendar ? 'Vex is checking your calendar' : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
   t.innerHTML=(checking ? checking : creating ? '🎨 Vex is creating' : writing ? '📝 Vex is writing' : 'Vex is thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
@@ -2150,7 +2575,7 @@ function renderChatList(){
   for(const c of chats){
     const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
-    const del=document.createElement('button'); del.className='del'; del.textContent='✕'; del.title='Delete chat';
+    const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat';
     row.addEventListener('click',()=>{ activeId=c.id; history=active().messages; save(); location.reload(); });
     del.addEventListener('click',e=>{ e.stopPropagation(); deleteChat(c.id); });
     row.append(title,del); list.appendChild(row);
@@ -2166,7 +2591,7 @@ function renderMemory(){
   const box=document.getElementById('memoryBox');
   box.innerHTML = memory.length
     ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#c4b5fd;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
-    : 'Vex doesn\'t know you yet. Chat with him and he\'ll remember what matters 🧠';
+    : 'Vex doesn\'t know you yet. Chat with him and he\'ll remember what matters';
   const wipe=document.getElementById('wipeMemory');
   if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Vex forgot everything 🥀'; });
 }
@@ -2255,7 +2680,7 @@ function applyTheme(t, save){
   const m=document.querySelector('meta[name="theme-color"]');
   if(m) m.setAttribute('content', t==='dark' ? '#050505' : '#fafafa');
   const b=document.getElementById('themeBtn');
-  if(b) b.innerHTML = t==='dark' ? '☀️&ensp;Light mode' : '🌙&ensp;Dark mode';
+  if(b) b.innerHTML = t==='dark' ? UI_ICONS.sun + '<span class="btn-label">Light mode</span>' : UI_ICONS.moon + '<span class="btn-label">Dark mode</span>';
   if(save){ try{ localStorage.setItem('vex-theme', t); }catch(e){} }
 }
 applyTheme(currentTheme(), false);
@@ -2270,8 +2695,8 @@ if ('serviceWorker' in navigator) {
     if (document.getElementById('vexUpdateToast')) return;
     const t = document.createElement('button');
     t.id = 'vexUpdateToast';
-    t.textContent = 'Vex updated ✨ tap to refresh';
-    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9999;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:600 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer';
+    t.textContent = 'Vex updated — tap to refresh';
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9999;background:#111113;color:#fff;border:1px solid rgba(255,255,255,.18);border-radius:999px;padding:11px 18px;font:600 14px system-ui;box-shadow:0 12px 34px rgba(0,0,0,.28);cursor:pointer';
     t.onclick = () => location.reload();
     document.body.appendChild(t);
   };
@@ -2419,7 +2844,7 @@ function renderAuth(){
     const email = document.createElement('div'); email.className='auth-email';
     email.textContent = currentUser.email || '';
     const sync = document.createElement('div'); sync.className='auth-sync';
-    sync.textContent = '☁ Memory + chats synced';
+    sync.textContent = 'Memory + chats synced';
     metaBox.append(name, email, sync);
     const out = document.createElement('button');
     out.className='signout-btn'; out.type='button'; out.textContent='Sign out';
@@ -2446,7 +2871,7 @@ function renderAuth(){
       } else {
         const connect = document.createElement('button');
         connect.className='apps-btn'; connect.type='button';
-        connect.textContent = cfg.icon + ' Connect ' + cfg.label;
+        connect.innerHTML = (UI_ICONS[cfg.icon] || '') + '<span>Connect ' + cfg.label + '</span>';
         connect.addEventListener('click', ()=>connectGoogleService(serviceId, connect));
         const note = document.createElement('div'); note.className='auth-note';
         note.textContent = serviceId === 'gmail'
