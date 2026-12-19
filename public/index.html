@@ -888,38 +888,166 @@ function render(){
 // ---- Gmail + Calendar (read-only, opt-in) ----
 // Normal Google sign-in asks for NO Gmail/Calendar access. Only the
 // "Connect Gmail + Calendar" button re-auths with the two read-only
-// scopes. The Google provider token is kept in sessionStorage ONLY
-// (this tab, gone when the tab closes) — never localStorage, never
-// sent to Vex's server. The browser fetches small metadata summaries
-// itself and sends only those summaries in the chat payload.
+// scopes. BUG FIX (2026-12-19): user connected but Vex said he didn't.
+// Causes: (1) pending flag + token were in sessionStorage, which can be
+// lost across the OAuth redirect / PWA relaunch / new tab; (2) capture
+// only looked at session.provider_token, but Supabase only returns
+// provider_token on the initial sign-in — it is reliably present in the
+// redirect URL hash, and getSession() after a refresh usually omits it.
+// Fix: pending flag + token in localStorage (token with 55-min expiry),
+// capture from the URL hash BEFORE Supabase consumes it, from the
+// session, and from onAuthStateChange; validate scopes via Google
+// tokeninfo so a normal sign-in token is never mistaken for apps
+// access; re-check right before the "not connected" intercept.
+// Token is never sent to Vex's server; browser fetches metadata itself.
 const GOOGLE_APPS_SCOPES = 'https://www.googleapis.com/auth/gmail.readonly https://www.googleapis.com/auth/calendar.readonly';
 const APPS_TOKEN_KEY = 'vex-google-provider-token';
 const APPS_PENDING_KEY = 'vex-google-apps-pending';
-function appsStorageGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
-function appsStorageSet(k,v){ try{ sessionStorage.setItem(k,v); }catch(e){} }
-function appsStorageRemove(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
-function googleAppsToken(){ return appsStorageGet(APPS_TOKEN_KEY) || null; }
-function isGoogleAppsConnected(){ return !!googleAppsToken(); }
-function clearGoogleApps(){
-  appsStorageRemove(APPS_TOKEN_KEY);
-  appsStorageRemove(APPS_PENDING_KEY);
+const APPS_ERROR_KEY = 'vex-google-apps-last-error';
+const APPS_TOKEN_TTL_MS = 55 * 60 * 1000;
+function appsLocalGet(k){ try{ return localStorage.getItem(k); }catch(e){ return null; } }
+function appsLocalSet(k,v){ try{ localStorage.setItem(k,v); }catch(e){} }
+function appsLocalRemove(k){ try{ localStorage.removeItem(k); }catch(e){} }
+function appsSessionGet(k){ try{ return sessionStorage.getItem(k); }catch(e){ return null; } }
+function appsSessionRemove(k){ try{ sessionStorage.removeItem(k); }catch(e){} }
+function appsPendingAt(){
+  const v = Number(appsLocalGet(APPS_PENDING_KEY) || appsSessionGet(APPS_PENDING_KEY) || 0);
+  return Number.isFinite(v) ? v : 0;
 }
-// Called with every Supabase session. Only a token that arrives right
-// after the Connect button (pending flag set) is stored — a normal
-// sign-in token has no Gmail/Calendar scopes and must not be treated
-// as connected.
-function captureGoogleAppsToken(session){
+function appsPendingFresh(){ const t = appsPendingAt(); return t > 0 && (Date.now() - t) < 15 * 60 * 1000; }
+function googleAppsRecord(){
+  // New format: JSON {token, exp, savedAt, source}. Legacy: raw token
+  // string in sessionStorage (pre-fix builds) — migrate it once.
+  const raw = appsLocalGet(APPS_TOKEN_KEY);
+  if(raw){
+    try{
+      const rec = JSON.parse(raw);
+      if(rec && typeof rec.token === 'string' && rec.token){
+        if(rec.exp && Date.now() > rec.exp){ appsLocalRemove(APPS_TOKEN_KEY); return null; }
+        return rec;
+      }
+    }catch(e){
+      // raw string in localStorage: treat as token, stamp expiry
+      const rec = { token: raw, exp: Date.now() + APPS_TOKEN_TTL_MS, savedAt: Date.now(), source: 'legacy' };
+      appsLocalSet(APPS_TOKEN_KEY, JSON.stringify(rec)); return rec;
+    }
+    return null;
+  }
+  const legacy = appsSessionGet(APPS_TOKEN_KEY);
+  if(legacy){
+    const rec = { token: legacy, exp: Date.now() + APPS_TOKEN_TTL_MS, savedAt: Date.now(), source: 'legacy-session' };
+    appsLocalSet(APPS_TOKEN_KEY, JSON.stringify(rec));
+    appsSessionRemove(APPS_TOKEN_KEY);
+    return rec;
+  }
+  return null;
+}
+function googleAppsToken(){ const r = googleAppsRecord(); return r ? r.token : null; }
+function isGoogleAppsConnected(){ return !!googleAppsToken(); }
+function googleAppsDebugStatus(){
+  const r = googleAppsRecord();
+  if(r){
+    const mins = r.exp ? Math.max(0, Math.round((r.exp - Date.now()) / 60000)) : null;
+    return '✓ Gmail + Calendar connected (read-only' +
+      (mins !== null ? ', ~' + mins + ' min left' : '') +
+      (r.source ? ', via ' + r.source : '') + ')';
+  }
+  const err = appsLocalGet(APPS_ERROR_KEY);
+  if(appsPendingFresh()) return '⏳ Connect started — finish the Google approval, then ask again.';
+  if(err) return 'Gmail + Calendar not connected (last try: ' + err + ')';
+  return 'Gmail + Calendar not connected yet.';
+}
+function clearGoogleApps(){
+  appsLocalRemove(APPS_TOKEN_KEY); appsSessionRemove(APPS_TOKEN_KEY);
+  appsLocalRemove(APPS_PENDING_KEY); appsSessionRemove(APPS_PENDING_KEY);
+}
+function storeGoogleAppsToken(token, source, expiresInSec){
+  if(!token || typeof token !== 'string') return false;
+  const ttl = expiresInSec && Number(expiresInSec) > 0
+    ? Math.min(Number(expiresInSec) * 1000, APPS_TOKEN_TTL_MS) : APPS_TOKEN_TTL_MS;
+  appsLocalSet(APPS_TOKEN_KEY, JSON.stringify({
+    token, exp: Date.now() + ttl, savedAt: Date.now(), source: source || 'oauth'
+  }));
+  appsLocalRemove(APPS_PENDING_KEY); appsSessionRemove(APPS_PENDING_KEY);
+  appsLocalRemove(APPS_ERROR_KEY);
+  try{ renderAuth(); }catch(e){}
+  return true;
+}
+// Ask Google what scopes this token actually has. Returns true/false,
+// or null if the check itself failed (offline etc.).
+async function googleTokenHasAppsScopes(token){
   try{
-    if(session && session.provider_token && appsStorageGet(APPS_PENDING_KEY)){
-      appsStorageSet(APPS_TOKEN_KEY, session.provider_token);
-      appsStorageRemove(APPS_PENDING_KEY);
+    const res = await fetch('https://oauth2.googleapis.com/tokeninfo?access_token=' + encodeURIComponent(token));
+    if(!res.ok) return false;
+    const data = await res.json().catch(()=>null);
+    const scope = String((data && data.scope) || '');
+    return scope.includes('gmail.readonly') || scope.includes('calendar.readonly');
+  }catch(e){ return null; }
+}
+// Capture a candidate provider token from any source. Trusted without
+// a scope check only when Connect was just tapped (pending flag);
+// otherwise the token must prove it carries Gmail/Calendar scopes, so
+// an ordinary sign-in token never counts as "connected".
+async function captureGoogleAppsCandidate(token, source, expiresInSec){
+  if(!token || typeof token !== 'string') return false;
+  if(googleAppsToken() === token) return true;
+  if(appsPendingFresh()) return storeGoogleAppsToken(token, source, expiresInSec);
+  const ok = await googleTokenHasAppsScopes(token);
+  if(ok === true) return storeGoogleAppsToken(token, source + '+scope-checked', expiresInSec);
+  if(ok === false && source !== 'hash'){
+    // normal sign-in token: ignore silently
+    return false;
+  }
+  return false;
+}
+function captureGoogleAppsToken(session){
+  // Fire-and-forget wrapper used by auth init / state changes.
+  try{
+    if(session && session.provider_token){
+      captureGoogleAppsCandidate(session.provider_token, 'session', session.expires_in);
     }
   }catch(e){}
+}
+// Supabase redirect puts provider_token in the URL hash. Grab it before
+// createClient()/getSession() consumes and clears the hash.
+function captureGoogleAppsTokenFromHash(){
+  try{
+    const hash = String(location.hash || '').replace(/^#/, '');
+    if(!hash.includes('provider_token')) return false;
+    const params = new URLSearchParams(hash);
+    const token = params.get('provider_token');
+    if(!token) return false;
+    captureGoogleAppsCandidate(token, 'hash', params.get('expires_in'));
+    return true;
+  }catch(e){ return false; }
+}
+captureGoogleAppsTokenFromHash();
+// Last-chance re-check before telling the user "not connected": hash,
+// then a fresh Supabase session. Only intercept if truly no token.
+async function ensureGoogleAppsToken(){
+  if(isGoogleAppsConnected()) return true;
+  captureGoogleAppsTokenFromHash();
+  // hash capture may need the async scope check; give it a beat
+  for(let i = 0; i < 10 && !isGoogleAppsConnected(); i++){
+    await new Promise(r=>setTimeout(r, 150));
+    if(isGoogleAppsConnected()) return true;
+  }
+  try{
+    if(sb){
+      const {data} = await sb.auth.getSession();
+      const session = data && data.session;
+      if(session && session.provider_token){
+        await captureGoogleAppsCandidate(session.provider_token, 'session-recheck', session.expires_in);
+      }
+    }
+  }catch(e){}
+  return isGoogleAppsConnected();
 }
 async function connectGoogleApps(btn){
   if(!sb) return;
   if(btn) btn.disabled = true;
-  appsStorageSet(APPS_PENDING_KEY, '1');
+  // localStorage: survives the OAuth redirect, PWA relaunch, new tab.
+  appsLocalSet(APPS_PENDING_KEY, String(Date.now()));
   try{
     const {error} = await sb.auth.signInWithOAuth({
       provider: 'google',
@@ -931,13 +1059,14 @@ async function connectGoogleApps(btn){
     });
     if(error) throw error;
   }catch(e){
-    appsStorageRemove(APPS_PENDING_KEY);
+    appsLocalRemove(APPS_PENDING_KEY);
+    appsLocalSet(APPS_ERROR_KEY, 'connect failed to start');
     if(btn) btn.disabled = false;
     alert('Connecting Gmail + Calendar failed — try again in a bit 🤦‍♂️');
   }
 }
-const GMAIL_INTENT_RE = /\b(gmail|inbox|unread|e-?mails?)\b/i;
-const GMAIL_WRITE_RE = /\b(write|draft|compose|send|reply to|respond to)\b[^.]{0,40}\b(e-?mail|letter|message)\b/i;
+const GMAIL_INTENT_RE = /\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i;
+const GMAIL_WRITE_RE = /\b(write|draft|compose|send|reply to|respond to)\b[^.]{0,40}\b((?:e-?)?mail|letter|message)\b/i;
 function wantsGmail(text){
   const t = String(text || '');
   return GMAIL_INTENT_RE.test(t) && !GMAIL_WRITE_RE.test(t);
@@ -959,6 +1088,7 @@ async function googleApiFetch(url){
     // Token expired or scopes not granted: forget it so the sidebar
     // shows Connect again instead of failing silently forever.
     clearGoogleApps();
+    appsLocalSet(APPS_ERROR_KEY, 'Google refused the token (' + res.status + ') — reconnect');
     try{ renderAuth(); }catch(e){}
     const e = new Error('google auth refused'); e.code = 'AUTH'; e.status = res.status; throw e;
   }
@@ -1025,6 +1155,29 @@ async function fetchCalendarContext(){
   }catch(e){ return { error: true }; }
 }
 
+// ---- Gemini-style topic titles ----
+// Chat title = short topic (e.g. "Gmail Inbox Check"), never the first
+// question verbatim. Server returns title on the first exchange; this
+// local derivation is the instant fallback / offline title.
+function topicTitleFromText(text){
+  let t = String(text || '').replace(/^\[image\]\s*/i,'').trim();
+  if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t) && /\b(calendar|schedule|agenda)\b/i.test(t)) return 'Gmail and Calendar Check';
+  if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t)) return 'Gmail Inbox Check';
+  if(/\b(calendar|agenda|my schedule)\b/i.test(t)) return 'Calendar Check';
+  if(/\b(draw|sketch|paint|illustrate|generate|create|make)\b[^.]{0,60}\b(image|picture|photo|drawing|art|poster|wallpaper|logo|avatar)\b/i.test(t)) return 'Image Creation';
+  t = t.replace(/^(hey|hi|hello|yo|bro|please|can you|could you|will you|help me|tell me|show me|give me|i want to|i need to|i wanna|what is|what's|whats|how do i|how to|why is|why does|when is|where is|who is)\b[\s,:-]*/i,'');
+  const stop = new Set('the a an and or to of in on for with my me i you your is are was were be do does did can could should would will what when where why how who this that it its about please tell show give get make help'.split(' '));
+  const words = t.replace(/[^\p{L}\p{N}\s'-]/gu,' ').split(/\s+/).filter(w=>w && !stop.has(w.toLowerCase()));
+  const picked = (words.length ? words : t.split(/\s+/).filter(Boolean)).slice(0,5);
+  if(!picked.length) return 'New chat';
+  return picked.map(w=>w.charAt(0).toUpperCase()+w.slice(1)).join(' ').slice(0,42);
+}
+function applyChatTitle(chatId, title){
+  const c = chats.find(x=>x.id===chatId);
+  const clean = String(title || '').replace(/\s+/g,' ').trim().slice(0,42);
+  if(!c || !clean || c.titled) return;
+  c.title = clean; c.titled = true;
+}
 let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 async function send(text){
   text=(text||'').trim();
@@ -1032,7 +1185,9 @@ async function send(text){
   if(!text && !img) return;
   if(!text) text = 'what do you see? be honest';
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
-  if(!history.length) active().title = (img ? '📷 ' : '') + text.slice(0,40);
+  const sendChatId = activeId;
+  const isFirstExchange = !history.length;
+  if(isFirstExchange && !active().titled) active().title = (img ? '📷 ' : '') + topicTitleFromText(text);
   addUser(text, img ? img.dataUrl : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
   history.push({role:'user', text: img ? '[image] ' + text : text}); save(); renderChatList();
@@ -1040,6 +1195,7 @@ async function send(text){
   // Gmail/Calendar ask but not connected: answer locally (no quota
   // spent, no pretending) and point at the Connect button.
   const askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  if((askGmail || askCalendar) && !isGoogleAppsConnected()) await ensureGoogleAppsToken();
   if((askGmail || askCalendar) && !isGoogleAppsConnected()){
     const what = askGmail && askCalendar ? 'Gmail and calendar' : askGmail ? 'Gmail' : 'calendar';
     const reply = currentUser
@@ -1079,8 +1235,11 @@ async function send(text){
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     addOrbit(data, true);
+    // Gemini-style topic title from the server on the first exchange.
+    if(data && data.title) applyChatTitle(sendChatId, data.title);
+    else if(isFirstExchange) applyChatTitle(sendChatId, topicTitleFromText(text));
     // Never store generated-image base64 in localStorage — keep a marker.
-    const stored={...data};
+    const stored={...data}; delete stored.title; delete stored.debug;
     if(stored.image) stored.image={generated:true};
     // Documents persist in history (local + synced) so the card and its
     // downloads survive reloads; cap size so storage can't blow up.
@@ -1347,7 +1506,7 @@ function renderAuth(){
     box.appendChild(row);
     if(isGoogleAppsConnected()){
       const status = document.createElement('div'); status.className='apps-status';
-      status.textContent = '✓ Gmail + Calendar connected (read-only, this tab)';
+      status.textContent = googleAppsDebugStatus();
       const disc = document.createElement('button');
       disc.className='apps-disconnect'; disc.type='button'; disc.textContent='Disconnect apps';
       disc.addEventListener('click', ()=>{ clearGoogleApps(); renderAuth(); });
@@ -1359,13 +1518,16 @@ function renderAuth(){
       connect.addEventListener('click', ()=>connectGoogleApps(connect));
       const note = document.createElement('div'); note.className='auth-note';
       note.textContent = 'Read-only: Vex can check your inbox + next 7 days, never send or change anything.';
-      box.append(connect, note);
+      const dbg = document.createElement('div'); dbg.className='auth-note';
+      dbg.textContent = googleAppsDebugStatus();
+      box.append(connect, note, dbg);
     }
   }
 }
 (async function initAuth(){
   try{
     if(!authConfigured() || !window.supabase || !window.supabase.createClient) return;
+    captureGoogleAppsTokenFromHash(); // before Supabase clears the hash
     sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const {data} = await sb.auth.getSession();
     captureGoogleAppsToken(data && data.session);
