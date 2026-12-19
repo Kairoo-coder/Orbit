@@ -6,6 +6,7 @@
 <title>Astra — brutally honest. on your side.</title>
 <style>
   * { box-sizing: border-box; margin: 0; }
+  :root { --sidebar-w: 288px; }
   body { background:
     radial-gradient(1.5px 1.5px at 12% 22%, #fff, transparent 60%),
     radial-gradient(1px 1px at 78% 12%, #e9d5ff, transparent 60%),
@@ -21,60 +22,112 @@
     radial-gradient(900px 700px at 50% 115%, #4f46e599, transparent 70%),
     radial-gradient(600px 450px at 15% 95%, #9333ea73, transparent 70%),
     radial-gradient(500px 400px at 75% 60%, #ec489959, transparent 70%),
-    linear-gradient(160deg, #1b1035 0%, #12081f 45%, #0a0618 100%); color:#ececf1; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; height:100dvh; display:flex; flex-direction:column; }
-  header { display:flex; align-items:center; gap:12px; padding:14px 20px; border-bottom:1px solid #ffffff14; background:#0b0b0fb8; backdrop-filter:blur(14px); position:relative; z-index:20; }
-  header .spacer { flex:1; }
-  .menu-btn { background:#ffffff10; border:1px solid #ffffff1c; color:#ececf1; width:40px; height:40px; border-radius:12px; font-size:18px; cursor:pointer; }
-  .menu-btn:hover { background:#ffffff1c; }
-  .menu { position:absolute; top:66px; right:16px; min-width:220px; background:#15151df2; border:1px solid #ffffff1f; border-radius:16px; padding:8px; box-shadow:0 18px 50px #000a; backdrop-filter:blur(18px); display:none; }
-  .menu.open { display:block; }
-  .menu button { display:flex; width:100%; align-items:center; gap:10px; background:none; border:none; color:#ececf1; text-align:left; padding:11px 12px; border-radius:10px; font-size:14px; cursor:pointer; }
-  .menu button:hover { background:#ffffff12; }
-  .menu .danger { color:#fca5a5; }
-  .menu hr { border:none; border-top:1px solid #ffffff14; margin:6px 4px; }
-  .menu .about { padding:10px 12px; color:#9a9aa5; font-size:12.5px; line-height:1.5; display:none; }
-  .menu .about.show { display:block; }
-  .chat-list { max-height:240px; overflow-y:auto; display:none; padding:4px 0; }
-  .chat-list.show { display:block; }
-  .chat-item { display:flex; align-items:center; gap:6px; padding:9px 12px; border-radius:10px; cursor:pointer; font-size:13.5px; color:#d6d6de; }
-  .chat-item:hover { background:#ffffff12; }
-  .chat-item.active { background:#a78bfa26; color:#fff; }
-  .chat-item .title { flex:1; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
-  .chat-item .del { background:none; border:none; color:#fca5a5; cursor:pointer; font-size:14px; padding:2px 6px; }
-  .memory-box { padding:10px 12px; color:#c4b5fd; font-size:12.5px; line-height:1.6; display:none; max-height:200px; overflow-y:auto; }
+    linear-gradient(160deg, #1b1035 0%, #12081f 45%, #0a0618 100%);
+    color:#ececf1; font-family: system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+    height:100dvh; display:flex; overflow:hidden; }
+
+  /* ---------- sidebar (Gemini-style) ---------- */
+  #sidebar { width:var(--sidebar-w); flex:none; height:100dvh; display:flex; flex-direction:column;
+    background:#100b1fd9; backdrop-filter:blur(18px); border-right:1px solid #ffffff1a;
+    padding:16px 12px 12px; z-index:40; transition:margin-left .25s ease, transform .25s ease; }
+  body.sidebar-collapsed #sidebar { margin-left:calc(-1 * var(--sidebar-w)); }
+  .brand { display:flex; align-items:center; gap:11px; padding:2px 8px 14px; }
+  .brand .logo { width:38px; height:38px; flex:none; }
+  .brand h1 { font-size:20px; letter-spacing:.2px; line-height:1.1; }
+  .brand p { font-size:11.5px; color:#b8b3cc; margin-top:2px; }
+  #newChat { display:flex; align-items:center; gap:10px; width:100%; padding:12px 14px;
+    background:linear-gradient(90deg,#7c3aed33,#db27772b); border:1px solid #a78bfa55;
+    color:#fff; border-radius:999px; font-size:14.5px; font-weight:600; cursor:pointer; }
+  #newChat:hover { background:linear-gradient(90deg,#7c3aed55,#db277744); }
+  .side-label { font-size:11px; font-weight:700; letter-spacing:1.1px; text-transform:uppercase;
+    color:#a79fc4; padding:18px 10px 8px; }
+  .chat-list { flex:1; min-height:60px; overflow-y:auto; padding:2px 0; scrollbar-width:thin; }
+  .chat-item { display:flex; align-items:center; gap:8px; margin:3px 0; padding:10px 12px;
+    border:1px solid transparent; border-radius:12px; cursor:pointer; font-size:14px;
+    color:#ffffff; background:transparent; }
+  .chat-item:hover { background:#ffffff14; }
+  .chat-item.active { background:#7c3aed4d; border-color:#a78bfa66; }
+  .chat-item .title { flex:1; min-width:0; white-space:nowrap; overflow:hidden;
+    text-overflow:ellipsis; color:#ffffff; font-weight:550; opacity:1; }
+  .chat-item .del { flex:none; background:none; border:none; color:#fca5a5; cursor:pointer;
+    font-size:14px; padding:3px 6px; border-radius:8px; opacity:.75; }
+  .chat-item .del:hover { opacity:1; background:#ffffff14; }
+  .side-section { border-top:1px solid #ffffff14; margin-top:8px; padding-top:6px; }
+  .side-btn { display:flex; width:100%; align-items:center; gap:10px; background:none; border:none;
+    color:#ececf1; text-align:left; padding:10px 12px; border-radius:12px; font-size:14px; cursor:pointer; }
+  .side-btn:hover { background:#ffffff12; }
+  .side-btn.danger { color:#fca5a5; }
+  .memory-box { padding:6px 12px 10px; color:#d8ccff; font-size:12.5px; line-height:1.6;
+    display:none; max-height:180px; overflow-y:auto; }
   .memory-box.show { display:block; }
-  .logo { width:40px; height:40px; }
-  header h1 { font-size:20px; letter-spacing:.2px; }
-  header p { font-size:12px; color:#9a9aa5; }
-  #chat { flex:1; overflow-y:auto; padding:24px 16px; }
-  .wrap { max-width:760px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
-  .greet { text-align:center; margin:8vh 0 4vh; }
-  .greet h2 { font-size:34px; font-weight:600; background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f472b6); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .greet p { color:#9a9aa5; margin-top:8px; }
+  .about { padding:6px 12px 10px; color:#b8b3cc; font-size:12.5px; line-height:1.55; display:none; }
+  .about.show { display:block; }
+  .side-footer { border-top:1px solid #ffffff14; margin-top:6px; padding-top:6px; }
+  #scrim { display:none; }
+
+  /* ---------- main ---------- */
+  main { flex:1; min-width:0; display:flex; flex-direction:column; height:100dvh; }
+  header { display:flex; align-items:center; gap:12px; padding:12px 18px;
+    background:transparent; position:relative; z-index:20; }
+  .icon-btn { background:#ffffff10; border:1px solid #ffffff1c; color:#ececf1; width:40px; height:40px;
+    border-radius:12px; font-size:18px; cursor:pointer; flex:none; }
+  .icon-btn:hover { background:#ffffff1c; }
+  header .head-name { font-size:16px; font-weight:600; }
+  header .head-sub { font-size:11.5px; color:#b8b3cc; }
+  #chat { flex:1; overflow-y:auto; padding:16px 16px 24px; }
+  .wrap { max-width:780px; margin:0 auto; display:flex; flex-direction:column; gap:18px; }
+  .greet { margin:9vh 0 2vh; }
+  .greet h2 { font-size:clamp(34px,6vw,52px); font-weight:600; letter-spacing:-.5px; line-height:1.12;
+    background:linear-gradient(90deg,#7dd3fc,#a78bfa,#f472b6);
+    -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .greet p { color:#c9c3e0; margin-top:10px; font-size:16px; }
   .msg { line-height:1.55; white-space:pre-wrap; word-wrap:break-word; }
-  .user { align-self:flex-end; background:#2a2a33; padding:10px 16px; border-radius:20px; max-width:80%; }
+  .user { align-self:flex-end; background:#2a2438; padding:10px 16px; border-radius:20px; max-width:80%; }
   .orbit { align-self:flex-start; max-width:92%; }
-  .badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.6px; padding:3px 9px; border-radius:999px; margin-bottom:6px; }
+  .badge { display:inline-block; font-size:11px; font-weight:700; letter-spacing:.6px;
+    padding:3px 9px; border-radius:999px; margin-bottom:6px; }
   .b-ok { background:#14532d; color:#86efac; }
   .b-sus { background:#713f12; color:#fde68a; }
   .b-caught { background:#7f1d1d; color:#fca5a5; }
-  .verdict { margin-top:10px; border:1px solid #ffffff1f; border-left:3px solid #a78bfa; background:#ffffff08; border-radius:12px; padding:10px 14px; font-size:14px; }
+  .verdict { margin-top:10px; border:1px solid #ffffff1f; border-left:3px solid #a78bfa;
+    background:#ffffff08; border-radius:12px; padding:10px 14px; font-size:14px; }
   .verdict b { color:#c4b5fd; font-size:11px; letter-spacing:.8px; display:block; margin-bottom:3px; }
-  .chips { display:flex; flex-wrap:wrap; gap:8px; justify-content:center; }
-  .chip { background:#17171e; border:1px solid #ffffff1c; color:#d6d6de; border-radius:999px; padding:9px 14px; cursor:pointer; font-size:14px; }
-  .chip:hover { background:#22222c; }
-  form { padding:14px 16px 20px; }
-  .composer { max-width:760px; margin:0 auto; display:flex; gap:10px; background:#1b1b23; border:1px solid #ffffff1c; border-radius:999px; padding:6px 6px 6px 20px; }
-  input { flex:1; background:none; border:none; outline:none; color:#ececf1; font-size:16px; }
-  button.send { background:#ececf1; color:#0b0b0f; border:none; width:40px; height:40px; border-radius:50%; font-size:18px; cursor:pointer; }
+  .chips { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:10px; margin-top:2vh; }
+  .chip { background:#171126b8; border:1px solid #ffffff1f; color:#ece8fb; border-radius:18px;
+    padding:16px; cursor:pointer; font-size:14.5px; text-align:left; line-height:1.45; backdrop-filter:blur(8px); }
+  .chip:hover { background:#241842cc; border-color:#a78bfa55; }
+  form { padding:10px 16px 8px; }
+  .composer { max-width:780px; margin:0 auto; display:flex; align-items:center; gap:6px;
+    background:#1b1629e6; border:1px solid #ffffff24; border-radius:999px; padding:6px; backdrop-filter:blur(14px); }
+  .composer:focus-within { border-color:#a78bfa77; }
+  .composer .tool-btn { background:none; border:none; color:#c9c3e0; width:40px; height:40px; flex:none;
+    border-radius:50%; font-size:19px; cursor:pointer; }
+  .composer .tool-btn:hover:not(:disabled) { background:#ffffff14; }
+  .composer .tool-btn:disabled { opacity:.38; cursor:not-allowed; }
+  #input { flex:1; min-width:0; background:none; border:none; outline:none; color:#ececf1;
+    font-size:16px; padding:0 6px; }
+  button.send { background:#ececf1; color:#0b0b0f; border:none; width:40px; height:40px; flex:none;
+    border-radius:50%; font-size:18px; cursor:pointer; }
   button.send:disabled { opacity:.4; }
-  .foot { text-align:center; color:#6d6d78; font-size:12px; padding-bottom:12px; }
-  .typing { color:#9a9aa5; }
+  .foot { text-align:center; color:#9d96bd; font-size:12px; padding:4px 16px 12px; }
+  .typing { color:#c9c3e0; }
+
+  @media (max-width: 760px) {
+    #sidebar { position:fixed; top:0; left:0; transform:translateX(-105%); box-shadow:24px 0 60px #000a; }
+    body.sidebar-open #sidebar { transform:translateX(0); }
+    body.sidebar-collapsed #sidebar { margin-left:0; }
+    #scrim { display:block; position:fixed; inset:0; background:#0009; z-index:35;
+      opacity:0; pointer-events:none; transition:opacity .25s ease; }
+    body.sidebar-open #scrim { opacity:1; pointer-events:auto; }
+    .greet { margin-top:6vh; }
+    .user { max-width:88%; }
+  }
 </style>
 </head>
 <body>
-<header>
-  <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
+<aside id="sidebar" aria-label="Chats and settings">
+  <div class="brand">
+    <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
     <defs>
       <radialGradient id="core" cx=".38" cy=".34" r=".85">
         <stop offset="0" stop-color="#2b2b38"/><stop offset=".62" stop-color="#0b0b0f"/><stop offset="1" stop-color="#000"/>
@@ -93,42 +146,54 @@
     <circle cx="88" cy="30" r="4.5" fill="#f472b6"/>
     <circle cx="14" cy="72" r="2.6" fill="#7dd3fc"/>
   </svg>
-  <div><h1>Astra</h1><p>brutally honest · on your side</p></div>
-  <div class="spacer"></div>
-  <button class="menu-btn" id="menuBtn" aria-label="Menu">⋯</button>
-  <div class="menu" id="menu">
-    <button id="newChat">✦&ensp;New chat</button>
-    <button id="pastBtn">◷&ensp;Past chats</button>
-    <div class="chat-list" id="chatList"></div>
-    <button id="memoryBtn">🧠&ensp;Astra's memory</button>
+    <div><h1>Astra</h1><p>brutally honest · on your side</p></div>
+  </div>
+  <button id="newChat">✦&ensp;New chat</button>
+  <div class="side-label">Recent</div>
+  <div class="chat-list" id="chatList"></div>
+  <div class="side-section">
+    <button class="side-btn" id="memoryBtn">🧠&ensp;Astra's memory</button>
     <div class="memory-box" id="memoryBox"></div>
-    <button id="shareBtn">↗&ensp;Share Astra</button>
-    <hr>
-    <button id="aboutBtn">◎&ensp;About Astra</button>
+  </div>
+  <div class="side-footer">
+    <button class="side-btn" id="shareBtn">↗&ensp;Share Astra</button>
+    <button class="side-btn" id="aboutBtn">◎&ensp;About Astra</button>
     <div class="about" id="aboutBox">Astra is your brutally honest Gen Z friend. He chats about anything, but if you're lying about homework, he will know 🤦‍♂️<br><br>Built by Naqaash · Kairoo-coder</div>
-    <hr>
-    <button class="danger" id="clearBtn">✕&ensp;Delete this chat</button>
+    <button class="side-btn danger" id="clearBtn">✕&ensp;Delete this chat</button>
   </div>
-</header>
+</aside>
+<div id="scrim"></div>
 
-<div id="chat"><div class="wrap" id="wrap">
-  <div class="greet" id="greet">
-    <h2>Real talk. What’s going on?</h2>
-    <p>I’m not here to be polite. I’m here to keep you honest.</p>
-  </div>
-  <div class="chips" id="chips">
-    <button class="chip">Trust me bro, I have no homework today. I’m going to play football</button>
-    <button class="chip">I have a test next week, 8 chapters, but there’s a party</button>
-    <button class="chip">I’m drained, I can’t study tonight</button>
-    <button class="chip">Just give me the homework answers</button>
-  </div>
-</div></div>
+<main>
+  <header>
+    <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar">☰</button>
+    <div>
+      <div class="head-name">Astra</div>
+      <div class="head-sub">brutally honest · on your side</div>
+    </div>
+  </header>
 
-<form id="form"><div class="composer">
-  <input id="input" placeholder="Tell Astra the truth…" autocomplete="off">
-  <button class="send" id="send" aria-label="Send">↑</button>
-</div></form>
-<div class="foot">your brutally honest friend. he will call out your excuses tho 🤦‍♂️</div>
+  <div id="chat"><div class="wrap" id="wrap">
+    <div class="greet" id="greet">
+      <h2>Real talk.<br>What’s going on?</h2>
+      <p>I’m not here to be polite. I’m here to keep you honest.</p>
+    </div>
+    <div class="chips" id="chips">
+      <button class="chip">Trust me bro, I have no homework today. I’m going to play football</button>
+      <button class="chip">I have a test next week, 8 chapters, but there’s a party</button>
+      <button class="chip">I’m drained, I can’t study tonight</button>
+      <button class="chip">Just give me the homework answers</button>
+    </div>
+  </div></div>
+
+  <form id="form"><div class="composer">
+    <button type="button" class="tool-btn" id="plusBtn" disabled title="Images coming in Phase 2" aria-label="Add image (coming in Phase 2)">+</button>
+    <input id="input" placeholder="Tell Astra the truth…" autocomplete="off">
+    <button type="button" class="tool-btn" id="micBtn" disabled title="Voice coming in Phase 2" aria-label="Voice input (coming in Phase 2)">🎙</button>
+    <button class="send" id="send" aria-label="Send">↑</button>
+  </div></form>
+  <div class="foot">your brutally honest friend. he will call out your excuses tho 🤦‍♂️</div>
+</main>
 
 <script>
 const wrap = document.getElementById('wrap');
@@ -182,12 +247,11 @@ function render(){
   for(const m of history){ m.role==='user' ? addUser(m.text) : addOrbit(m); }
   scrollDown();
 }
-render(); save();
 async function send(text){
   text=(text||'').trim(); if(!text) return;
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
   if(!history.length) active().title = text.slice(0,42);
-  addUser(text); history.push({role:'user', text}); save();
+  addUser(text); history.push({role:'user', text}); save(); renderChatList();
   input.value=''; sendBtn.disabled=true;
   const t=document.createElement('div'); t.className='msg orbit typing'; t.textContent='Astra is judging…'; wrap.appendChild(t); scrollDown();
   try{
@@ -200,21 +264,28 @@ async function send(text){
       for(const f of data.remember){
         if(f && !memory.some(m=>m.toLowerCase()===String(f).toLowerCase())) memory.push(String(f));
       }
+      renderMemory();
     }
   }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, verdict:'Try again in a minute.', badge:'CHECKS OUT', suspicion:0}); }
-  save();
+  save(); renderChatList();
   sendBtn.disabled=false; input.focus();
 }
 document.getElementById('form').addEventListener('submit', e=>{e.preventDefault(); send(input.value);});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>send(c.textContent)));
 
-// ---- menu: past chats, delete, memory ----
-const menu=document.getElementById('menu');
-document.getElementById('menuBtn').addEventListener('click',e=>{e.stopPropagation();menu.classList.toggle('open');});
-document.addEventListener('click',e=>{if(!menu.contains(e.target))menu.classList.remove('open');});
+// ---- sidebar: toggle / drawer ----
+const isMobile = () => window.matchMedia('(max-width: 760px)').matches;
+function closeSidebar(){ document.body.classList.remove('sidebar-open'); }
+document.getElementById('sidebarToggle').addEventListener('click',()=>{
+  if(isMobile()) document.body.classList.toggle('sidebar-open');
+  else document.body.classList.toggle('sidebar-collapsed');
+});
+document.getElementById('scrim').addEventListener('click', closeSidebar);
+
+// ---- sidebar: past chats, delete, memory ----
 function renderChatList(){
   const list=document.getElementById('chatList'); list.innerHTML='';
-  if(!chats.length){ list.innerHTML='<div class="chat-item">No past chats yet</div>'; return; }
+  if(!chats.length){ list.innerHTML='<div class="chat-item"><span class="title">No past chats yet</span></div>'; return; }
   for(const c of chats){
     const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
@@ -230,17 +301,16 @@ function deleteChat(id){
   if(activeId===id) activeId=chats[0].id;
   history=active().messages; save(); location.reload();
 }
-document.getElementById('pastBtn').addEventListener('click',()=>{
-  renderChatList(); document.getElementById('chatList').classList.toggle('show');
-});
-document.getElementById('memoryBtn').addEventListener('click',()=>{
+function renderMemory(){
   const box=document.getElementById('memoryBox');
   box.innerHTML = memory.length
     ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#fca5a5;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
     : 'Astra doesn\'t know you yet. Chat with him and he\'ll remember what matters 🧠';
-  box.classList.toggle('show');
   const wipe=document.getElementById('wipeMemory');
   if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Astra forgot everything 🥀'; });
+}
+document.getElementById('memoryBtn').addEventListener('click',()=>{
+  renderMemory(); document.getElementById('memoryBox').classList.toggle('show');
 });
 document.getElementById('newChat').addEventListener('click',()=>{
   const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()};
@@ -251,8 +321,10 @@ document.getElementById('aboutBtn').addEventListener('click',()=>document.getEle
 document.getElementById('shareBtn').addEventListener('click',async()=>{
   const data={title:'Astra',text:'I made an AI called Astra ✨ brutally honest Gen Z friend, try lying to him about homework',url:location.href};
   try{ if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Link copied'); } }catch(e){}
-  menu.classList.remove('open');
+  closeSidebar();
 });
+
+render(); save(); renderChatList(); renderMemory();
 </script>
 </body>
 </html>
