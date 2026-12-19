@@ -614,6 +614,41 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .speak-btn.speaking .eq i:nth-child(3){animation-delay:.36s}
   @keyframes vex-eq{0%,100%{height:4px}50%{height:12px}}
   @media (prefers-reduced-motion:reduce){.speak-btn.speaking .eq i{animation:none;height:8px}}
+  /* rating + reply feedback */
+  .rating-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 8px;background:var(--panel2)}
+  .rating-panel[hidden]{display:none}
+  .rating-title{font-size:13.5px;font-weight:650;color:var(--ink)}
+  .rating-current{font-size:12px;color:var(--mut);margin-top:3px;line-height:1.45}
+  .rating-stars{display:flex;gap:2px;margin:8px 0 4px}
+  .rating-star{background:none;border:none;cursor:pointer;font-size:27px;line-height:1;padding:3px 2px;
+    color:var(--mut);opacity:.45;transition:opacity .12s,transform .12s,color .12s}
+  .rating-star:hover{transform:scale(1.14)}
+  .rating-star.filled{color:#f59e0b;opacity:1}
+  .rating-feedback{width:100%;box-sizing:border-box;resize:vertical;min-height:58px;max-height:140px;
+    background:var(--panel);border:1px solid var(--line);border-radius:10px;color:var(--ink);
+    font:inherit;font-size:13px;line-height:1.45;padding:8px 10px;margin-top:6px}
+  .rating-feedback::placeholder{color:var(--mut)}
+  .rating-feedback:focus{outline:2px solid var(--accent);outline-offset:1px}
+  .rating-count{font-size:10.5px;color:var(--mut);text-align:right;margin-top:2px}
+  .rating-submit{width:100%;margin-top:8px;background:var(--ink);color:var(--bg);border:1px solid var(--ink);
+    border-radius:999px;padding:9px 14px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+  .rating-submit:hover:not(:disabled){opacity:.86}
+  .rating-submit:disabled{opacity:.45;cursor:wait}
+  .rating-thanks{font-size:12.5px;color:#15803d;line-height:1.5;margin-top:8px}
+  html[data-theme="dark"] .rating-thanks{color:#4ade80}
+  .rating-thanks:empty{display:none}
+  .rating-share{display:flex;gap:6px;margin-top:8px}
+  .rating-share-btn{flex:1;text-align:center;background:transparent;border:1px solid var(--line);color:var(--ink);
+    border-radius:999px;padding:6px 8px;font:inherit;font-size:12px;font-weight:550;cursor:pointer;text-decoration:none}
+  .rating-share-btn:hover{background:var(--hover);border-color:var(--accent)}
+  .rating-note{font-size:11px;color:var(--mut);line-height:1.5;margin-top:8px}
+  .thumb-btn{display:inline-flex;align-items:center;justify-content:center;background:transparent;
+    border:1px solid var(--line);color:var(--mut);border-radius:999px;width:32px;height:28px;
+    font-size:13px;cursor:pointer;transition:border-color .15s,color .15s,background .15s,opacity .15s;opacity:.75}
+  .thumb-btn:hover{background:var(--hover);color:var(--ink);border-color:var(--accent);opacity:1}
+  .thumb-btn.selected{color:var(--accent);border-color:var(--accent);background:var(--hover);opacity:1}
+  .reply-feedback-note{font-size:12px;color:var(--mut)}
+
   @media (max-width:760px){#chat{padding:20px 14px 24px}.wrap{gap:24px}.greet{margin-top:7vh}
     header{padding:12px 14px}form{padding:8px 10px 6px}.chips{grid-template-columns:1fr 1fr}}
 </style>
@@ -701,6 +736,29 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <div class="auth-box" id="authBox" hidden></div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode">🌙&ensp;Dark mode</button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies">🔊&ensp;Auto-speak: Off</button>
+
+    <button class="side-btn" id="rateBtn" aria-expanded="false" aria-controls="ratingPanel">⭐&ensp;Rate Vex</button>
+    <div class="rating-panel" id="ratingPanel" hidden>
+      <div class="rating-title">Rate Vex</div>
+      <div class="rating-current" id="ratingCurrent">How’s Vex doing? Be honest — he can take it.</div>
+      <div class="rating-stars" id="ratingStars" role="radiogroup" aria-label="Rate Vex from 1 to 5 stars">
+        <button type="button" class="rating-star" data-rating="1" role="radio" aria-checked="false" aria-label="Rate Vex 1 star">★</button>
+        <button type="button" class="rating-star" data-rating="2" role="radio" aria-checked="false" aria-label="Rate Vex 2 stars">★</button>
+        <button type="button" class="rating-star" data-rating="3" role="radio" aria-checked="false" aria-label="Rate Vex 3 stars">★</button>
+        <button type="button" class="rating-star" data-rating="4" role="radio" aria-checked="false" aria-label="Rate Vex 4 stars">★</button>
+        <button type="button" class="rating-star" data-rating="5" role="radio" aria-checked="false" aria-label="Rate Vex 5 stars">★</button>
+      </div>
+      <textarea class="rating-feedback" id="ratingFeedback" maxlength="1000" rows="3"
+        placeholder="Optional: what should Vex do better?"></textarea>
+      <div class="rating-count"><span id="ratingCount">0</span>/1000</div>
+      <button type="button" class="rating-submit" id="ratingSubmit">Send rating</button>
+      <div class="rating-thanks" id="ratingThanks" role="status" aria-live="polite"></div>
+      <div class="rating-share">
+        <button type="button" class="rating-share-btn" id="ratingCopy">📋 Copy feedback</button>
+        <a class="rating-share-btn" id="ratingMail" href="mailto:?subject=Vex%20feedback">✉️ Email feedback</a>
+      </div>
+      <p class="rating-note">Saved on this device. If you’re signed in, Vex also tries to send it to his feedback table — if that isn’t set up yet, copy or email it instead. Don’t put passwords or private stuff in feedback.</p>
+    </div>
     <button class="side-btn" id="installBtn" hidden>⬇&ensp;Install Vex</button>
     <button class="side-btn" id="shareBtn">↗&ensp;Share Vex</button>
     <button class="side-btn" id="aboutBtn">◎&ensp;About Vex</button>
@@ -1254,6 +1312,214 @@ document.getElementById('autoSpeakBtn')?.addEventListener('click', ()=>{
 });
 window.addEventListener('pagehide', stopSpeaking);
 
+// ---- rating + reply feedback ----
+// Sidebar star rating (1-5 + optional text): always saved on this
+// device; if signed in with Supabase it ALSO tries an insert into
+// public.vex_feedback and silently ignores any failure (table may
+// not exist yet — see vex_feedback.sql). No backend is required:
+// copy / email sharing works for guests. Thumbs up/down on replies
+// are local-only. Nothing here can break chat: every storage and
+// network step is wrapped fail-safe.
+const RATING_KEY = 'vex-rating';
+const REPLY_FEEDBACK_KEY = 'vex-reply-feedback';
+function vexHash(str){
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  const s = String(str || '');
+  for(let i = 0; i < s.length; i++){
+    const ch = s.charCodeAt(i);
+    h1 = Math.imul(h1 ^ ch, 2654435761);
+    h2 = Math.imul(h2 ^ ch, 1597334677);
+  }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36);
+}
+function makeMessageId(){
+  return 'm' + Date.now().toString(36) + Math.random().toString(36).slice(2, 9);
+}
+function replyFeedbackKey(r){
+  if(r && r.id) return 'id:' + r.id;
+  // Older history has no message id: derive a stable key from the
+  // chat + badge + reply text so the thumb survives reloads.
+  return 'h:' + vexHash((typeof activeId !== 'undefined' ? activeId : '') + '\n'
+    + String((r && r.badge) || '') + '\n' + String((r && (r.reply || r.text)) || ''));
+}
+function loadReplyFeedback(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(REPLY_FEEDBACK_KEY) || '{}');
+    return (raw && typeof raw === 'object' && !Array.isArray(raw)) ? raw : {};
+  }catch(e){ return {}; }
+}
+function getReplyFeedback(key){
+  const v = loadReplyFeedback()[key];
+  return (v === 'up' || v === 'down') ? v : null;
+}
+function toggleReplyFeedback(key, value){
+  const all = loadReplyFeedback();
+  const next = all[key] === value ? null : value;   // tap again = undo
+  delete all[key];
+  if(next) all[key] = next;
+  // Keep only the most recent 500 so storage can't grow forever.
+  const keys = Object.keys(all);
+  for(const k of keys.slice(0, Math.max(0, keys.length - 500))) delete all[k];
+  try{ localStorage.setItem(REPLY_FEEDBACK_KEY, JSON.stringify(all)); }catch(e){}
+  return next;
+}
+function makeThumbButtons(r){
+  const key = replyFeedbackKey(r);
+  const frag = document.createDocumentFragment();
+  const note = document.createElement('span');
+  note.className = 'reply-feedback-note'; note.setAttribute('aria-live', 'polite');
+  const btns = {};
+  const paint = (value, announce) => {
+    for(const v of ['up', 'down']){
+      btns[v].classList.toggle('selected', value === v);
+      btns[v].setAttribute('aria-pressed', value === v ? 'true' : 'false');
+    }
+    note.textContent = !announce ? ''
+      : value === 'up' ? 'Thanks 👍' : value === 'down' ? 'Noted — Vex will do better' : '';
+  };
+  for(const [value, icon, label] of [['up', '👍', 'Good reply'], ['down', '👎', 'Bad reply']]){
+    const b = document.createElement('button');
+    b.type = 'button'; b.className = 'thumb-btn'; b.textContent = icon;
+    b.title = label; b.setAttribute('aria-label', label);
+    b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', e=>{
+      e.stopPropagation();   // never trigger tap-to-skip-streaming
+      paint(toggleReplyFeedback(key, value), true);
+    });
+    btns[value] = b; frag.appendChild(b);
+  }
+  frag.appendChild(note);
+  paint(getReplyFeedback(key), false);
+  return frag;
+}
+function loadSavedRating(){
+  try{
+    const raw = JSON.parse(localStorage.getItem(RATING_KEY) || 'null');
+    if(raw && Number.isInteger(raw.rating) && raw.rating >= 1 && raw.rating <= 5)
+      return {rating: raw.rating, feedback: String(raw.feedback || '').slice(0, 1000),
+              updatedAt: raw.updatedAt || null};
+  }catch(e){}
+  return null;
+}
+function formatRatingShareText(rating, feedback){
+  const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
+  let text = 'I rated Vex ' + rating + '/5 ' + stars;
+  if(feedback) text += '\n\nFeedback: ' + feedback;
+  text += '\n\nTry Vex ✨ the AI that knows when you\'re lying — https://askvex.vercel.app';
+  return text;
+}
+async function trySendRatingToSupabase(rating, feedback){
+  // Fail-safe by design: guest, offline, RLS refusal, or the
+  // vex_feedback table not existing yet all just return false.
+  try{
+    if(!sb || !currentUser || !currentUser.id) return false;
+    const {error} = await sb.from('vex_feedback').insert({
+      user_id: currentUser.id, rating, feedback: feedback || null, source: 'sidebar'
+    });
+    return !error;
+  }catch(e){ return false; }
+}
+function initRating(){
+  const rateBtn = document.getElementById('rateBtn');
+  const panel = document.getElementById('ratingPanel');
+  if(!rateBtn || !panel) return;
+  const current = document.getElementById('ratingCurrent');
+  const starsBox = document.getElementById('ratingStars');
+  const starBtns = [...panel.querySelectorAll('.rating-star')];
+  const feedbackEl = document.getElementById('ratingFeedback');
+  const countEl = document.getElementById('ratingCount');
+  const submitBtn = document.getElementById('ratingSubmit');
+  const thanksEl = document.getElementById('ratingThanks');
+  const copyBtn = document.getElementById('ratingCopy');
+  const mailLink = document.getElementById('ratingMail');
+  const saved = loadSavedRating();
+  let selected = saved ? saved.rating : 0;
+  if(saved && feedbackEl) feedbackEl.value = saved.feedback;
+
+  function paintStars(preview){
+    const shown = preview || selected;
+    for(const b of starBtns){
+      const n = Number(b.dataset.rating);
+      b.classList.toggle('filled', n <= shown);
+      b.setAttribute('aria-checked', n === selected ? 'true' : 'false');
+    }
+  }
+  function paintCurrent(){
+    if(current) current.textContent = selected
+      ? 'Your rating: ' + selected + '/5 ' + '★'.repeat(selected) + '☆'.repeat(5 - selected)
+        + ' — tap Send rating to save any change.'
+      : 'How’s Vex doing? Be honest — he can take it.';
+    rateBtn.innerHTML = selected
+      ? '⭐&ensp;Your rating: ' + selected + '/5'
+      : '⭐&ensp;Rate Vex';
+  }
+  function paintShare(){
+    const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
+    if(countEl && feedbackEl) countEl.textContent = String(feedbackEl.value.length);
+    if(mailLink){
+      const body = selected ? formatRatingShareText(selected, feedback)
+        : 'Feedback for Vex: ' + feedback;
+      mailLink.href = 'mailto:?subject=' + encodeURIComponent('Vex feedback')
+        + '&body=' + encodeURIComponent(body);
+    }
+  }
+  function paintAll(){ paintStars(0); paintCurrent(); paintShare(); }
+
+  rateBtn.addEventListener('click', ()=>{
+    const open = panel.hidden;
+    panel.hidden = !open;
+    rateBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
+  for(const b of starBtns){
+    const n = Number(b.dataset.rating);
+    b.addEventListener('click', ()=>{ selected = n; thanksEl.textContent = ''; paintAll(); });
+    b.addEventListener('mouseenter', ()=>paintStars(n));
+    b.addEventListener('focus', ()=>paintStars(n));
+  }
+  starsBox?.addEventListener('mouseleave', ()=>paintStars(0));
+  starsBox?.addEventListener('focusout', ()=>paintStars(0));
+  feedbackEl?.addEventListener('input', ()=>{ thanksEl.textContent = ''; paintShare(); });
+
+  submitBtn?.addEventListener('click', async ()=>{
+    if(!selected){
+      thanksEl.textContent = 'Pick a star first ⭐ then send it.';
+      starBtns[0]?.focus();
+      return;
+    }
+    const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
+    try{
+      localStorage.setItem(RATING_KEY, JSON.stringify(
+        {rating: selected, feedback, updatedAt: new Date().toISOString()}));
+    }catch(e){}
+    paintAll();
+    submitBtn.disabled = true;
+    const sent = await trySendRatingToSupabase(selected, feedback);
+    submitBtn.disabled = false;
+    thanksEl.textContent = sent
+      ? 'Thanks — rating sent ⭐ Vex heard you.'
+      : 'Thanks — saved on this device ⭐ Copy or email it below to share it with Naqaash.';
+  });
+  copyBtn?.addEventListener('click', async ()=>{
+    const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
+    const text = selected ? formatRatingShareText(selected, feedback)
+      : 'Feedback for Vex: ' + feedback;
+    try{ await navigator.clipboard.writeText(text); }
+    catch(e){
+      const ta = document.createElement('textarea'); ta.value = text;
+      ta.style.position = 'fixed'; ta.style.opacity = '0';
+      document.body.appendChild(ta); ta.select();
+      try{ document.execCommand('copy'); }catch(_){}
+      ta.remove();
+    }
+    const old = copyBtn.textContent; copyBtn.textContent = '✓ Copied';
+    setTimeout(()=>{ copyBtn.textContent = old; }, 1600);
+  });
+  paintAll();
+}
+try{ initRating(); }catch(e){ /* rating must never break chat */ }
+
 function addOrbit(r, stream){
   const d=document.createElement('div'); d.className='msg orbit';
   const cls = r.badge==='CAUGHT YOU' ? 'b-caught' : r.badge==='NOT BUYING IT' ? 'b-sus' : 'b-ok';
@@ -1285,7 +1551,10 @@ function addOrbit(r, stream){
   }
   d.appendChild(body);
   const speakRow = makeSpeakButton(fullText);
-  if(speakRow) d.appendChild(speakRow);
+  const actionsRow = speakRow || (()=>{ const row=document.createElement('div');
+    row.className='speak-row'; return row; })();
+  try{ actionsRow.appendChild(makeThumbButtons(r)); }catch(e){ /* thumbs must never break a reply */ }
+  d.appendChild(actionsRow);
   // Document card (if Vex made one). Stored in history, so it
   // re-renders with copy/download/print on every visit.
   try{
@@ -1806,8 +2075,9 @@ async function send(text){
     const reply = currentUser
       ? 'nah I can’t see your ' + what + ' yet 🤦‍♂️ tap ' + buttons + ' in the sidebar (read-only, I can’t send or change anything), then ask me again.' + gmailNote
       : 'nah I can’t see your ' + what + ' yet 🤦‍♂️ sign in with Google first, then tap ' + buttons + ' in the sidebar (read-only), then ask me again.' + gmailNote;
-    addOrbit({reply, badge:'CHECKS OUT', suspicion:0}, true);
-    history.push({role:'orbit', text:reply, reply, badge:'CHECKS OUT', suspicion:0});
+    const localMsg = {id:makeMessageId(), reply, badge:'CHECKS OUT', suspicion:0};
+    addOrbit(localMsg, true);
+    history.push({role:'orbit', text:reply, ...localMsg});
     save(); renderChatList();
     sendBtn.disabled=false; refocusInput();
     return;
@@ -1839,6 +2109,7 @@ async function send(text){
       body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, gmailContext, calendarContext, gmailError, calendarError})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
+    if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
     addOrbit(data, true);
     // Gemini-style topic title from the server on the first exchange.
     if(data && data.title) applyChatTitle(sendChatId, data.title);
