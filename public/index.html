@@ -1370,8 +1370,39 @@ if(!SpeechRec){
 
 // ---- PWA: service worker + install prompt ----
 if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  let vexRefreshing = false;
+  const showUpdateToast = () => {
+    if (document.getElementById('vexUpdateToast')) return;
+    const t = document.createElement('button');
+    t.id = 'vexUpdateToast';
+    t.textContent = 'Vex updated ✨ tap to refresh';
+    t.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:9999;background:linear-gradient(90deg,#7c3aed,#2563eb);color:#fff;border:0;border-radius:999px;padding:12px 20px;font:600 15px system-ui;box-shadow:0 8px 30px rgba(0,0,0,.5);cursor:pointer';
+    t.onclick = () => location.reload();
+    document.body.appendChild(t);
+  };
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (vexRefreshing) return;
+    const input = document.getElementById('input') || document.querySelector('textarea');
+    const typing = input && input.value && input.value.trim().length > 0;
+    if (typing) { showUpdateToast(); return; }
+    vexRefreshing = true;
+    location.reload(); // auto-reload once, only when not typing
+  });
+  window.addEventListener('load', async () => {
+    try {
+      const reg = await navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' });
+      const check = () => reg.update().catch(() => {});
+      check();
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+      setInterval(check, 30 * 60 * 1000);
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) showUpdateToast();
+        });
+      });
+    } catch (e) {}
   });
 }
 let deferredInstallPrompt = null;
