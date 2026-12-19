@@ -5,14 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vex — brutally honest. on your side.</title>
 <meta name="description" content="Try Vex ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but he will call out your excuses.">
-<meta name="theme-color" content="#12081f">
+<meta name="theme-color" content="#050505">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icon-192.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vex">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='30' fill='%23000'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%23c026d3' stroke-width='4' transform='rotate(-18 50 50)'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' fill='%23050505'/%3E%3Cpolygon points='8,12 34,12 50,62 42,88' fill='%23ffffff'/%3E%3Cpolygon points='66,12 92,12 58,88 50,62' fill='%23e11d2e'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vex">
 <meta property="og:title" content="Vex — brutally honest. on your side.">
@@ -372,6 +372,91 @@
   .doc-btn{background:#1d1533;border:1px solid #a78bfa55;color:#e9d5ff;border-radius:999px;
     padding:7px 14px;font-size:13px;font-weight:600;cursor:pointer}
   .doc-btn:hover{background:#2a1c4d;border-color:#a78bfa99;transform:translateY(-1px)}
+
+  /* ============ VEX dark sharp redesign ============ */
+  :root{--violet:#e11d2e;--pink:#ff2a3c;--sky:#ffffff;--red:#e11d2e;--red2:#ff2a3c;--ink:#050505;--panel:#0c0c0e;--line:#ffffff1c;--mut:#9a9aa3}
+  body{background:
+    linear-gradient(115deg,transparent 0 62%,#e11d2e14 62% 62.4%,transparent 62.4%),
+    linear-gradient(115deg,transparent 0 78%,#ffffff08 78% 78.25%,transparent 78.25%),
+    repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 44px),
+    repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 44px),
+    radial-gradient(700px 420px at 92% -10%,#e11d2e26,transparent 70%),
+    linear-gradient(160deg,#0a0a0b,#050505 55%,#000);color:#f4f4f5}
+  ::selection{background:#e11d2e;color:#fff}
+  button:focus-visible,.chat-item:focus-visible,input:focus-visible{outline-color:var(--red2)}
+  #sidebar{background:#080809e8;border-right:1px solid var(--line);box-shadow:18px 0 50px #000c}
+  .brand h1{letter-spacing:3px;text-transform:uppercase;font-weight:800}
+  .brand p,.head-sub,.foot,.auth-note,.auth-email,.doc-sub{color:var(--mut)}
+  .brand .logo{filter:drop-shadow(0 0 10px #e11d2e66)}
+  #newChat{background:linear-gradient(90deg,#e11d2e,#8f0f1d);border:1px solid #ff2a3c88;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%);box-shadow:0 8px 24px #e11d2e33;text-transform:uppercase;letter-spacing:1px;font-size:13px}
+  #newChat:hover{background:linear-gradient(90deg,#ff2a3c,#a81224);border-color:#ff2a3c;box-shadow:0 10px 30px #e11d2e55}
+  .side-label{color:#77777f;letter-spacing:2px}
+  .chat-item{border-radius:8px}
+  .chat-item:hover{background:#ffffff0d}
+  .chat-item.active{background:#e11d2e22;border-color:#e11d2e77;box-shadow:inset 3px 0 0 var(--red)}
+  .chat-item .del{color:#ff6b76}.side-btn{border-radius:8px;color:#e7e7ea}
+  .side-btn:hover{background:#ffffff0d}.side-btn.danger{color:#ff6b76}
+  .side-section,.side-footer{border-top-color:#ffffff12}
+  .memory-box{color:#d6d6da}.about{color:#a8a8b0}
+  header{background:linear-gradient(180deg,#050505cc,transparent)}
+  .head-name{letter-spacing:2.5px;text-transform:uppercase;font-weight:800}
+  .icon-btn{background:#101012;border-color:var(--line);color:#fff;border-radius:8px}
+  .icon-btn:hover{border-color:#e11d2e88;background:#161618}
+  #chat{scrollbar-color:#e11d2e88 transparent}
+  #chat::-webkit-scrollbar-thumb,.chat-list::-webkit-scrollbar-thumb,.memory-box::-webkit-scrollbar-thumb{background:linear-gradient(#ff2a3c,#8f0f1d)}
+  .greet h2{background:linear-gradient(92deg,#fff 55%,#ff2a3c);background-size:100% 100%;-webkit-background-clip:text;background-clip:text;animation:none;font-weight:800;letter-spacing:-1px;text-transform:uppercase}
+  .greet p{color:#a8a8b0}
+  .user{background:linear-gradient(135deg,#1a1a1e,#101012);border:1px solid #ffffff1c;border-left:3px solid var(--red);border-radius:10px 10px 2px 10px;box-shadow:0 8px 24px #000a}
+  .badge{border-radius:4px;letter-spacing:1.2px;clip-path:polygon(0 0,100% 0,calc(100% - 6px) 100%,0 100%);padding:4px 12px 4px 9px}
+  .b-ok{background:#0f2417;color:#4ade80;border-color:#4ade8055}
+  .b-sus{background:#2a1e05;color:#fbbf24;border-color:#fbbf2455}
+  .b-caught{background:#e11d2e;color:#fff;border-color:#ff2a3c}
+  .stream-cursor{color:var(--red2)}
+  .chip{background:#0c0c0ee0;border:1px solid var(--line);border-radius:10px;color:#e7e7ea;clip-path:polygon(0 0,100% 0,100% calc(100% - 12px),calc(100% - 12px) 100%,0 100%)}
+  .chip:hover{background:#141416;border-color:#e11d2e88;box-shadow:0 14px 30px #e11d2e26}
+  .composer{background:#0c0c0ef2;border:1px solid #ffffff26;border-radius:14px;box-shadow:0 14px 36px #000c}
+  .composer:focus-within{border-color:#e11d2eaa;box-shadow:0 0 0 3px #e11d2e2e,0 14px 38px #000c}
+  .composer .tool-btn{color:#a8a8b0;border-radius:10px}
+  .composer .tool-btn:hover:not(:disabled){background:#ffffff12;color:#fff}
+  #input{color:#fff}#input::placeholder{color:#77777f}
+  button.send{background:linear-gradient(135deg,#ff2a3c,#a81224);color:#fff;border-radius:10px;clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%);box-shadow:0 6px 18px #e11d2e55}
+  button.send:hover:not(:disabled){box-shadow:0 10px 24px #e11d2e88}
+  .typing{color:#e7e7ea;background:#0c0c0ee6;border:1px solid #e11d2e55;border-radius:10px}
+  .typing-dots span{background:#fff}.typing-dots span:nth-child(2){background:#ff2a3c}.typing-dots span:nth-child(3){background:#8f0f1d}
+  #imgPreview img{border-radius:8px;border-color:#ffffff2e}
+  #imgPreview .rm{background:#161618;border-color:#ffffff2a;color:#ff6b76}
+  #imgPreview span{color:#a8a8b0}
+  .msg.user img{border-radius:8px}
+  .gen-img{border-radius:10px;border-color:#e11d2e55}
+  .gen-download{background:#0c0c0e;border:1px solid #e11d2e77;color:#fff;border-radius:8px}
+  .gen-download:hover{background:#1a0508;border-color:#ff2a3c}
+  .gen-img-gone{background:#0c0c0e;border-color:#e11d2e55;color:#a8a8b0;border-radius:8px}
+  #micBtn.listening{background:#e11d2e}
+  /* splash */
+  #splash{background:repeating-linear-gradient(0deg,#ffffff05 0 1px,transparent 1px 44px),repeating-linear-gradient(90deg,#ffffff05 0 1px,transparent 1px 44px),radial-gradient(700px 420px at 85% -10%,#e11d2e33,transparent 70%),linear-gradient(160deg,#0a0a0b,#050505 60%,#000);color:#fff}
+  #splash::before{background:linear-gradient(115deg,transparent 0 58%,#e11d2e22 58% 58.5%,transparent 58.5%);animation:none}
+  .splash-star{display:none}
+  .splash-logo{filter:drop-shadow(0 0 24px #e11d2e77);animation:splashGlow 1.8s ease-in-out infinite}
+  @keyframes splashGlow{0%,100%{filter:drop-shadow(0 0 14px #e11d2e55);transform:scale(1)}50%{filter:drop-shadow(0 0 32px #ff2a3c99);transform:scale(1.035)}}
+  .splash-name{background:linear-gradient(92deg,#fff 45%,#ff2a3c);-webkit-background-clip:text;background-clip:text;font-weight:900;letter-spacing:.55em;text-indent:.55em}
+  .splash-tagline{color:#a8a8b0;text-transform:uppercase;letter-spacing:2.5px;font-size:12px}
+  .splash-bar{border-radius:2px;background:#ffffff1a}
+  .splash-bar-fill{border-radius:2px;background:linear-gradient(90deg,#8f0f1d,#ff2a3c,#fff,#ff2a3c)}
+  .splash-dots span{border-radius:1px;background:#fff;transform:rotate(45deg)}
+  .splash-dots span:nth-child(2){background:#ff2a3c}.splash-dots span:nth-child(3){background:#8f0f1d}
+  /* auth + docs */
+  .auth-box{border-color:var(--line);background:#ffffff06;border-radius:10px}
+  .google-btn{border-radius:10px}
+  .auth-avatar{border-color:#e11d2e;background:#161618}
+  .auth-sync{color:#4ade80}.signout-btn{color:#e7e7ea;border-radius:8px}
+  .doc-card{background:linear-gradient(180deg,#101012,#0a0a0b);border-color:#e11d2e55;border-radius:12px}
+  .doc-head{background:linear-gradient(90deg,#e11d2e26,transparent);border-bottom-color:#ffffff12}
+  .doc-body{color:#e7e7ea}.doc-body h2,.doc-body h3,.doc-body h4,.doc-body h5,.doc-body h6{color:#fff}
+  .doc-body blockquote{border-left-color:#e11d2e;color:#d6d6da}
+  .doc-body pre{background:#050505}.doc-body a{color:#ff6b76}
+  .doc-actions{border-top-color:#ffffff12}
+  .doc-btn{background:#101012;border-color:#e11d2e66;color:#fff;border-radius:8px}
+  .doc-btn:hover{background:#1a0508;border-color:#ff2a3c}
 </style>
 </head>
 <body>
@@ -390,25 +475,10 @@
   <span class="splash-star" style="left:84%;top:66%;width:2px;height:2px;animation-delay:1.35s"></span>
   <div class="splash-inner">
     <svg class="splash-logo" viewBox="0 0 100 100" aria-hidden="true">
-      <defs>
-        <radialGradient id="splashCore" cx=".38" cy=".34" r=".85">
-          <stop offset="0" stop-color="#2b2b38"/><stop offset=".62" stop-color="#0b0b0f"/><stop offset="1" stop-color="#000"/>
-        </radialGradient>
-        <linearGradient id="splashRing" x1="0" y1="0" x2="1" y2="0">
-          <stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#e9d5ff"/><stop offset="1" stop-color="#f472b6"/>
-        </linearGradient>
-      </defs>
-      <g class="splash-ring">
-        <ellipse cx="50" cy="52" rx="46" ry="14" fill="none" stroke="url(#splashRing)" stroke-width="5" opacity=".45" transform="rotate(-16 50 52)"/>
-      </g>
-      <circle cx="50" cy="50" r="19" fill="url(#splashCore)" stroke="#ffffff2e" stroke-width="1.5"/>
-      <g class="splash-ring">
-        <path d="M6 60 A46 14 -16 0 0 94 44" fill="none" stroke="url(#splashRing)" stroke-width="5" stroke-linecap="round"/>
-      </g>
-      <g class="splash-orbit">
-        <circle cx="88" cy="30" r="4.5" fill="#f472b6"/>
-        <circle cx="14" cy="72" r="2.6" fill="#7dd3fc"/>
-      </g>
+      <defs><linearGradient id="vexGradSplash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8f0f1d"/></linearGradient></defs>
+      <polygon points="4,8 32,8 50,64 40,92" fill="#ffffff"/>
+      <polygon points="68,8 96,8 60,92 50,64" fill="url(#vexGradSplash)"/>
+      <polygon points="40,92 50,64 60,92" fill="#e11d2e"/>
     </svg>
     <div class="splash-name" aria-hidden="true"><span>V</span><span>E</span><span>X</span></div>
     <p class="splash-tagline">brutally honest. on your side.</p>
@@ -464,24 +534,11 @@
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
     <svg class="logo" viewBox="0 0 100 100" aria-hidden="true">
-    <defs>
-      <radialGradient id="core" cx=".38" cy=".34" r=".85">
-        <stop offset="0" stop-color="#2b2b38"/><stop offset=".62" stop-color="#0b0b0f"/><stop offset="1" stop-color="#000"/>
-      </radialGradient>
-      <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
-        <stop offset="0" stop-color="#7dd3fc"/><stop offset=".5" stop-color="#e9d5ff"/><stop offset="1" stop-color="#f472b6"/>
-      </linearGradient>
-    </defs>
-    <!-- accretion ring behind -->
-    <ellipse cx="50" cy="52" rx="46" ry="14" fill="none" stroke="url(#ring)" stroke-width="5" opacity=".45" transform="rotate(-16 50 52)"/>
-    <!-- black-hole core -->
-    <circle cx="50" cy="50" r="19" fill="url(#core)" stroke="#ffffff2e" stroke-width="1.5"/>
-    <!-- glowing ring in front -->
-    <path d="M6 60 A46 14 -16 0 0 94 44" fill="none" stroke="url(#ring)" stroke-width="5" stroke-linecap="round"/>
-    <!-- orbiting moon -->
-    <circle cx="88" cy="30" r="4.5" fill="#f472b6"/>
-    <circle cx="14" cy="72" r="2.6" fill="#7dd3fc"/>
-  </svg>
+      <defs><linearGradient id="vexGrad" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff2a3c"/><stop offset="1" stop-color="#8f0f1d"/></linearGradient></defs>
+      <polygon points="4,8 32,8 50,64 40,92" fill="#ffffff"/>
+      <polygon points="68,8 96,8 60,92 50,64" fill="url(#vexGrad)"/>
+      <polygon points="40,92 50,64 60,92" fill="#e11d2e"/>
+    </svg>
     <div><h1>Vex</h1><p>brutally honest · on your side</p></div>
   </div>
   <button id="newChat">✦&ensp;New chat</button>
