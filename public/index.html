@@ -111,6 +111,17 @@
   button.send:disabled { opacity:.4; }
   .foot { text-align:center; color:#9d96bd; font-size:12px; padding:4px 16px 12px; }
   .typing { color:#c9c3e0; }
+  .composer-wrap { max-width:780px; margin:0 auto; }
+  .composer-wrap .composer { max-width:none; }
+  #imgPreview { display:none; align-items:center; gap:10px; margin:0 4px 8px; }
+  #imgPreview.show { display:flex; }
+  #imgPreview img { width:52px; height:52px; object-fit:cover; border-radius:12px; border:1px solid #ffffff33; }
+  #imgPreview .rm { background:#ffffff14; border:1px solid #ffffff2a; color:#fca5a5; width:26px; height:26px;
+    border-radius:50%; cursor:pointer; font-size:13px; line-height:1; }
+  #imgPreview span { color:#c9c3e0; font-size:12.5px; }
+  .msg.user img { display:block; max-width:240px; width:100%; border-radius:14px; margin-bottom:6px; }
+  #micBtn.listening { background:#7f1d1d; color:#fff; animation:pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 0%,100%{box-shadow:0 0 0 0 #ef444466} 50%{box-shadow:0 0 0 8px #ef444400} }
 
   @media (max-width: 760px) {
     #sidebar { position:fixed; top:0; left:0; transform:translateX(-105%); box-shadow:24px 0 60px #000a; }
@@ -186,11 +197,15 @@
     </div>
   </div></div>
 
-  <form id="form"><div class="composer">
-    <button type="button" class="tool-btn" id="plusBtn" disabled title="Images coming in Phase 2" aria-label="Add image (coming in Phase 2)">+</button>
+  <form id="form"><div class="composer-wrap">
+    <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span>Image attached — Astra will see it</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
+    <div class="composer">
+    <button type="button" class="tool-btn" id="plusBtn" title="Add image" aria-label="Add image">+</button>
+    <input type="file" id="fileInput" accept="image/*" hidden>
     <input id="input" placeholder="Tell Astra the truth…" autocomplete="off">
-    <button type="button" class="tool-btn" id="micBtn" disabled title="Voice coming in Phase 2" aria-label="Voice input (coming in Phase 2)">🎙</button>
+    <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input">🎙</button>
     <button class="send" id="send" aria-label="Send">↑</button>
+    </div>
   </div></form>
   <div class="foot">your brutally honest friend. he will call out your excuses tho 🤦‍♂️</div>
 </main>
@@ -223,8 +238,10 @@ function save(){
   localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
 }
 function scrollDown(){ chat.scrollTop = chat.scrollHeight; }
-function addUser(text){
-  const d=document.createElement('div'); d.className='msg user'; d.textContent=text; wrap.appendChild(d); scrollDown();
+function addUser(text, imgSrc){
+  const d=document.createElement('div'); d.className='msg user';
+  if(imgSrc){ const im=document.createElement('img'); im.src=imgSrc; im.alt='Sent image'; d.appendChild(im); }
+  d.appendChild(document.createTextNode(text)); wrap.appendChild(d); scrollDown();
 }
 function addOrbit(r){
   const d=document.createElement('div'); d.className='msg orbit';
@@ -247,16 +264,22 @@ function render(){
   for(const m of history){ m.role==='user' ? addUser(m.text) : addOrbit(m); }
   scrollDown();
 }
+let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 async function send(text){
-  text=(text||'').trim(); if(!text) return;
+  text=(text||'').trim();
+  const img = pendingImage;
+  if(!text && !img) return;
+  if(!text) text = 'what do you see? be honest';
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
-  if(!history.length) active().title = text.slice(0,42);
-  addUser(text); history.push({role:'user', text}); save(); renderChatList();
-  input.value=''; sendBtn.disabled=true;
+  if(!history.length) active().title = (img ? '📷 ' : '') + text.slice(0,40);
+  addUser(text, img ? img.dataUrl : null);
+  // History stores a placeholder, never full base64 (localStorage would blow up).
+  history.push({role:'user', text: img ? '[image] ' + text : text}); save(); renderChatList();
+  input.value=''; clearPendingImage(); sendBtn.disabled=true;
   const t=document.createElement('div'); t.className='msg orbit typing'; t.textContent='Astra is judging…'; wrap.appendChild(t); scrollDown();
   try{
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history, now:new Date().toString(), memory})});
+      body:JSON.stringify({messages:history, now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     addOrbit(data); history.push({role:'orbit', text:data.reply, ...data});
@@ -323,6 +346,64 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{
   try{ if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Link copied'); } }catch(e){}
   closeSidebar();
 });
+
+// ---- Phase 2: image upload (resize/compress client-side to save quota) ----
+const fileInput=document.getElementById('fileInput');
+function clearPendingImage(){
+  pendingImage=null;
+  document.getElementById('imgPreview').classList.remove('show');
+  fileInput.value='';
+}
+document.getElementById('plusBtn').addEventListener('click',()=>fileInput.click());
+document.getElementById('imgRemove').addEventListener('click',clearPendingImage);
+fileInput.addEventListener('change',()=>{
+  const file=fileInput.files && fileInput.files[0];
+  if(!file) return;
+  if(!file.type.startsWith('image/')){ alert('That is not an image 🤦‍♂️'); clearPendingImage(); return; }
+  const url=URL.createObjectURL(file);
+  const im=new Image();
+  im.onload=()=>{
+    const MAX=1024, scale=Math.min(1, MAX/Math.max(im.width, im.height));
+    const canvas=document.createElement('canvas');
+    canvas.width=Math.max(1,Math.round(im.width*scale));
+    canvas.height=Math.max(1,Math.round(im.height*scale));
+    canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);
+    URL.revokeObjectURL(url);
+    const dataUrl=canvas.toDataURL('image/jpeg',0.8);
+    pendingImage={mimeType:'image/jpeg', data:dataUrl.split(',')[1], dataUrl};
+    document.getElementById('imgThumb').src=dataUrl;
+    document.getElementById('imgPreview').classList.add('show');
+    input.focus();
+  };
+  im.onerror=()=>{ URL.revokeObjectURL(url); alert('Could not read that image'); clearPendingImage(); };
+  im.src=url;
+});
+
+// ---- Phase 2: voice input ----
+const micBtn=document.getElementById('micBtn');
+const SpeechRec = window.SpeechRecognition || window.webkitSpeechRecognition;
+if(!SpeechRec){
+  micBtn.title='Voice not supported in this browser';
+  micBtn.addEventListener('click',()=>alert('Voice not supported in this browser — try Chrome'));
+} else {
+  let rec=null, listening=false;
+  micBtn.addEventListener('click',()=>{
+    if(listening){ rec && rec.stop(); return; }
+    rec=new SpeechRec();
+    rec.lang=navigator.language||'en-US';
+    rec.interimResults=true; rec.continuous=false;
+    const base=input.value ? input.value.replace(/\s+$/,'')+' ' : '';
+    rec.onresult=(e)=>{
+      let transcript='';
+      for(const r of e.results) transcript+=r[0].transcript;
+      input.value=base+transcript;
+    };
+    rec.onend=()=>{ listening=false; micBtn.classList.remove('listening'); input.focus(); };
+    rec.onerror=(e)=>{ listening=false; micBtn.classList.remove('listening');
+      if(e.error==='not-allowed') alert('Mic permission blocked — allow microphone access to use voice'); };
+    try{ rec.start(); listening=true; micBtn.classList.add('listening'); }catch(e){}
+  });
+}
 
 render(); save(); renderChatList(); renderMemory();
 </script>
