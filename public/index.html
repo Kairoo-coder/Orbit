@@ -25,6 +25,13 @@
 <meta name="twitter:title" content="Vex — brutally honest. on your side.">
 <meta name="twitter:description" content="Try Vex ✨ the AI that knows when you're lying.">
 <meta name="twitter:image" content="https://askvex.vercel.app/og.jpg">
+<script>
+(function(){try{var t=localStorage.getItem('vex-theme');
+if(t!=='light'&&t!=='dark'){t=(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches)?'dark':'light';}
+document.documentElement.dataset.theme=t;
+var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#050505':'#fafafa');
+}catch(e){document.documentElement.dataset.theme='light';}})();
+</script>
 <style>
   * { box-sizing: border-box; margin: 0; }
   :root { --sidebar-w: 288px; }
@@ -466,6 +473,129 @@
   /* Vex shard logo */
   .brand .logo{object-fit:cover;border-radius:10px}
   .splash-logo{object-fit:cover;border-radius:28px}
+
+  /* ============ VEX Style B — minimal black/white + theme toggle ============ */
+  :root, html[data-theme="light"]{
+    --bg:#fafafa; --panel:#ffffff; --panel2:#f4f4f5; --ink:#111113; --mut:#6e6e76;
+    --line:#e6e6e8; --hover:#f0f0f1; --user-bg:#111113; --user-ink:#ffffff;
+    --accent:#7c3aed; --shadow:0 10px 34px rgba(0,0,0,.07);
+  }
+  html[data-theme="dark"]{
+    --bg:#050505; --panel:#0c0c0d; --panel2:#141415; --ink:#f4f4f5; --mut:#9a9aa3;
+    --line:#ffffff1c; --hover:#ffffff10; --user-bg:#1c1c1e; --user-ink:#ffffff;
+    --accent:#a78bfa; --shadow:0 14px 38px rgba(0,0,0,.55);
+  }
+  html{color-scheme:light} html[data-theme="dark"]{color-scheme:dark}
+  body{background:var(--bg);color:var(--ink);
+    font-family:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;letter-spacing:.1px}
+  ::selection{background:var(--accent);color:#fff}
+  button:focus-visible,.chat-item:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+  #sidebar{background:var(--panel);border-right:1px solid var(--line);box-shadow:none;
+    padding:22px 16px 14px;backdrop-filter:none}
+  .brand{gap:10px;padding:2px 6px 20px}
+  .brand .logo{width:28px;height:28px;border-radius:8px;filter:none}
+  .brand h1{font-size:16px;font-weight:650;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+  .brand p{font-size:11px;color:var(--mut);letter-spacing:.04em}
+  #newChat{background:var(--ink);color:var(--bg);border:1px solid var(--ink);border-radius:999px;
+    clip-path:none;box-shadow:none;text-transform:none;letter-spacing:.02em;font-size:14px;font-weight:600;padding:11px 16px}
+  #newChat:hover{background:transparent;color:var(--ink);border-color:var(--ink);box-shadow:none;transform:none}
+  .side-label{color:var(--mut);letter-spacing:.18em;font-size:10.5px;padding:22px 8px 8px}
+  .chat-item{border-radius:10px;color:var(--ink);padding:9px 11px}
+  .chat-item:hover{background:var(--hover);transform:none}
+  .chat-item.active{background:var(--hover);border-color:transparent;box-shadow:none}
+  .chat-item .title{color:var(--ink);font-weight:500}
+  .chat-item .del{color:var(--mut)} .chat-item .del:hover{background:var(--hover)}
+  .side-section,.side-footer{border-top:1px solid var(--line)}
+  .side-btn{color:var(--ink);border-radius:10px;padding:9px 11px}
+  .side-btn:hover{background:var(--hover);transform:none}
+  .side-btn.danger{color:var(--mut)}
+  .memory-box{color:var(--ink)} .about{color:var(--mut)}
+  header{background:var(--bg);border-bottom:1px solid var(--line);padding:14px 22px;backdrop-filter:none}
+  .head-name{font-size:14px;font-weight:650;letter-spacing:.22em;text-transform:uppercase;color:var(--ink)}
+  .head-sub{color:var(--mut);font-size:11px}
+  .icon-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;width:38px;height:38px}
+  .icon-btn:hover{background:var(--hover);border-color:var(--line);transform:none}
+  #chat{padding:28px 20px 32px;scrollbar-color:var(--line) transparent}
+  #chat::-webkit-scrollbar-thumb,.chat-list::-webkit-scrollbar-thumb,.memory-box::-webkit-scrollbar-thumb{background:var(--line)}
+  .wrap{max-width:720px;gap:30px}
+  .greet{margin:11vh 0 1vh}
+  .greet h2{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);
+    -webkit-text-fill-color:var(--ink);animation:none;font-family:Georgia,"Times New Roman",serif;
+    font-weight:400;letter-spacing:-.02em;text-transform:none;font-size:clamp(36px,6vw,54px);line-height:1.14}
+  .greet p{color:var(--mut);font-size:15.5px;margin-top:14px}
+  .msg{font-size:16px;line-height:1.75;font-weight:400;color:var(--ink)}
+  .user{background:var(--user-bg);color:var(--user-ink);border:1px solid transparent;
+    border-radius:18px 18px 4px 18px;box-shadow:none;padding:11px 17px}
+  .orbit{padding:0}
+  .badge{background:transparent;border:1px solid var(--line);border-radius:999px;clip-path:none;
+    box-shadow:none;backdrop-filter:none;letter-spacing:.14em;font-size:10px;padding:4px 10px;margin-bottom:10px}
+  .b-ok{color:#15803d;border-color:#15803d55;background:transparent}
+  .b-sus{color:#b45309;border-color:#b4530955;background:transparent}
+  .b-caught{color:var(--accent);border-color:var(--accent);background:transparent}
+  html[data-theme="dark"] .b-ok{color:#4ade80} html[data-theme="dark"] .b-sus{color:#fbbf24}
+  .stream-cursor{color:var(--accent)}
+  .chips{gap:10px;margin-top:3vh}
+  .chip{background:var(--panel);border:1px solid var(--line);border-radius:14px;clip-path:none;
+    color:var(--ink);padding:16px;box-shadow:none;backdrop-filter:none;font-size:14px}
+  .chip:hover{background:var(--panel);border-color:var(--accent);box-shadow:none;transform:translateY(-1px)}
+  form{padding:12px 20px 8px}
+  .composer{max-width:720px;background:var(--panel);border:1px solid var(--line);border-radius:999px;
+    box-shadow:var(--shadow);padding:5px;backdrop-filter:none}
+  .composer:focus-within{border-color:var(--mut);box-shadow:var(--shadow);transform:none}
+  .composer .tool-btn{color:var(--mut);border-radius:999px}
+  .composer .tool-btn:hover:not(:disabled){background:var(--hover);color:var(--ink);transform:none}
+  #input{color:var(--ink)} #input::placeholder{color:var(--mut)}
+  button.send{background:var(--ink);color:var(--bg);border-radius:999px;clip-path:none;box-shadow:none}
+  button.send:hover:not(:disabled){box-shadow:none;transform:none;opacity:.85}
+  .foot{color:var(--mut);font-size:11.5px;padding:6px 16px 14px}
+  .typing{color:var(--mut);background:transparent;border:1px solid var(--line);border-radius:999px;backdrop-filter:none}
+  .typing-dots span{background:var(--mut)} .typing-dots span:nth-child(2){background:var(--accent)}
+  .typing-dots span:nth-child(3){background:var(--mut)}
+  #imgPreview img{border-radius:10px;border-color:var(--line)}
+  #imgPreview .rm{background:var(--hover);border-color:var(--line);color:var(--ink)}
+  #imgPreview span{color:var(--mut)}
+  .gen-img{border-radius:14px;border-color:var(--line);box-shadow:none}
+  .gen-download{background:var(--panel);border:1px solid var(--line);color:var(--ink);border-radius:999px;backdrop-filter:none}
+  .gen-download:hover{background:var(--hover);border-color:var(--accent)}
+  .gen-img-gone{background:transparent;border:1px dashed var(--line);color:var(--mut);border-radius:12px}
+  #micBtn.listening{background:var(--accent);color:#fff}
+  /* splash — minimal */
+  #splash{background:var(--bg);color:var(--ink)}
+  #splash::before{display:none} .splash-star{display:none}
+  .splash-logo{width:84px;height:84px;object-fit:cover;border-radius:22px;filter:none;animation:none}
+  .splash-name{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--ink);
+    -webkit-text-fill-color:var(--ink);font-weight:300;letter-spacing:.6em;text-indent:.6em;font-size:clamp(30px,8vw,42px);margin-top:26px}
+  .splash-tagline{color:var(--mut);text-transform:none;letter-spacing:.06em;font-size:13px}
+  .splash-bar{background:var(--line);height:2px;border-radius:99px;width:min(170px,50vw)}
+  .splash-bar-fill{background:var(--accent);border-radius:99px}
+  .splash-dots span{background:var(--mut);border-radius:50%;transform:none;width:5px;height:5px}
+  .splash-dots span:nth-child(2){background:var(--accent)} .splash-dots span:nth-child(3){background:var(--mut)}
+  /* auth + docs — minimal */
+  .auth-box{border:1px solid var(--line);background:transparent;border-radius:14px}
+  .google-btn{background:var(--ink);color:var(--bg);border-radius:999px;box-shadow:none}
+  .google-btn:hover{box-shadow:none;transform:none;opacity:.88}
+  .auth-note,.auth-email{color:var(--mut)} .auth-name{color:var(--ink)}
+  .auth-avatar{border:1px solid var(--line);background:var(--panel2)}
+  .auth-sync{color:#15803d} html[data-theme="dark"] .auth-sync{color:#4ade80}
+  .signout-btn{color:var(--ink);border-color:var(--line);border-radius:999px}
+  .signout-btn:hover{background:var(--hover)}
+  .apps-btn{background:transparent;color:var(--ink);border:1px solid var(--accent);border-radius:999px}
+  .apps-btn:hover{box-shadow:none;background:var(--hover)}
+  .apps-status{color:#15803d} html[data-theme="dark"] .apps-status{color:#4ade80}
+  .doc-card{background:var(--panel);border:1px solid var(--line);border-radius:16px;box-shadow:none}
+  .doc-head{background:transparent;border-bottom:1px solid var(--line)}
+  .doc-title{color:var(--ink);font-weight:600} .doc-sub{color:var(--mut)}
+  .doc-body{color:var(--ink)} .doc-body h1{font-family:Georgia,serif;font-weight:400}
+  .doc-body h2,.doc-body h3,.doc-body h4,.doc-body h5,.doc-body h6{color:var(--ink)}
+  .doc-body blockquote{border-left:2px solid var(--accent);color:var(--mut);background:transparent}
+  .doc-body code{background:var(--panel2);border-color:var(--line)}
+  .doc-body pre{background:var(--panel2);border-color:var(--line)}
+  .doc-body a{color:var(--accent)} .doc-body hr{border-top-color:var(--line)}
+  .doc-actions{border-top:1px solid var(--line)}
+  .doc-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px}
+  .doc-btn:hover{background:var(--hover);border-color:var(--accent);transform:none}
+  @media (max-width:760px){#chat{padding:20px 14px 24px}.wrap{gap:24px}.greet{margin-top:7vh}
+    header{padding:12px 14px}form{padding:8px 10px 6px}.chips{grid-template-columns:1fr 1fr}}
 </style>
 </head>
 <body>
@@ -549,6 +679,7 @@
   </div>
   <div class="side-footer">
     <div class="auth-box" id="authBox" hidden></div>
+    <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode">🌙&ensp;Dark mode</button>
     <button class="side-btn" id="installBtn" hidden>⬇&ensp;Install Vex</button>
     <button class="side-btn" id="shareBtn">↗&ensp;Share Vex</button>
     <button class="side-btn" id="aboutBtn">◎&ensp;About Vex</button>
@@ -773,17 +904,40 @@ function printDoc(doc, bodyEl){
   setTimeout(()=>{ try{ w.print(); }catch(e){} }, 350);
 }
 
+function decodeEntities(t){
+  // Model markdown sometimes arrives HTML-escaped (&amp; etc.) — decode
+  // (repeatedly, for double-escaped text) so slides never show raw entities.
+  let out=String(t||'');
+  for(let i=0;i<3;i++){
+    const next=out
+      .replace(/&nbsp;/gi,' ')
+      .replace(/&#x([0-9a-f]+);/gi,(m,h)=>String.fromCodePoint(parseInt(h,16)))
+      .replace(/&#(\d+);/g,(m,d)=>String.fromCodePoint(parseInt(d,10)))
+      .replace(/&quot;/gi,'"').replace(/&apos;/gi,"'")
+      .replace(/&lt;/gi,'<').replace(/&gt;/gi,'>')
+      .replace(/&amp;/gi,'&');
+    if(next===out) break; out=next;
+  }
+  return out;
+}
+function cleanSlideText(t){
+  return decodeEntities(t)
+    .replace(/\*\*([^*]+)\*\*/g,'$1').replace(/__([^_]+)__/g,'$1')
+    .replace(/\*([^*]+)\*/g,'$1').replace(/`([^`]+)`/g,'$1')
+    .replace(/^\s*(?:[-*+•▪▸–—]|\d+[.)])\s+/,'') // strip own marker: pptx adds the bullet
+    .replace(/\s+/g,' ').trim();
+}
 function parseSlides(doc){
-  const lines=doc.markdown.split('\n'); let title=doc.title, slides=[], cur=null;
+  const lines=doc.markdown.split('\n'); let title=cleanSlideText(doc.title), slides=[], cur=null;
   for(const line of lines){
     const h1=line.match(/^#\s+(.+)$/), h2=line.match(/^##\s+(.+)$/);
-    if(h1 && !cur && !slides.length){ title=h1[1].trim(); continue; }
-    if(h2){ cur={title:h2[1].trim(), bullets:[], notes:[]}; slides.push(cur); continue; }
+    if(h1 && !cur && !slides.length){ title=cleanSlideText(h1[1]); continue; }
+    if(h2){ cur={title:cleanSlideText(h2[1]), bullets:[], notes:[]}; slides.push(cur); continue; }
     if(cur){
       const b=line.match(/^\s*[-*+]\s+(.+)$/), n=line.match(/^\s*>\s?(?:Note:\s*)?(.+)$/i);
-      if(b) cur.bullets.push(b[1].replace(/\*\*([^*]+)\*\*/g,'$1').replace(/`([^`]+)`/g,'$1'));
-      else if(n) cur.notes.push(n[1]);
-      else if(line.trim() && !/^```/.test(line)) cur.bullets.push(line.trim());
+      if(b){ const t=cleanSlideText(b[1]); if(t) cur.bullets.push(t); }
+      else if(n){ const t=cleanSlideText(n[1]); if(t) cur.notes.push(t); }
+      else if(line.trim() && !/^```/.test(line)){ const t=cleanSlideText(line); if(t) cur.bullets.push(t); }
     }
   }
   return {title, slides};
@@ -805,22 +959,29 @@ async function downloadPptx(doc, btn){
     const {title, slides}=parseSlides(doc);
     if(!slides.length) throw new Error('no slides');
     const pptx=new PptxGenJS(); pptx.layout='LAYOUT_WIDE'; pptx.title=title; pptx.author='Vex';
-    const bg='050505', violet='7C3AED', sky='38BDF8', white='FFFFFF', muted='C9C3E0';
-    const addBg=(slide)=>{ slide.background={color:bg};
-      slide.addShape('rect',{x:0,y:5.35,w:13.33,h:0.08,fill:{color:violet},line:{color:violet}});
-      slide.addShape('diamond',{x:12.45,y:0.32,w:0.42,h:0.42,fill:{color:sky},line:{color:violet,width:1.5}});
-      slide.addText('VEX',{x:0.45,y:5.02,w:1.2,h:0.3,fontSize:11,bold:true,color:sky,charSpacing:3}); };
-    let slide=pptx.addSlide(); addBg(slide);
-    slide.addShape('diamond',{x:6.05,y:1.15,w:1.25,h:1.25,fill:{color:violet},line:{color:sky,width:2}});
-    slide.addText(title,{x:1.2,y:2.75,w:10.93,h:1.2,align:'center',fontSize:40,bold:true,color:white});
-    slide.addText('Made with Vex ✨',{x:4.7,y:4.05,w:3.93,h:0.4,align:'center',fontSize:16,color:muted});
+    // Minimal deck matching Style B: near-black, white, thin lines,
+    // one small violet diamond, generous whitespace, elegant serif titles.
+    const bg='050505', ink='F4F4F5', muted='9A9AA3', line='2A2A2E', accent='A78BFA';
+    const addBg=(slide,n)=>{ slide.background={color:bg};
+      slide.addShape('diamond',{x:12.62,y:0.38,w:0.26,h:0.26,fill:{color:accent},line:{color:accent}});
+      slide.addShape('rect',{x:0.7,y:6.85,w:11.93,h:0.014,fill:{color:line},line:{color:line}});
+      slide.addText('V E X',{x:0.7,y:7.0,w:1.6,h:0.3,fontSize:10,color:muted,charSpacing:4});
+      if(n) slide.addText(String(n),{x:11.9,y:7.0,w:0.73,h:0.3,align:'right',fontSize:10,color:muted}); };
+    let slide=pptx.addSlide(); addBg(slide,0);
+    slide.addShape('diamond',{x:6.34,y:1.7,w:0.65,h:0.65,fill:{color:accent},line:{color:accent}});
+    slide.addText(title,{x:1.4,y:2.8,w:10.53,h:1.5,align:'center',fontFace:'Georgia',fontSize:42,color:ink});
+    slide.addShape('rect',{x:6.42,y:4.45,w:0.5,h:0.02,fill:{color:accent},line:{color:accent}});
+    slide.addText('Made with Vex',{x:4.7,y:4.7,w:3.93,h:0.4,align:'center',fontSize:14,color:muted,charSpacing:2});
     slides.forEach((s,i)=>{
-      slide=pptx.addSlide(); addBg(slide);
-      slide.addText(s.title,{x:0.65,y:0.45,w:11.6,h:0.75,fontSize:30,bold:true,color:white});
-      slide.addShape('rect',{x:0.68,y:1.22,w:1.4,h:0.06,fill:{color:sky},line:{color:sky}});
-      const bullets=(s.bullets.length?s.bullets:['']).slice(0,8).map(t=>({text:t,options:{bullet:{color:sky},breakLine:true,spaceAfter:12}}));
-      slide.addText(bullets,{x:0.85,y:1.55,w:11.6,h:3.25,fontSize:21,color:'ECE8FB',valign:'top'});
-      slide.addText(String(i+2),{x:12.55,y:5.0,w:0.4,h:0.3,align:'right',fontSize:11,color:muted});
+      slide=pptx.addSlide(); addBg(slide,i+2);
+      slide.addText(String(i+1).padStart(2,'0'),{x:0.7,y:0.62,w:1.0,h:0.4,fontSize:13,color:accent,charSpacing:3});
+      slide.addText(s.title,{x:0.7,y:1.05,w:11.9,h:0.9,fontFace:'Georgia',fontSize:32,color:ink});
+      slide.addShape('rect',{x:0.72,y:2.02,w:0.55,h:0.025,fill:{color:accent},line:{color:accent}});
+      // bullet:{color} alone rendered as '&' in some viewers — always give
+      // the explicit bullet character code (2022 = •).
+      const bullets=(s.bullets.length?s.bullets:['']).slice(0,7).map(t=>({text:t,options:{
+        bullet:{characterCode:'2022',color:accent,indent:20},breakLine:true,spaceAfter:16}}));
+      slide.addText(bullets,{x:0.95,y:2.45,w:11.2,h:3.9,fontSize:20,color:ink,valign:'top',lineSpacingMultiple:1.25});
       if(s.notes.length) slide.addNotes(s.notes.join('\n'));
     });
     await pptx.writeFile({fileName:docFileName(doc,'pptx')});
@@ -922,9 +1083,9 @@ function addOrbit(r, stream){
   body.appendChild(cursor);
 
   const tokens = fullText.match(/\S+\s*/g) || [fullText];
-  // ~18ms per word (2-word chunks every 36ms), scaling chunk size so
-  // even long replies finish within ~2.5s.
-  const chunk = Math.max(2, Math.ceil(tokens.length / 70));
+  // Slower, readable stream: 1 word every 50ms. Very long replies scale
+  // chunk size up so they still finish within ~12s (tap skips anytime).
+  const chunk = Math.max(1, Math.ceil(tokens.length / 240));
   let i = 0, done = false, timer = null;
   function nearBottom(){
     return chat.scrollHeight - chat.scrollTop - chat.clientHeight < 180;
@@ -945,7 +1106,7 @@ function addOrbit(r, stream){
     textNode.data = tokens.slice(0, i).join('');
     if(nearBottom()) scrollDown();
     if(i >= tokens.length) finish();
-  }, 36);
+  }, 50);
 }
 function render(){
   wrap.querySelectorAll('.msg').forEach(e=>e.remove());
@@ -1248,6 +1409,12 @@ function applyChatTitle(chatId, title){
   if(!c || !clean || c.titled) return;
   c.title = clean; c.titled = true;
 }
+
+// Keyboard discipline: focusing the input pops the mobile keyboard open.
+// Only refocus on desktop (fine pointer); on touch, blur after sending.
+const isTouchLike = () => window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 760;
+function refocusInput(){ if(!isTouchLike()) input.focus(); }
+function blurInputOnTouch(){ if(isTouchLike()) input.blur(); }
 let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 async function send(text){
   text=(text||'').trim();
@@ -1261,7 +1428,7 @@ async function send(text){
   addUser(text, img ? img.dataUrl : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
   history.push({role:'user', text: img ? '[image] ' + text : text}); save(); renderChatList();
-  input.value=''; clearPendingImage(); sendBtn.disabled=true;
+  input.value=''; clearPendingImage(); sendBtn.disabled=true; blurInputOnTouch();
   // Gmail/Calendar ask but not connected: answer locally (no quota
   // spent, no pretending) and point at the Connect button.
   const askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
@@ -1274,7 +1441,7 @@ async function send(text){
     addOrbit({reply, badge:'CHECKS OUT', suspicion:0}, true);
     history.push({role:'orbit', text:reply, reply, badge:'CHECKS OUT', suspicion:0});
     save(); renderChatList();
-    sendBtn.disabled=false; input.focus();
+    sendBtn.disabled=false; refocusInput();
     return;
   }
   const creating=/\b(draw|sketch|paint|illustrate|generate|create|make|design)\b[^.]{0,60}\b(image|picture|photo|drawing|art|illustration|painting|poster|wallpaper|logo|avatar|meme)\b/i.test(text)
@@ -1323,7 +1490,7 @@ async function send(text){
     }
   }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, badge:'CHECKS OUT', suspicion:0}, true); }
   save(); renderChatList();
-  sendBtn.disabled=false; input.focus();
+  sendBtn.disabled=false; refocusInput();
 }
 document.getElementById('form').addEventListener('submit', e=>{e.preventDefault(); send(input.value);});
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>send(c.textContent)));
@@ -1405,7 +1572,7 @@ fileInput.addEventListener('change',()=>{
     pendingImage={mimeType:'image/jpeg', data:dataUrl.split(',')[1], dataUrl};
     document.getElementById('imgThumb').src=dataUrl;
     document.getElementById('imgPreview').classList.add('show');
-    input.focus();
+    refocusInput();
   };
   im.onerror=()=>{ URL.revokeObjectURL(url); alert('Could not read that image'); clearPendingImage(); };
   im.src=url;
@@ -1430,13 +1597,31 @@ if(!SpeechRec){
       for(const r of e.results) transcript+=r[0].transcript;
       input.value=base+transcript;
     };
-    rec.onend=()=>{ listening=false; micBtn.classList.remove('listening'); input.focus(); };
+    rec.onend=()=>{ listening=false; micBtn.classList.remove('listening'); refocusInput(); };
     rec.onerror=(e)=>{ listening=false; micBtn.classList.remove('listening');
       if(e.error==='not-allowed') alert('Mic permission blocked — allow microphone access to use voice'); };
     try{ rec.start(); listening=true; micBtn.classList.add('listening'); }catch(e){}
   });
 }
 
+
+
+// ---- theme: light minimal default, dark variant, persisted ----
+// First visit respects prefers-color-scheme (set in <head> before paint);
+// after that the user's toggle choice in localStorage wins.
+function currentTheme(){ return document.documentElement.dataset.theme==='dark' ? 'dark' : 'light'; }
+function applyTheme(t, save){
+  document.documentElement.dataset.theme=t;
+  const m=document.querySelector('meta[name="theme-color"]');
+  if(m) m.setAttribute('content', t==='dark' ? '#050505' : '#fafafa');
+  const b=document.getElementById('themeBtn');
+  if(b) b.innerHTML = t==='dark' ? '☀️&ensp;Light mode' : '🌙&ensp;Dark mode';
+  if(save){ try{ localStorage.setItem('vex-theme', t); }catch(e){} }
+}
+applyTheme(currentTheme(), false);
+document.getElementById('themeBtn')?.addEventListener('click',()=>{
+  applyTheme(currentTheme()==='dark' ? 'light' : 'dark', true);
+});
 
 // ---- PWA: service worker + install prompt ----
 if ('serviceWorker' in navigator) {
