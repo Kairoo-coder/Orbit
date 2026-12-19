@@ -34,7 +34,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory } = req.body || {};
+    const { messages, now, memory, image } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -45,7 +45,19 @@ module.exports = async (req, res) => {
       text: String(m.text || "").slice(0, 2000),
     }));
     const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 40) : [];
-    const result = await askOrbit(trimmed, { now, memory: safeMemory });
+    // Phase 2 image: validate type + size before it reaches Gemini/quota.
+    let safeImage = null;
+    if (image != null) {
+      const okTypes = ["image/jpeg", "image/png", "image/webp"];
+      if (!okTypes.includes(image.mimeType) || typeof image.data !== "string" || !image.data) {
+        return res.status(400).json({ error: "That image type isn't supported — send a JPG, PNG or WebP." });
+      }
+      if (image.data.length > 2 * 1024 * 1024) { // ~2MB base64 cap
+        return res.status(413).json({ error: "That image is too big — try a smaller one." });
+      }
+      safeImage = { mimeType: image.mimeType, data: image.data };
+    }
+    const result = await askOrbit(trimmed, { now, memory: safeMemory, image: safeImage });
     return res.status(200).json(result);
   } catch (e) {
     console.error(e);
