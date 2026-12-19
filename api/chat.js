@@ -5,6 +5,9 @@
 // Set GEMINI_API_KEY (and optionally TAVILY_API_KEY, GEMINI_IMAGE_MODEL) in Vercel > Project > Settings > Environment Variables.
 // Image generation rides the same rate limit; askOrbit's result (including
 // a generated image, when present) passes through unchanged below.
+// Documents: askOrbit may return document {title, markdown}; it passes
+// through unchanged too. Stored documents in history are sanitised and
+// capped below so follow-up edits keep context without huge payloads.
 const { askOrbit } = require("../lib/orbit");
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
@@ -42,10 +45,21 @@ module.exports = async (req, res) => {
     }
     // Only the last 20 messages, each capped — enough for Orbit to
     // cross-check your story, not enough to waste quota on huge payloads.
-    const trimmed = messages.slice(-20).map((m) => ({
-      role: m.role === "orbit" ? "orbit" : "user",
-      text: String(m.text || "").slice(0, 2000),
-    }));
+    const trimmed = messages.slice(-20).map((m) => {
+      const out = {
+        role: m.role === "orbit" ? "orbit" : "user",
+        text: String(m.text || "").slice(0, 2000),
+      };
+      const doc = m.document;
+      if (out.role === "orbit" && doc && typeof doc === "object"
+          && typeof doc.markdown === "string" && doc.markdown.trim()) {
+        out.document = {
+          title: String(doc.title || "").slice(0, 120),
+          markdown: doc.markdown.slice(0, 12000),
+        };
+      }
+      return out;
+    });
     const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 40) : [];
     // Phase 2 image: validate type + size before it reaches Gemini/quota.
     let safeImage = null;
