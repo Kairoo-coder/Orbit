@@ -6,6 +6,12 @@
 <title>Astra — brutally honest. on your side.</title>
 <meta name="description" content="Try Astra ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but he will call out your excuses.">
 <meta name="theme-color" content="#12081f">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Astra">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ccircle cx='50' cy='50' r='30' fill='%23000'/%3E%3Cellipse cx='50' cy='50' rx='46' ry='14' fill='none' stroke='%23c026d3' stroke-width='4' transform='rotate(-18 50 50)'/%3E%3C/svg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Astra">
@@ -182,6 +188,7 @@
     <div class="memory-box" id="memoryBox"></div>
   </div>
   <div class="side-footer">
+    <button class="side-btn" id="installBtn" hidden>⬇&ensp;Install Astra</button>
     <button class="side-btn" id="shareBtn">↗&ensp;Share Astra</button>
     <button class="side-btn" id="aboutBtn">◎&ensp;About Astra</button>
     <div class="about" id="aboutBox">Astra is your brutally honest Gen Z friend. He chats about anything, but if you're lying about homework, he will know 🤦‍♂️<br><br>Built by Naqaash · Kairoo-coder</div>
@@ -419,6 +426,35 @@ if(!SpeechRec){
     try{ rec.start(); listening=true; micBtn.classList.add('listening'); }catch(e){}
   });
 }
+
+
+// ---- PWA: service worker + install prompt ----
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}
+let deferredInstallPrompt = null;
+const installBtn = document.getElementById('installBtn');
+const isStandalone = window.matchMedia('(display-mode: standalone)').matches || window.navigator.standalone === true;
+window.addEventListener('beforeinstallprompt', (e) => {
+  e.preventDefault();
+  deferredInstallPrompt = e;
+  if (!isStandalone && installBtn) installBtn.hidden = false;
+});
+if (installBtn) {
+  installBtn.addEventListener('click', async () => {
+    if (!deferredInstallPrompt) return;
+    deferredInstallPrompt.prompt();
+    try { await deferredInstallPrompt.userChoice; } catch (e) {}
+    deferredInstallPrompt = null;
+    installBtn.hidden = true;
+  });
+}
+window.addEventListener('appinstalled', () => {
+  deferredInstallPrompt = null;
+  if (installBtn) installBtn.hidden = true;
+});
 
 render(); save(); renderChatList(); renderMemory();
 </script>
