@@ -13,6 +13,8 @@
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
 const { askOrbit, cleanWidget, cleanVoiceTone, cleanExtraMessages } = require("../lib/orbit");
+let pushLib = null;
+try { pushLib = require("../lib/push"); } catch (e) { /* push is optional; chat must never break */ }
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
 // bursts and casual spam rather than being a perfect wall — that's fine here.
@@ -169,7 +171,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -255,6 +257,28 @@ module.exports = async (req, res) => {
       robloxError: robloxError === true,
       voiceTone: live === true ? sanitizeVoiceTone(voiceTone) : null,
     });
+    // True Web Push for the reply: if the client passed its push
+    // subscription, notify even if the app was killed while Vex was
+    // thinking. The service worker suppresses it when Vex is on screen.
+    // Fail safe + time-capped so push can never delay/break the reply.
+    if (pushLib && pushNotifyReply === true && live !== true && pushLib.pushConfigured()) {
+      try {
+        const sub = pushLib.cleanSubscription(pushSubscription);
+        if (sub) {
+          const text = String(result.reply || "").replace(/\s+/g, " ").trim();
+          const extras = Array.isArray(result.extraMessages) ? result.extraMessages.length : 0;
+          const body = text ? text.slice(0, 160)
+            : (result.document ? "Your document is ready."
+            : result.image ? "Your image is ready." : "Vex replied.");
+          const tag = String(pushReplyTag || "vex-reply").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || "vex-reply";
+          await Promise.race([
+            pushLib.sendPush(sub, { title: "Vex replied", body: extras ? body + " (+" + extras + " more)" : body, tag, url: "/" },
+              { ttlSeconds: 3600, timeoutMs: 2500 }),
+            new Promise((r) => setTimeout(r, 2500)),
+          ]);
+        }
+      } catch (e) { /* push failure never breaks chat */ }
+    }
     return res.status(200).json(result);
   } catch (e) {
     console.error(e);
