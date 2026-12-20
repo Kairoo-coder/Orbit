@@ -872,6 +872,20 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .side-btn.privacy-link{text-decoration:none}
   @media (prefers-reduced-motion:reduce){.live-orb,button.send.sending .ui-icon{animation:none}button.send{transition:none}}
 </style>
+
+<style>
+/* roadmap: persona switch + code sandbox */
+.persona-switch{display:flex;gap:4px;padding:4px 10px 8px}
+.persona-btn{flex:1;min-height:34px;border:1px solid var(--line);background:transparent;color:var(--mut);border-radius:999px;font-size:12.5px;font-weight:600;cursor:pointer;padding:6px 4px}
+.persona-btn[aria-pressed="true"]{background:var(--accent,#7c3aed);border-color:transparent;color:#fff}
+.persona-btn:focus-visible,.code-run:focus-visible,.code-tests:focus-visible{outline:2px solid var(--accent,#7c3aed);outline-offset:2px}
+.code-actions{display:flex;gap:6px;align-items:center}
+.code-run,.code-tests{background:transparent;border:1px solid var(--line);color:var(--mut);border-radius:999px;min-height:32px;padding:6px 11px;font-size:12.5px;font-weight:550;cursor:pointer}
+.code-run:hover:not(:disabled),.code-tests:hover:not(:disabled){color:var(--ink);border-color:var(--accent,#7c3aed)}
+.code-run:disabled,.code-tests:disabled{opacity:.55;cursor:wait}
+.code-output{margin:0;padding:10px 12px;border-top:1px solid var(--line);font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.code-output .out-label{display:block;font-family:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Vex">
@@ -958,6 +972,11 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <div class="side-label compact">Account</div>
     <div class="auth-box" id="authBox" hidden></div>
     <div class="side-label compact">Preferences</div>
+    <div class="persona-switch" role="group" aria-label="Vex persona mode">
+      <button type="button" class="persona-btn" data-persona="build" aria-pressed="false">Build</button>
+      <button type="button" class="persona-btn" data-persona="study" aria-pressed="false">Study</button>
+      <button type="button" class="persona-btn" data-persona="chill" aria-pressed="true">Chill</button>
+    </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
     <div class="side-label compact">Tools</div>
@@ -1974,6 +1993,128 @@ function flashBtn(btn, label){
   const old=btn.innerHTML; btn.textContent=label;
   setTimeout(()=>{ btn.innerHTML=old; }, 1600);
 }
+
+// ---- roadmap: persona modes, semantic recall, JS sandbox, tests ----
+let vexPersona = 'chill';
+try{ const p=localStorage.getItem('vex-persona'); if(['build','study','chill'].includes(p)) vexPersona=p; }catch(e){}
+function renderPersona(){
+  document.querySelectorAll('.persona-btn').forEach(b=>{
+    b.setAttribute('aria-pressed', b.dataset.persona===vexPersona ? 'true' : 'false');
+  });
+}
+document.querySelectorAll('.persona-btn').forEach(b=>b.addEventListener('click',()=>{
+  vexPersona=b.dataset.persona;
+  try{ localStorage.setItem('vex-persona', vexPersona); }catch(e){}
+  renderPersona();
+}));
+renderPersona();
+// Semantic-ish recall: TF-IDF over the user's own past chats on-device.
+// Only the top relevant snippets are sent, capped; nothing leaves the
+// device unless it scores as relevant to the current message.
+const RECALL_STOP=new Set('the a an and or to of in on for with is are was were be been i you he she it we they my your me him her us them this that what when where why how do does did can could should would will just like get got have has had not no yes if but so as at by from about into than then there here'.split(' '));
+const RECALL_SYN={exam:['test','quiz','paper'],test:['exam','quiz'],study:['revise','revision','homework'],homework:['assignment','study'],game:['gaming','roblox','minecraft'],code:['coding','script','function','bug'],bug:['error','broken','fix'],money:['budget','cost','price'],school:['class','teacher','lesson']};
+function recallTokens(text){
+  return String(text||'').toLowerCase().replace(/[^a-z0-9\s]/g,' ').split(/\s+/)
+    .filter(w=>w.length>2 && !RECALL_STOP.has(w));
+}
+function recallSnippets(query){
+  try{
+    const qTokens=[...new Set(recallTokens(query))];
+    if(qTokens.length<2) return [];
+    const expanded=new Map(); // token -> weight
+    for(const t of qTokens){ expanded.set(t,1); for(const syn of (RECALL_SYN[t]||[])) if(!expanded.has(syn)) expanded.set(syn,0.5); }
+    const docs=[];
+    for(const chat of (Array.isArray(chats)?chats:[])){
+      if(!chat || !Array.isArray(chat.messages)) continue;
+      for(const m of chat.messages){
+        const raw=String((m&&m.text)||'').replace(/^\[(?:image|pdf|video)\]\s*/,'').trim();
+        if(raw.length<20) continue;
+        // Skip the current chat's recent turns: already in history sent.
+        if(chat.id===activeId && history.slice(-20).includes(m)) continue;
+        docs.push({chat, m, raw, tokens:recallTokens(raw)});
+      }
+    }
+    if(!docs.length) return [];
+    const df=new Map();
+    for(const d of docs) for(const t of new Set(d.tokens)) df.set(t,(df.get(t)||0)+1);
+    const now=Date.now();
+    const scored=[];
+    for(const d of docs){
+      const tf=new Map();
+      for(const t of d.tokens) tf.set(t,(tf.get(t)||0)+1);
+      let score=0, hits=0;
+      for(const [t,w] of expanded){
+        if(!tf.has(t)) continue;
+        hits++;
+        const idf=Math.log(1+docs.length/(1+(df.get(t)||0)));
+        score+=w*idf*(1+Math.log(tf.get(t)));
+      }
+      if(hits<2 && !(hits===1 && qTokens.length<=3)) continue;
+      // Phrase bonus + gentle recency boost.
+      const q=String(query||'').toLowerCase().trim();
+      if(q.length>12 && d.raw.toLowerCase().includes(q)) score+=3;
+      const ageDays=Math.max(0,(now-(Number(d.chat.updated)||now))/86400000);
+      score*=1+0.25*Math.exp(-ageDays/30);
+      if(score>=1.2) scored.push({score, d});
+    }
+    scored.sort((a,b)=>b.score-a.score);
+    const seen=new Set(), out=[];
+    for(const {d} of scored){
+      const key=d.raw.slice(0,80).toLowerCase();
+      if(seen.has(key)) continue;
+      seen.add(key);
+      const when=d.chat.updated ? new Date(d.chat.updated).toLocaleDateString(undefined,{day:'numeric',month:'short'}) : '';
+      out.push({title:String(d.chat.title||'Past chat').slice(0,80), role:d.m.role==='orbit'?'orbit':'user', when, text:d.raw.slice(0,500)});
+      if(out.length>=5) break;
+    }
+    return out;
+  }catch(e){ return []; }
+}
+// JS sandbox: isolated Worker, no DOM, network APIs stubbed out,
+// console captured, hard 2s timeout (worker terminated).
+function runJsSandbox(codeText, outEl, btn){
+  return new Promise(resolve=>{
+    let worker=null, done=false;
+    const lines=[];
+    const finish=(status)=>{
+      if(done) return; done=true;
+      try{ if(worker) worker.terminate(); }catch(e){}
+      if(btn){ btn.disabled=false; btn.textContent='Run'; }
+      if(outEl){
+        outEl.hidden=false;
+        outEl.textContent='';
+        const lab=document.createElement('span'); lab.className='out-label';
+        lab.textContent='Output · '+status;
+        outEl.appendChild(lab);
+        outEl.appendChild(document.createTextNode(lines.join('\n').slice(0,6000) || '(no console output)'));
+      }
+      resolve({status, output:lines.join('\n')});
+    };
+    try{
+      const prelude=[
+        "const __fmt=v=>{try{return typeof v==='string'?v:JSON.stringify(v)??String(v)}catch(e){return String(v)}};",
+        "const __log=(...a)=>postMessage({type:'log',text:a.map(__fmt).join(' ')});",
+        "console={log:__log,info:__log,warn:(...a)=>__log('warn:',...a),error:(...a)=>__log('error:',...a)};",
+        "fetch=undefined;XMLHttpRequest=undefined;WebSocket=undefined;importScripts=undefined;",
+        "onmessage=async e=>{try{const __r=await (async()=>{",
+      ].join('\n');
+      const postlude="\n})(); if(__r!==undefined) __log(__r); postMessage({type:'done'});}catch(err){postMessage({type:'error',text:String(err&&err.stack||err)});}};";
+      const blob=new Blob([prelude+String(codeText||'')+postlude],{type:'text/javascript'});
+      worker=new Worker(URL.createObjectURL(blob));
+    }catch(e){ lines.push('Sandbox unavailable in this browser: '+e.message); finish('unavailable'); return; }
+    if(btn){ btn.disabled=true; btn.textContent='Running…'; }
+    const timer=setTimeout(()=>{ lines.push('Timed out after 2s — infinite loop?'); finish('timeout'); },2000);
+    worker.onmessage=e=>{
+      const d=e.data||{};
+      if(d.type==='log'){ if(lines.join('\n').length<6000) lines.push(String(d.text||'')); }
+      else if(d.type==='error'){ clearTimeout(timer); lines.push(String(d.text||'Error')); finish('error'); }
+      else if(d.type==='done'){ clearTimeout(timer); finish('done'); }
+    };
+    worker.onerror=e=>{ clearTimeout(timer); lines.push(String(e.message||'Worker error')); finish('error'); };
+    try{ worker.postMessage({}); }catch(e){ clearTimeout(timer); lines.push(String(e.message||e)); finish('error'); }
+  });
+}
+window.__vexRoadmap={recallSnippets, runJsSandbox, getPersona:()=>vexPersona};
 function makeCodeBlock(codeText, lang){
   const box=document.createElement('div'); box.className='code-block';
   const head=document.createElement('div'); head.className='code-head';
@@ -1986,11 +2127,30 @@ function makeCodeBlock(codeText, lang){
     e.stopPropagation();
     flashBtn(copy, await copyTextSafe(codeText) ? 'Copied' : 'Copy failed');
   });
-  head.append(label, copy);
+  const actions=document.createElement('span'); actions.className='code-actions';
+  const langNorm=String(lang||'').trim().toLowerCase();
+  const out=document.createElement('pre'); out.className='code-output'; out.hidden=true;
+  out.setAttribute('aria-live','polite');
+  if(['js','javascript','node','mjs'].includes(langNorm)){
+    const run=document.createElement('button'); run.type='button'; run.className='code-run';
+    run.textContent='Run'; run.setAttribute('aria-label','Run this JavaScript in an isolated sandbox');
+    run.addEventListener('click', e=>{ e.stopPropagation(); runJsSandbox(codeText, out, run); });
+    actions.appendChild(run);
+  }
+  const tests=document.createElement('button'); tests.type='button'; tests.className='code-tests';
+  tests.textContent='Generate tests'; tests.setAttribute('aria-label','Ask Vex to generate tests for this code');
+  tests.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(sendBtn.disabled) return;
+    const fence='```'+(langNorm||'code')+'\n'+String(codeText||'').slice(0,6000)+'\n```';
+    send('Generate unit tests and edge cases for this code. Make them runnable and tell me any bug they would expose:\n'+fence);
+  });
+  actions.append(tests, copy);
+  head.append(label, actions);
   const pre=document.createElement('pre');
   const c=document.createElement('code'); c.textContent=String(codeText||'');
   if(lang) c.className='language-'+String(lang).replace(/[^A-Za-z0-9#+._-]/g,'');
-  pre.appendChild(c); box.append(head, pre);
+  pre.appendChild(c); box.append(head, pre, out);
   return box;
 }
 // Render a reply as plain text, but fenced ``` blocks become proper
@@ -2821,7 +2981,7 @@ async function send(text){
       if(c){ if(c.error) calendarError = true; else calendarContext = c.items; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, gmailContext, calendarContext, gmailError, calendarError})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
