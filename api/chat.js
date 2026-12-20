@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit, cleanWidget, cleanVoiceTone } = require("../lib/orbit");
+const { askOrbit, cleanWidget, cleanVoiceTone, cleanExtraMessages } = require("../lib/orbit");
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
 // bursts and casual spam rather than being a perfect wall — that's fine here.
@@ -192,6 +192,10 @@ module.exports = async (req, res) => {
         const w = sanitizeWidget(m.widget);
         if (w) out.widget = w;
       }
+      if (out.role === "orbit" && Array.isArray(m.extraMessages)) {
+        const extras = cleanExtraMessages(m.extraMessages, [], { force: true });
+        if (extras.length) out.extraMessages = extras;
+      }
       return out;
     });
     const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 40) : [];
@@ -279,3 +283,4 @@ module.exports.sanitizeYouTubeContext = sanitizeYouTubeContext;
 module.exports.sanitizeRobloxContext = sanitizeRobloxContext;
 module.exports.sanitizeWidget = sanitizeWidget;
 module.exports.sanitizeVoiceTone = sanitizeVoiceTone;
+module.exports.sanitizeExtraMessages = (raw) => cleanExtraMessages(raw, [], { force: true });
