@@ -829,6 +829,48 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .typing{font-size:13px;padding:8px 14px}
   @media (max-width:760px){.greet{margin-top:6vh}.user{max-width:88%}.splash-logo{width:68px;height:68px}}
   @media (prefers-reduced-motion:reduce){.splash-inner,.splash-logo,.splash-bar-fill{animation:none}}
+
+  /* ---------- mega upgrade ---------- */
+  :focus-visible{outline:2px solid var(--accent,#7c3aed);outline-offset:2px}
+  .msg{content-visibility:auto;contain-intrinsic-size:auto 80px}
+  .chat-search{margin:10px 2px 4px;position:relative}
+  .chat-search input{width:100%;padding:10px 34px 10px 36px;border-radius:12px;border:1px solid var(--line,#e6e6e8);background:var(--panel,#fff);color:inherit;font-size:14px}
+  .chat-search svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);width:17px;height:17px;opacity:.55;pointer-events:none}
+  .chat-search-clear{position:absolute;right:5px;top:50%;transform:translateY(-50%);border:0;background:none;color:inherit;width:28px;height:28px;border-radius:50%;cursor:pointer;opacity:.65}
+  .chat-meta{display:flex;justify-content:space-between;align-items:center;padding:4px 10px 2px;font-size:11.5px;color:var(--mut,#777)}
+  .show-chats{border:0;background:none;color:var(--accent,#7c3aed);font-weight:650;cursor:pointer;padding:4px 2px}
+  .chat-item .chat-main{flex:1;min-width:0}
+  .chat-item .chat-date{display:block;font-size:11px;opacity:.55;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .chat-empty-search{padding:14px 10px;font-size:13px;color:var(--mut,#777);line-height:1.5}
+  button.send{width:44px;height:44px;background:linear-gradient(145deg,#8b5cf6,#6d28d9 55%,#4f46e5);color:#fff;box-shadow:0 6px 18px #6d28d955,inset 0 1px 0 #ffffff55;display:grid;place-items:center;transition:transform .15s ease,opacity .15s ease,box-shadow .15s ease,filter .15s ease}
+  button.send .ui-icon{width:20px;height:20px;stroke-width:2.2}
+  button.send.ready{filter:saturate(1.15)}
+  button.send.ready:hover{transform:translateY(-1px) scale(1.04);box-shadow:0 9px 24px #6d28d966,inset 0 1px 0 #ffffff66}
+  button.send:active:not(:disabled){transform:scale(.94)}
+  button.send:disabled{opacity:.38;box-shadow:none;cursor:not-allowed}
+  button.send.sending{opacity:1;cursor:wait}
+  button.send.sending .ui-icon{animation:sendSpin .8s linear infinite}
+  @keyframes sendSpin{to{transform:rotate(360deg)}}
+  .live-btn{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line,#e6e6e8);background:var(--panel,#fff);color:inherit;border-radius:999px;padding:8px 13px;font-weight:650;cursor:pointer;margin-left:auto}
+  .live-btn .live-dot{width:8px;height:8px;border-radius:50%;background:#ef4444;box-shadow:0 0 0 4px #ef444422}
+  .live-overlay{position:fixed;inset:0;z-index:200;display:none;place-items:center;padding:22px;background:radial-gradient(700px 500px at 50% 35%,#7c3aed55,transparent 70%),linear-gradient(160deg,#12081f,#050505);color:#fff;text-align:center}
+  .live-overlay.show{display:grid}
+  .live-card{width:min(560px,100%);display:flex;flex-direction:column;align-items:center;gap:16px}
+  .live-orb{width:168px;height:168px;border-radius:50%;background:radial-gradient(circle at 32% 28%,#fff 0 4%,#c4b5fd 18%,#7c3aed 48%,#312e81 78%,#090514);box-shadow:0 0 70px #7c3aed88,inset -18px -22px 50px #0008;animation:orbBreathe 2.6s ease-in-out infinite}
+  .live-overlay[data-state="listening"] .live-orb{animation:orbListen 1.1s ease-in-out infinite}
+  .live-overlay[data-state="speaking"] .live-orb{animation:orbSpeak .55s ease-in-out infinite alternate}
+  .live-overlay[data-state="thinking"] .live-orb{filter:saturate(.65);animation:orbBreathe 1.4s ease-in-out infinite}
+  @keyframes orbBreathe{50%{transform:scale(1.045)}}
+  @keyframes orbListen{50%{transform:scale(1.09);box-shadow:0 0 95px #a78bfaaa,inset -18px -22px 50px #0008}}
+  @keyframes orbSpeak{from{transform:scale(1)}to{transform:scale(1.13,1.05)}}
+  .live-status{font-size:13px;letter-spacing:.14em;text-transform:uppercase;color:#c4b5fd;font-weight:700}
+  .live-transcript{min-height:58px;font-size:clamp(19px,4vw,27px);line-height:1.35;font-weight:600;max-width:520px}
+  .live-reply{color:#d8ccff;line-height:1.55;max-height:22vh;overflow:auto}
+  .live-actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+  .live-actions button{border:1px solid #ffffff33;background:#ffffff14;color:#fff;border-radius:999px;padding:11px 18px;font-weight:650;cursor:pointer}
+  .live-actions .live-end{background:#ef4444;border-color:#ef4444}
+  .side-btn.privacy-link{text-decoration:none}
+  @media (prefers-reduced-motion:reduce){.live-orb,button.send.sending .ui-icon{animation:none}button.send{transition:none}}
 </style>
 </head>
 <body>
@@ -905,7 +947,9 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
   <div class="side-label">Recent</div>
-  <div class="chat-list" id="chatList"></div>
+  <div class="chat-search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><input id="chatSearch" type="search" placeholder="Search chats" aria-label="Search past chats" autocomplete="off"><button type="button" class="chat-search-clear" id="chatSearchClear" aria-label="Clear chat search" hidden>✕</button></div>
+  <div class="chat-meta"><span id="chatCount"></span><button type="button" class="show-chats" id="showAllChats" aria-expanded="false">Show all</button></div>
+  <div class="chat-list" id="chatList" aria-label="Past chats"></div>
   <div class="side-section">
     <button class="side-btn" id="memoryBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Vex's memory</span></button>
     <div class="memory-box" id="memoryBox"></div>
@@ -917,6 +961,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
     <div class="side-label compact">Tools</div>
+    <button class="side-btn" id="liveBtnSide"><span class="live-dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none"></span><span class="btn-label">Vex Live</span><span class="btn-meta">Voice</span></button>
 
     <button class="side-btn" id="studyBtn" aria-expanded="false" aria-controls="studyPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="btn-label">Study timer</span></button>
     <div class="study-panel" id="studyPanel" hidden>
@@ -955,6 +1000,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Vex</span></button>
     <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Vex</span></button>
     <div class="about" id="aboutBox">Vex chats about anything — homework, games, life. The difference: he notices when your story doesn't add up, and he says so.<br><br>Built by Naqaash</div>
+    <a class="side-btn privacy-link" href="/privacy.html" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span class="btn-label">Privacy policy</span></a>
     <button class="side-btn danger" id="clearBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg><span class="btn-label">Delete this chat</span></button>
   </div>
 </aside>
@@ -967,6 +1013,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
       <div class="head-name">Vex</div>
       <div class="head-sub">Honest, not polite</div>
     </div>
+    <button type="button" class="live-btn" id="liveBtn" aria-label="Start Vex Live voice mode"><span class="live-dot" aria-hidden="true"></span>Live</button>
   </header>
 
   <div id="chat"><div class="wrap" id="wrap">
@@ -988,16 +1035,30 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span id="attachLabel">Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
     <div class="composer">
-    <button type="button" class="tool-btn" id="plusBtn" title="Add image or PDF" aria-label="Add image or PDF"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <input type="file" id="fileInput" accept="image/*,application/pdf,.pdf" hidden>
+    <button type="button" class="tool-btn" id="plusBtn" title="Add image, video or PDF" aria-label="Add image, video or PDF"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf" hidden>
     <input id="input" placeholder="Message Vex…" autocomplete="off">
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
   </div></form>
-  <div class="foot">Vex can be wrong. Your excuses, though — he notices those.</div>
+  <div class="foot">Vex can be wrong. Your excuses, though — he notices those. · <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></div>
 </main>
 
+<div class="live-overlay" id="liveOverlay" data-state="idle" role="dialog" aria-modal="true" aria-labelledby="liveTitle" aria-hidden="true">
+  <div class="live-card">
+    <div class="live-orb" aria-hidden="true"></div>
+    <div class="live-status" id="liveTitle">Vex Live</div>
+    <div class="live-transcript" id="liveTranscript" aria-live="polite">Tap Live and just talk.</div>
+    <div class="live-reply" id="liveReply" aria-live="polite"></div>
+    <div class="live-actions">
+      <button type="button" id="liveInterrupt">Interrupt</button>
+      <button type="button" id="liveMute" aria-pressed="false">Mute mic</button>
+      <button type="button" class="live-end" id="liveEnd">End</button>
+    </div>
+    <div style="font-size:12px;color:#b8b3cc">Voice stays in this chat. Each turn uses one normal Vex reply.</div>
+  </div>
+</div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 // ============================================================
@@ -1050,7 +1111,7 @@ let history = active().messages;
 function save(){
   active().messages = history.slice(-60); active().updated = Date.now();
   chats.sort((a,b)=>b.updated-a.updated);
-  localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,30)));
+  localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
   localStorage.setItem('astra-active', activeId);
   localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
   scheduleCloudSync();
@@ -1969,7 +2030,7 @@ function setPendingEdit(idx){
 function startEditLast(){
   if(sendBtn.disabled) return;
   const idx=lastUserIndex(); if(idx<0) return;
-  const raw=String(history[idx].text||'').replace(/^\[image\]\s*/,'');
+  const raw=String(history[idx].text||'').replace(/^\[(?:image|pdf|video)\]\s*/,'');
   setPendingEdit(idx);
   input.value=raw;
   input.focus(); // user tapped Edit, so keyboard opening is intended
@@ -1980,7 +2041,7 @@ async function regenerateLast(btn){
   if(sendBtn.disabled) return;
   const idx=lastUserIndex(); if(idx<0) return;
   const raw=String(history[idx].text||'');
-  const text=raw.replace(/^\[image\]\s*/,'').trim();
+  const text=raw.replace(/^\[(?:image|pdf|video)\]\s*/,'').trim();
   if(!text) return;
   if(btn) btn.disabled=true;
   setPendingEdit(null);
@@ -2196,11 +2257,11 @@ function addOrbit(r, stream){
   if(!stream || reduced || !fullText){
     if(!renderReplyBody(body, fullText)) textNode.data = fullText;
     scrollDown();
-    if(stream && autoSpeak && fullText)
+    if(stream && autoSpeak && !liveActive && fullText)
       speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
     return;
   }
-  if(autoSpeak) speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
+  if(autoSpeak && !liveActive) speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
 
   // Typewriter reveal: badge is already visible, reply text streams in.
   d.classList.add('streaming');
@@ -2650,7 +2711,7 @@ async function fetchCalendarContext(){
 // question verbatim. Server returns title on the first exchange; this
 // local derivation is the instant fallback / offline title.
 function topicTitleFromText(text){
-  let t = String(text || '').replace(/^\[image\]\s*/i,'').trim();
+  let t = String(text || '').replace(/^\[(?:image|pdf|video)\]\s*/i,'').trim();
   if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t) && /\b(calendar|schedule|agenda)\b/i.test(t)) return 'Gmail and Calendar Check';
   if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t)) return 'Gmail Inbox Check';
   if(/\b(calendar|agenda|my schedule)\b/i.test(t)) return 'Calendar Check';
@@ -2676,6 +2737,19 @@ function refocusInput(){ if(!isTouchLike()) input.focus(); }
 function blurInputOnTouch(){ if(isTouchLike()) input.blur(); }
 let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, never stored
 let pendingPdf = null;   // {name, pages, text, truncated} — text sent once, never stored in history
+let pendingVideo = null; // {name,duration,frames:[{mimeType,data,dataUrl,at}]} — frames sent once, never stored
+let liveActive = false;
+const SEND_ICON = sendBtn.innerHTML;
+const SEND_SPINNER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
+function updateSendState(sending){
+  const ready = !!(input.value.trim() || pendingImage || pendingPdf || pendingVideo);
+  sendBtn.classList.toggle('ready', ready && !sending);
+  sendBtn.classList.toggle('sending', !!sending);
+  sendBtn.innerHTML = sending ? SEND_SPINNER : SEND_ICON;
+  sendBtn.setAttribute('aria-label', sending ? 'Sending' : 'Send message');
+  sendBtn.title = sending ? 'Vex is replying…' : 'Send';
+}
+input.addEventListener('input',()=>updateSendState(false));
 async function send(text){
   text=(text||'').trim();
   if(pendingEditIndex!==null && text){
@@ -2688,16 +2762,17 @@ async function send(text){
   }
   const img = pendingImage;
   const pdf = pendingPdf;
-  if(!text && !img && !pdf) return;
-  if(!text) text = pdf ? 'Summarise this PDF and teach me the key points' : 'what do you see? be honest';
+  const video = pendingVideo;
+  if(!text && !img && !pdf && !video) return;
+  if(!text) text = video ? 'Review this video honestly — what happens, what is good, what needs fixing?' : pdf ? 'Summarise this PDF and teach me the key points' : 'what do you see? be honest';
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
   const sendChatId = activeId;
   const isFirstExchange = !history.length;
-  if(isFirstExchange && !active().titled) active().title = pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
-  addUser(text, img ? img.dataUrl : null, pdf ? 'PDF attached: '+pdf.name+' · '+pdf.pages+' page'+(pdf.pages===1?'':'s') : null);
+  if(isFirstExchange && !active().titled) active().title = video ? 'Video Review' : pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
+  addUser(text, img ? img.dataUrl : (video && video.frames[0] ? video.frames[0].dataUrl : null), video ? 'Video attached: '+video.name+' · '+Math.round(video.duration)+'s · '+video.frames.length+' frames reviewed' : pdf ? 'PDF attached: '+pdf.name+' · '+pdf.pages+' page'+(pdf.pages===1?'':'s') : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
-  history.push({role:'user', text: pdf ? '[pdf] ' + text : img ? '[image] ' + text : text}); save(); renderChatList();
-  input.value=''; clearPendingImage(); sendBtn.disabled=true; blurInputOnTouch(); stopSpeaking();
+  history.push({role:'user', text: video ? '[video] ' + text : pdf ? '[pdf] ' + text : img ? '[image] ' + text : text}); save(); renderChatList();
+  input.value=''; clearPendingImage(); sendBtn.disabled=true; updateSendState(true); blurInputOnTouch(); if(!liveActive) stopSpeaking();
   // Gmail/Calendar ask but that service is not connected: answer
   // locally (no quota spent, no pretending) and point at that
   // service's own Connect button. Asking about Calendar never
@@ -2719,8 +2794,8 @@ async function send(text){
     addOrbit(localMsg, true);
     history.push({role:'orbit', text:reply, ...localMsg});
     save(); renderChatList();
-    sendBtn.disabled=false; refocusInput();
-    return;
+    sendBtn.disabled=false; updateSendState(false); refocusInput();
+    return localMsg;
   }
   const creating=/\b(draw|sketch|paint|illustrate|generate|create|make|design)\b[^.]{0,60}\b(image|picture|photo|drawing|art|illustration|painting|poster|wallpaper|logo|avatar|meme)\b/i.test(text)
     || /^\s*(draw|sketch|paint|illustrate)\s+/i.test(text);
@@ -2731,7 +2806,7 @@ async function send(text){
     : askGmail ? 'Vex is checking your Gmail'
     : askCalendar ? 'Vex is checking your calendar' : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
-  t.innerHTML=(checking ? checking : pdf ? 'Reading PDF' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  t.innerHTML=(checking ? checking : video ? 'Reviewing video' : pdf ? 'Reading PDF' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
   try{
     // Fetch only what was asked for; failures become an honest
@@ -2746,10 +2821,11 @@ async function send(text){
       if(c){ if(c.error) calendarError = true; else calendarContext = c.items; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, gmailContext, calendarContext, gmailError, calendarError})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, gmailContext, calendarContext, gmailError, calendarError})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
+    window.__vexLastReply = data;
     addOrbit(data, true);
     // Gemini-style topic title from the server on the first exchange.
     if(data && data.title) applyChatTitle(sendChatId, data.title);
@@ -2767,11 +2843,13 @@ async function send(text){
       }
       renderMemory();
     }
-  }catch(e){ t.remove(); addOrbit({reply:'nah something broke on my end: '+e.message, badge:'CHECKS OUT', suspicion:0}, true); }
+  }catch(e){ t.remove(); const errMsg={reply:'nah something broke on my end: '+e.message, badge:'CHECKS OUT', suspicion:0}; addOrbit(errMsg, true); save(); renderChatList(); sendBtn.disabled=false; updateSendState(false); refocusInput(); return errMsg; }
   save(); renderChatList();
-  sendBtn.disabled=false; refocusInput();
+  sendBtn.disabled=false; updateSendState(false); refocusInput();
+  return window.__vexLastReply || null;
 }
-document.getElementById('form').addEventListener('submit', e=>{e.preventDefault(); send(input.value);});
+document.getElementById('form').addEventListener('submit', e=>{e.preventDefault(); if(!sendBtn.disabled) send(input.value);});
+updateSendState(false);
 document.querySelectorAll('.chip').forEach(c=>c.addEventListener('click',()=>send(c.textContent)));
 
 // ---- sidebar: toggle / drawer ----
@@ -2784,18 +2862,62 @@ document.getElementById('sidebarToggle').addEventListener('click',()=>{
 document.getElementById('scrim').addEventListener('click', closeSidebar);
 
 // ---- sidebar: past chats, delete, memory ----
+let chatSearchQuery = '';
+let showAllChats = false;
+const CHAT_PREVIEW_COUNT = 10;
+function chatDateLabel(ts){
+  try{
+    const d=new Date(ts||Date.now()), now=new Date();
+    if(d.toDateString()===now.toDateString()) return 'Today';
+    const y=new Date(now); y.setDate(now.getDate()-1);
+    if(d.toDateString()===y.toDateString()) return 'Yesterday';
+    return d.toLocaleDateString(undefined,{day:'numeric',month:'short',year:d.getFullYear()===now.getFullYear()?undefined:'numeric'});
+  }catch(e){ return ''; }
+}
 function renderChatList(){
-  const list=document.getElementById('chatList'); list.innerHTML='';
-  if(!chats.length){ list.innerHTML='<div class="side-empty">No chats yet.<br>Start one — say something honest.</div>'; return; }
-  for(const c of chats){
+  const list=document.getElementById('chatList'); if(!list) return; list.innerHTML='';
+  const q=chatSearchQuery.trim().toLowerCase();
+  const filtered=q ? chats.filter(c=>{
+    if(String(c.title||'').toLowerCase().includes(q)) return true;
+    return (c.messages||[]).some(m=>String(m.text||'').toLowerCase().includes(q));
+  }) : chats.slice();
+  const visible=(showAllChats || q) ? filtered : filtered.slice(0,CHAT_PREVIEW_COUNT);
+  const count=document.getElementById('chatCount');
+  if(count) count.textContent=q ? filtered.length+' found' : chats.length+' chat'+(chats.length===1?'':'s');
+  const toggle=document.getElementById('showAllChats');
+  if(toggle){
+    toggle.hidden = !!q || filtered.length<=CHAT_PREVIEW_COUNT;
+    toggle.textContent=showAllChats ? 'Show less' : 'Show all '+filtered.length;
+    toggle.setAttribute('aria-expanded', showAllChats ? 'true' : 'false');
+  }
+  if(!filtered.length){
+    const empty=document.createElement('div'); empty.className='chat-empty-search';
+    empty.textContent=q ? 'No chats match “'+chatSearchQuery+'”. Try another word.' : 'No chats yet. Start one — say something honest.';
+    list.appendChild(empty); return;
+  }
+  for(const c of visible){
     const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
+    row.setAttribute('role','button'); row.tabIndex=0; row.setAttribute('aria-label','Open chat '+(c.title||'New chat'));
+    const main=document.createElement('span'); main.className='chat-main';
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
-    const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat';
-    row.addEventListener('click',()=>{ activeId=c.id; history=active().messages; save(); location.reload(); });
+    const date=document.createElement('span'); date.className='chat-date';
+    const last=(c.messages||[]).filter(m=>m&&m.text).slice(-1)[0];
+    date.textContent=chatDateLabel(c.updated)+(last ? ' · '+String(last.text).replace(/^\[(?:image|pdf|video)\]\s*/,'').slice(0,42) : '');
+    main.append(title,date);
+    const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat'; del.setAttribute('aria-label','Delete chat '+(c.title||'New chat'));
+    const open=()=>{ activeId=c.id; history=active().messages; save(); location.reload(); };
+    row.addEventListener('click',open);
+    row.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }});
     del.addEventListener('click',e=>{ e.stopPropagation(); deleteChat(c.id); });
-    row.append(title,del); list.appendChild(row);
+    row.append(main,del); list.appendChild(row);
   }
 }
+(function initChatSearch(){
+  const box=document.getElementById('chatSearch'), clear=document.getElementById('chatSearchClear'), toggle=document.getElementById('showAllChats');
+  if(box) box.addEventListener('input',()=>{ chatSearchQuery=box.value; if(clear) clear.hidden=!box.value; renderChatList(); });
+  if(clear) clear.addEventListener('click',()=>{ if(box) box.value=''; chatSearchQuery=''; clear.hidden=true; renderChatList(); if(box) box.focus(); });
+  if(toggle) toggle.addEventListener('click',()=>{ showAllChats=!showAllChats; renderChatList(); });
+})();
 function deleteChat(id){
   chats = chats.filter(c=>c.id!==id);
   if(!chats.length) chats=[{id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()}];
@@ -2828,11 +2950,12 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{
 // ---- Phase 2: image upload (resize/compress client-side to save quota) ----
 const fileInput=document.getElementById('fileInput');
 function clearPendingImage(){
-  pendingImage=null; pendingPdf=null;
+  pendingImage=null; pendingPdf=null; pendingVideo=null;
   document.getElementById('imgPreview').classList.remove('show');
   const thumb=document.getElementById('imgThumb'); if(thumb) thumb.style.display='';
   const label=document.getElementById('attachLabel'); if(label) label.textContent='Image attached';
   fileInput.value='';
+  try{ updateSendState(false); }catch(e){}
 }
 // ---- PDF reading: extract text on-device (pdf.js, lazy CDN) ----
 // Only a capped text excerpt is sent to Vex; the PDF file itself never
@@ -2870,7 +2993,7 @@ async function handlePdfFile(file){
   const label=document.getElementById('attachLabel');
   const thumb=document.getElementById('imgThumb');
   if(file.size > PDF_MAX_BYTES){ alert('That PDF is over 10 MB — send a smaller one.'); clearPendingImage(); return; }
-  pendingImage=null; pendingPdf=null;
+  pendingImage=null; pendingPdf=null; pendingVideo=null;
   if(thumb) thumb.style.display='none';
   if(label) label.textContent='Reading PDF…';
   document.getElementById('imgPreview').classList.add('show');
@@ -2888,14 +3011,82 @@ async function handlePdfFile(file){
     clearPendingImage();
   }
 }
+
+// ---- Video review: sample frames on-device, send frames only ----
+// The video file never leaves the phone. Vex sees up to 6 still frames
+// in order (no audio), so reviews are visual and honest about that.
+const VIDEO_MAX_BYTES = 50 * 1024 * 1024;
+const VIDEO_MAX_SECONDS = 180;
+const VIDEO_FRAME_COUNT = 6;
+function seekVideo(video, time){
+  return new Promise((resolve,reject)=>{
+    const timer=setTimeout(()=>reject(new Error('seek timeout')),8000);
+    const done=()=>{ clearTimeout(timer); video.removeEventListener('seeked',done); resolve(); };
+    video.addEventListener('seeked',done);
+    try{ video.currentTime=Math.min(Math.max(0,time), Math.max(0,(video.duration||0)-0.05)); }catch(e){ clearTimeout(timer); reject(e); }
+  });
+}
+async function extractVideoFrames(file){
+  const url=URL.createObjectURL(file);
+  const video=document.createElement('video');
+  video.muted=true; video.playsInline=true; video.preload='auto'; video.src=url;
+  try{
+    await new Promise((resolve,reject)=>{
+      const timer=setTimeout(()=>reject(new Error('metadata timeout')),12000);
+      video.onloadedmetadata=()=>{ clearTimeout(timer); resolve(); };
+      video.onerror=()=>{ clearTimeout(timer); reject(new Error('bad video')); };
+    });
+    const duration=Number(video.duration)||0;
+    if(!duration || !isFinite(duration)) throw new Error('unknown duration');
+    if(duration>VIDEO_MAX_SECONDS) throw new Error('too long');
+    const count=Math.max(2,Math.min(VIDEO_FRAME_COUNT,Math.ceil(duration/2)));
+    const frames=[];
+    const canvas=document.createElement('canvas');
+    const scale=Math.min(1,640/Math.max(video.videoWidth||640,video.videoHeight||360));
+    canvas.width=Math.max(1,Math.round((video.videoWidth||640)*scale));
+    canvas.height=Math.max(1,Math.round((video.videoHeight||360)*scale));
+    const ctx=canvas.getContext('2d');
+    for(let i=0;i<count;i++){
+      const at=count===1?0:(duration*(i/(count-1)))*0.96+duration*0.02;
+      await seekVideo(video,at);
+      ctx.drawImage(video,0,0,canvas.width,canvas.height);
+      const dataUrl=canvas.toDataURL('image/jpeg',0.72);
+      frames.push({mimeType:'image/jpeg',data:dataUrl.split(',')[1],dataUrl,at:Math.round(at*10)/10});
+    }
+    return {duration,frames,width:video.videoWidth||0,height:video.videoHeight||0};
+  } finally {
+    try{ video.pause(); video.removeAttribute('src'); video.load(); }catch(e){}
+    URL.revokeObjectURL(url);
+  }
+}
+async function handleVideoFile(file){
+  const label=document.getElementById('attachLabel');
+  const thumb=document.getElementById('imgThumb');
+  if(file.size>VIDEO_MAX_BYTES){ alert('That video is over 50 MB — send a shorter or smaller one.'); clearPendingImage(); return; }
+  pendingImage=null; pendingPdf=null; pendingVideo=null;
+  if(thumb) thumb.style.display='none';
+  if(label) label.textContent='Watching video frames…';
+  document.getElementById('imgPreview').classList.add('show');
+  try{
+    const out=await extractVideoFrames(file);
+    pendingVideo={name:String(file.name||'video').slice(0,120),duration:out.duration,frames:out.frames};
+    if(thumb && out.frames[0]){ thumb.style.display=''; thumb.src=out.frames[0].dataUrl; }
+    if(label) label.textContent='Video attached: '+pendingVideo.name+' · '+Math.round(out.duration)+'s · '+out.frames.length+' frames';
+    updateSendState(false); refocusInput();
+  }catch(e){
+    alert(e && e.message==='too long' ? 'That video is over 3 minutes — trim it and send again.' : 'Vex could not read that video. Try MP4 or WebM, or send screenshots from it.');
+    clearPendingImage();
+  }
+}
 document.getElementById('plusBtn').addEventListener('click',()=>fileInput.click());
 document.getElementById('imgRemove').addEventListener('click',clearPendingImage);
 fileInput.addEventListener('change',()=>{
   const file=fileInput.files && fileInput.files[0];
   if(!file) return;
   if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){ handlePdfFile(file); return; }
-  if(!file.type.startsWith('image/')){ alert('Attach an image or a PDF.'); clearPendingImage(); return; }
-  pendingPdf=null;
+  if(file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name||'')){ handleVideoFile(file); return; }
+  if(!file.type.startsWith('image/')){ alert('Attach an image, video or PDF.'); clearPendingImage(); return; }
+  pendingPdf=null; pendingVideo=null;
   const url=URL.createObjectURL(file);
   const im=new Image();
   im.onload=()=>{
@@ -2910,7 +3101,7 @@ fileInput.addEventListener('change',()=>{
     const thumb=document.getElementById('imgThumb'); thumb.style.display=''; thumb.src=dataUrl;
     const label=document.getElementById('attachLabel'); if(label) label.textContent='Image attached';
     document.getElementById('imgPreview').classList.add('show');
-    refocusInput();
+    updateSendState(false); refocusInput();
   };
   im.onerror=()=>{ URL.revokeObjectURL(url); alert('Could not read that image'); clearPendingImage(); };
   im.src=url;
@@ -2944,6 +3135,125 @@ if(!SpeechRec){
 }
 
 
+
+// ---- Vex Live: continuous voice conversation ----
+// Speech recognition -> normal send() -> spoken reply -> listen again.
+// Recognition is paused while Vex thinks/speaks so he doesn't hear
+// himself. Any failure ends Live cleanly; typed chat is untouched.
+(function initLive(){
+  const overlay=document.getElementById('liveOverlay');
+  const statusEl=document.getElementById('liveTitle');
+  const transcriptEl=document.getElementById('liveTranscript');
+  const replyEl=document.getElementById('liveReply');
+  let rec=null, muted=false, busy=false, restartTimer=null, liveSession=0;
+  function setState(state,label){
+    if(overlay) overlay.dataset.state=state;
+    if(statusEl) statusEl.textContent=label||('Vex Live · '+state);
+  }
+  function stopRec(){ try{ if(rec) rec.stop(); }catch(e){} }
+  function speakLive(text, session){
+    return new Promise(resolve=>{
+      if(!voiceSupported || session!==liveSession){ resolve(); return; }
+      const clean=cleanSpeechText(text);
+      if(!clean){ resolve(); return; }
+      setState('speaking','Vex Live · speaking');
+      const chunks=speechChunks(clean); let i=0;
+      const next=()=>{
+        if(session!==liveSession || i>=chunks.length){ resolve(); return; }
+        const u=new SpeechSynthesisUtterance(chunks[i++]);
+        const v=pickVoice(); if(v) u.voice=v;
+        u.rate=1.02; u.pitch=0.96;
+        u.onend=next; u.onerror=next;
+        try{ window.speechSynthesis.speak(u); }catch(e){ resolve(); }
+      };
+      next();
+    });
+  }
+  function listen(session){
+    if(!liveActive || muted || busy || session!==liveSession) return;
+    if(!SpeechRec){ endLive('Voice recognition is not supported here — try Chrome.'); return; }
+    setState('listening','Vex Live · listening');
+    transcriptEl.textContent='Listening… say it straight.';
+    rec=new SpeechRec();
+    rec.lang=navigator.language||'en-US';
+    rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
+    let finalText='';
+    rec.onresult=e=>{
+      let interim='';
+      for(const r of e.results){ if(r.isFinal) finalText+=r[0].transcript; else interim+=r[0].transcript; }
+      transcriptEl.textContent=(finalText||interim||'Listening…').trim();
+    };
+    rec.onerror=e=>{
+      if(e.error==='not-allowed' || e.error==='service-not-allowed'){
+        endLive('Mic permission blocked — allow microphone access, then tap Live again.');
+      }
+      // no-speech/aborted: onend restarts listening while Live is on.
+    };
+    rec.onend=async ()=>{
+      if(!liveActive || session!==liveSession) return;
+      const text=finalText.trim();
+      if(!text || muted){
+        clearTimeout(restartTimer);
+        restartTimer=setTimeout(()=>listen(session),350);
+        return;
+      }
+      busy=true; setState('thinking','Vex Live · thinking');
+      replyEl.textContent='';
+      let data=null;
+      try{ data=await send(text); }catch(e){}
+      busy=false;
+      if(!liveActive || session!==liveSession) return;
+      const reply=data && data.reply ? data.reply : '';
+      if(reply) replyEl.textContent=reply;
+      await speakLive(reply,session);
+      if(liveActive && session===liveSession && !muted) listen(session);
+      else if(liveActive && muted) setState('idle','Vex Live · mic muted');
+    };
+    try{ rec.start(); }catch(e){
+      clearTimeout(restartTimer);
+      restartTimer=setTimeout(()=>listen(session),600);
+    }
+  }
+  function startLive(){
+    if(!SpeechRec){ alert('Vex Live needs speech recognition — try Chrome on Android or desktop.'); return; }
+    if(!voiceSupported){ alert('Vex Live needs speech playback, which this browser does not support.'); return; }
+    liveActive=true; muted=false; busy=false; liveSession++;
+    const muteBtn=document.getElementById('liveMute');
+    if(muteBtn){ muteBtn.textContent='Mute mic'; muteBtn.setAttribute('aria-pressed','false'); }
+    overlay.classList.add('show'); overlay.setAttribute('aria-hidden','false');
+    document.body.style.overflow='hidden'; closeSidebar();
+    replyEl.textContent='';
+    // Prime speech inside the tap so mobile browsers allow playback.
+    try{ const u=new SpeechSynthesisUtterance(''); window.speechSynthesis.speak(u); }catch(e){}
+    listen(liveSession);
+    const end=document.getElementById('liveEnd'); if(end) end.focus();
+  }
+  function endLive(message){
+    liveActive=false; busy=false; liveSession++;
+    clearTimeout(restartTimer); stopRec(); stopSpeaking();
+    overlay.classList.remove('show'); overlay.setAttribute('aria-hidden','true');
+    document.body.style.overflow=''; setState('idle','Vex Live');
+    if(message) alert(message);
+  }
+  document.getElementById('liveBtn')?.addEventListener('click',startLive);
+  document.getElementById('liveBtnSide')?.addEventListener('click',startLive);
+  document.getElementById('liveEnd')?.addEventListener('click',()=>endLive());
+  document.getElementById('liveInterrupt')?.addEventListener('click',()=>{
+    if(!liveActive) return;
+    liveSession++; const session=liveSession; busy=false;
+    stopSpeaking(); stopRec();
+    if(muted) setState('idle','Vex Live · mic muted'); else listen(session);
+  });
+  document.getElementById('liveMute')?.addEventListener('click',e=>{
+    muted=!muted;
+    e.currentTarget.textContent=muted?'Unmute mic':'Mute mic';
+    e.currentTarget.setAttribute('aria-pressed',muted?'true':'false');
+    if(muted){ stopRec(); setState('idle','Vex Live · mic muted'); transcriptEl.textContent='Mic muted.'; }
+    else if(liveActive && !busy) listen(liveSession);
+  });
+  document.addEventListener('keydown',e=>{ if(e.key==='Escape' && liveActive) endLive(); });
+  document.addEventListener('visibilitychange',()=>{ if(document.hidden && liveActive) endLive(); });
+})();
 
 // ---- theme: light minimal default, dark variant, persisted ----
 // First visit respects prefers-color-scheme (set in <head> before paint);
@@ -3039,7 +3349,7 @@ async function pushCloud(){
     await sb.from('astra_memory').upsert(
       {user_id: currentUser.id, facts: memory.slice(0,40), updated_at: new Date().toISOString()});
     await sb.from('astra_chats').upsert(
-      {user_id: currentUser.id, chats: chats.slice(0,30), updated_at: new Date().toISOString()});
+      {user_id: currentUser.id, chats: chats.slice(0,60), updated_at: new Date().toISOString()});
   }catch(e){ /* offline/blocked: local copy still safe, next save retries */ }
 }
 function mergeFacts(cloudFacts){
@@ -3059,7 +3369,7 @@ function mergeChats(cloudChats){
     else if((c.updated||0) > (local.updated||0)) Object.assign(local, c);
   }
   chats.sort((a,b)=>(b.updated||0)-(a.updated||0));
-  chats = chats.slice(0,30);
+  chats = chats.slice(0,60);
   if(!chats.find(c=>c.id===activeId)) activeId = chats[0] ? chats[0].id : activeId;
   history = active() ? active().messages : history;
 }
@@ -3074,7 +3384,7 @@ async function pullCloud(){
       .select('chats').eq('user_id', currentUser.id).maybeSingle();
     if(chatRow) mergeChats(chatRow.chats);
     // persist merged state locally, then push the union back up
-    localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,30)));
+    localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
     localStorage.setItem('astra-active', activeId);
     localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
     renderChatList(); renderMemory();
