@@ -266,13 +266,12 @@ module.exports = async (req, res) => {
         const sub = pushLib.cleanSubscription(pushSubscription);
         if (sub) {
           const text = String(result.reply || "").replace(/\s+/g, " ").trim();
-          const extras = Array.isArray(result.extraMessages) ? result.extraMessages.length : 0;
           const body = text ? text.slice(0, 160)
             : (result.document ? "Your document is ready."
             : result.image ? "Your image is ready." : "Vex replied.");
           const tag = String(pushReplyTag || "vex-reply").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || "vex-reply";
           await Promise.race([
-            pushLib.sendPush(sub, { title: "Vex replied", body: extras ? body + " (+" + extras + " more)" : body, tag, url: "/" },
+            pushLib.sendPush(sub, { title: "Vex replied", body, tag, url: "/" },
               { ttlSeconds: 3600, timeoutMs: 2500 }),
             new Promise((r) => setTimeout(r, 2500)),
           ]);
