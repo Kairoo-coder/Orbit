@@ -884,6 +884,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
 .code-run:hover:not(:disabled),.code-tests:hover:not(:disabled){color:var(--ink);border-color:var(--accent,#7c3aed)}
 .code-run:disabled,.code-tests:disabled{opacity:.55;cursor:wait}
 .code-output{margin:0;padding:10px 12px;border-top:1px solid var(--line);font:12.5px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace;white-space:pre-wrap;word-break:break-word;max-height:240px;overflow:auto}
+.apps-input-row{display:flex;gap:6px;margin-top:8px}.apps-input{flex:1;min-width:0;min-height:38px;border:1px solid var(--line);border-radius:var(--radius-sm);background:transparent;color:var(--ink);padding:8px 10px;font-size:13.5px}.apps-save{min-height:38px;border:1px solid var(--line);border-radius:var(--radius-sm);background:transparent;color:var(--ink);padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}.apps-save:hover{border-color:var(--accent);background:var(--hover)}
 .code-output .out-label{display:block;font-family:inherit;font-size:11px;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:4px}
 </style>
 </head>
@@ -971,6 +972,8 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   <div class="side-footer">
     <div class="side-label compact">Account</div>
     <div class="auth-box" id="authBox" hidden></div>
+    <div class="side-label compact">Apps</div>
+    <div class="auth-box" id="appsBox"></div>
     <div class="side-label compact">Preferences</div>
     <div class="persona-switch" role="group" aria-label="Vex persona mode">
       <button type="button" class="persona-btn" data-persona="build" aria-pressed="false">Build</button>
@@ -1089,6 +1092,10 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
 // ============================================================
 const SUPABASE_URL = 'https://dcpsixyonpqmdqsgxjdh.supabase.co';        // e.g. https://abcdefgh.supabase.co
 const SUPABASE_ANON_KEY = 'sb_publishable_wyl29AmlHydgWPx6ATC5PA_4CamE7KM';
+// Spotify public Client ID (PKCE — public-safe, like the Supabase
+// publishable key). Fill in after creating the free Spotify developer
+// app (see SETUP.md). NEVER put the Spotify Client Secret here.
+const SPOTIFY_CLIENT_ID = '';
 let sb = null, currentUser = null, syncTimer = null, cloudSyncing = false; // declared early: save() runs before auth init
 const wrap = document.getElementById('wrap');
 const chat = document.getElementById('chat');
@@ -1109,6 +1116,9 @@ const UI_ICONS = new Proxy({
   down: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 13v6a2 2 0 0 1-4 0v-5H7a2 2 0 0 1-2-2.4l1-6A2 2 0 0 1 8 4h8a2 2 0 0 1 2 2v7Z"/></svg>',
   calendar: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4m8-4v4M3 10h18"/></svg>',
   download: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg>',
+  music: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V6l10-2v11"/><circle cx="6.5" cy="18" r="2.5"/><circle cx="16.5" cy="15" r="2.5"/></svg>',
+  play: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="3"/><path d="m10.5 9.5 4.5 2.5-4.5 2.5Z"/></svg>',
+  cube: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4.5 7.2v9.6L12 21l7.5-4.2V7.2Z"/><path d="M4.5 7.2 12 11.4l7.5-4.2M12 11.4V21"/></svg>',
   printer: '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 8V3h10v5"/><rect x="4" y="8" width="16" height="8" rx="2"/><path d="M7 13h10v8H7Z"/></svg>'
 }, { get: (icons, name) => icons[name] || '' });
 
@@ -2466,7 +2476,7 @@ function render(){
   scrollDown();
 }
 
-// ---- Gmail / Calendar (read-only, opt-in, SPLIT connect) ----
+// ---- Gmail / Calendar / YouTube (read-only, opt-in, SPLIT connect) ----
 // Normal Google sign-in asks for NO Gmail/Calendar access. Calendar and
 // Gmail are connected SEPARATELY, each re-authing with only its own
 // read-only scope and storing its token under its own key:
@@ -2504,6 +2514,14 @@ const GOOGLE_SERVICES = {
     tokenKey: 'vex-google-gmail-token',
     pendingKey: 'vex-google-gmail-pending',
     errorKey: 'vex-google-gmail-last-error'
+  },
+  youtube: {
+    id: 'youtube', label: 'YouTube', icon: 'play',
+    scope: 'https://www.googleapis.com/auth/youtube.readonly',
+    scopeName: 'youtube.readonly',
+    tokenKey: 'vex-google-youtube-token',
+    pendingKey: 'vex-google-youtube-pending',
+    errorKey: 'vex-google-youtube-last-error'
   }
 };
 const LEGACY_APPS_TOKEN_KEY = 'vex-google-provider-token';
@@ -2569,6 +2587,8 @@ function googleServiceRecord(service){
   const cfg = googleService(service); if(!cfg) return null;
   const rec = parseAppsRecord(appsLocalGet(cfg.tokenKey), cfg.tokenKey);
   if(rec) return rec;
+  // Legacy combined token only ever covered Calendar/Gmail scopes.
+  if(service === 'youtube') return null;
   const legacy = legacyAppsRecord();
   return legacy ? { ...legacy, legacy: true } : null;
 }
@@ -2598,7 +2618,7 @@ function materialiseLegacyForOtherService(serviceBeingCleared){
   const legacy = legacyAppsRecord();
   if(!legacy) return;
   for(const id of Object.keys(GOOGLE_SERVICES)){
-    if(id === serviceBeingCleared) continue;
+    if(id === serviceBeingCleared || id === 'youtube') continue;
     const cfg = GOOGLE_SERVICES[id];
     if(!parseAppsRecord(appsLocalGet(cfg.tokenKey), cfg.tokenKey)){
       appsLocalSet(cfg.tokenKey, JSON.stringify({
@@ -2866,6 +2886,457 @@ async function fetchCalendarContext(){
   }catch(e){ return { error: true }; }
 }
 
+
+// ---- Spotify (PKCE, read-only) + YouTube + Roblox (public) ----
+// Spotify: Authorization Code with PKCE — no client secret in the
+// browser, ever. Needs SPOTIFY_CLIENT_ID filled in (see SETUP.md);
+// while it is empty the button explains setup instead of failing.
+// Tokens live only in this browser's localStorage and are refreshed
+// on-device; only small track summaries are sent to Vex's server.
+// YouTube rides the Google split-connect above (youtube.readonly).
+// Roblox needs no login at all: public profile APIs by username.
+const SPOTIFY_SCOPES = 'user-top-read user-read-recently-played user-read-currently-playing';
+const SPOTIFY_TOKEN_KEY = 'vex-spotify-token';
+const SPOTIFY_VERIFIER_KEY = 'vex-spotify-verifier';
+const SPOTIFY_STATE_KEY = 'vex-spotify-state';
+const SPOTIFY_ERROR_KEY = 'vex-spotify-last-error';
+const ROBLOX_USERNAME_KEY = 'vex-roblox-username';
+const spotifyConfigured = () => /^[A-Za-z0-9_-]{16,}$/.test(String(SPOTIFY_CLIENT_ID || '').trim());
+function spotifyRecord(){
+  try{
+    const rec = JSON.parse(appsLocalGet(SPOTIFY_TOKEN_KEY) || 'null');
+    return (rec && typeof rec.accessToken === 'string' && rec.accessToken) ? rec : null;
+  }catch(e){ return null; }
+}
+function isSpotifyConnected(){ return !!spotifyRecord(); }
+function clearSpotify(){
+  appsLocalRemove(SPOTIFY_TOKEN_KEY);
+  appsLocalRemove(SPOTIFY_VERIFIER_KEY);
+  appsLocalRemove(SPOTIFY_STATE_KEY);
+}
+function spotifyStatusText(){
+  if(!spotifyConfigured()) return 'Spotify setup needed: add the public Client ID first (see SETUP.md). No secret ever goes in the app.';
+  const rec = spotifyRecord();
+  if(rec){
+    const mins = rec.exp ? Math.max(0, Math.round((rec.exp - Date.now()) / 60000)) : null;
+    return 'Spotify connected (read-only' + (mins !== null ? ', token ~' + mins + ' min left, auto-refreshes' : '') + ').';
+  }
+  const err = appsLocalGet(SPOTIFY_ERROR_KEY);
+  return err ? 'Spotify not connected (last try: ' + err + ')' : 'Spotify not connected yet.';
+}
+function base64UrlEncode(bytes){
+  let s = '';
+  bytes.forEach(b => { s += String.fromCharCode(b); });
+  return btoa(s).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+}
+function randomToken(len){
+  const bytes = new Uint8Array(len || 48);
+  crypto.getRandomValues(bytes);
+  return base64UrlEncode(bytes).slice(0, len || 48);
+}
+async function spotifyConnect(btn){
+  if(!spotifyConfigured()){
+    alert('Spotify is not set up yet. Naqaash needs to create a free Spotify developer app and put its public Client ID in the app (SETUP.md). The Client Secret must never be pasted into Vex.');
+    return;
+  }
+  if(btn) btn.disabled = true;
+  try{
+    const verifier = randomToken(64);
+    const state = 'vex-spotify-' + randomToken(24);
+    const digest = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier));
+    const challenge = base64UrlEncode(new Uint8Array(digest));
+    appsLocalSet(SPOTIFY_VERIFIER_KEY, verifier);
+    appsLocalSet(SPOTIFY_STATE_KEY, state);
+    appsLocalRemove(SPOTIFY_ERROR_KEY);
+    const params = new URLSearchParams({
+      client_id: String(SPOTIFY_CLIENT_ID).trim(),
+      response_type: 'code',
+      redirect_uri: location.origin + location.pathname,
+      scope: SPOTIFY_SCOPES,
+      state,
+      code_challenge_method: 'S256',
+      code_challenge: challenge
+    });
+    location.assign('https://accounts.spotify.com/authorize?' + params.toString());
+  }catch(e){
+    appsLocalSet(SPOTIFY_ERROR_KEY, 'connect failed to start');
+    if(btn) btn.disabled = false;
+    try{ renderApps(); }catch(_){}
+    alert('Connecting Spotify failed to start. Try again in a bit.');
+  }
+}
+async function spotifyTokenRequest(body){
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 12000);
+  let res;
+  try{
+    res = await fetch('https://accounts.spotify.com/api/token', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams(body).toString(),
+      signal: controller.signal
+    });
+  } finally { clearTimeout(timer); }
+  const data = await res.json().catch(()=>null);
+  if(!res.ok || !data || !data.access_token){
+    const e = new Error('spotify token failed'); e.status = res.status; throw e;
+  }
+  return data;
+}
+function storeSpotifyTokens(data, previousRefresh){
+  const rec = {
+    accessToken: data.access_token,
+    refreshToken: data.refresh_token || previousRefresh || '',
+    exp: Date.now() + Math.max(60, Number(data.expires_in) || 3600) * 1000,
+    savedAt: Date.now()
+  };
+  appsLocalSet(SPOTIFY_TOKEN_KEY, JSON.stringify(rec));
+  appsLocalRemove(SPOTIFY_ERROR_KEY);
+  return rec;
+}
+// Spotify redirects back to this same page with ?code=&state=. The
+// state prefix + stored verifier distinguish it from a Supabase
+// ?code= redirect, which must never be touched here.
+async function handleSpotifyCallback(){
+  try{
+    const params = new URLSearchParams(location.search || '');
+    const state = params.get('state') || '';
+    const savedState = appsLocalGet(SPOTIFY_STATE_KEY) || '';
+    if(!state || !savedState || state !== savedState) return false;
+    const code = params.get('code') || '';
+    const error = params.get('error') || '';
+    const verifier = appsLocalGet(SPOTIFY_VERIFIER_KEY) || '';
+    appsLocalRemove(SPOTIFY_STATE_KEY);
+    appsLocalRemove(SPOTIFY_VERIFIER_KEY);
+    // Clean the one-time code out of the URL either way.
+    try{ history.replaceState({}, '', location.origin + location.pathname + location.hash); }catch(e){}
+    if(error || !code || !verifier || !spotifyConfigured()){
+      appsLocalSet(SPOTIFY_ERROR_KEY, error ? 'approval cancelled' : 'missing code');
+      try{ renderApps(); }catch(e){}
+      return true;
+    }
+    const data = await spotifyTokenRequest({
+      grant_type: 'authorization_code',
+      code,
+      redirect_uri: location.origin + location.pathname,
+      client_id: String(SPOTIFY_CLIENT_ID).trim(),
+      code_verifier: verifier
+    });
+    storeSpotifyTokens(data, '');
+  }catch(e){
+    appsLocalSet(SPOTIFY_ERROR_KEY, 'token exchange failed — reconnect');
+  }
+  try{ renderApps(); }catch(e){}
+  return true;
+}
+async function spotifyAccessToken(){
+  const rec = spotifyRecord();
+  if(!rec) return null;
+  if(rec.exp && Date.now() < rec.exp - 60000) return rec.accessToken;
+  if(!rec.refreshToken || !spotifyConfigured()){ clearSpotify(); return null; }
+  try{
+    const data = await spotifyTokenRequest({
+      grant_type: 'refresh_token',
+      refresh_token: rec.refreshToken,
+      client_id: String(SPOTIFY_CLIENT_ID).trim()
+    });
+    return storeSpotifyTokens(data, rec.refreshToken).accessToken;
+  }catch(e){
+    clearSpotify();
+    appsLocalSet(SPOTIFY_ERROR_KEY, 'session expired — reconnect');
+    try{ renderApps(); }catch(_){}
+    return null;
+  }
+}
+async function spotifyApiFetch(path){
+  const token = await spotifyAccessToken();
+  if(!token){ const e = new Error('not connected'); e.code = 'NOT_CONNECTED'; throw e; }
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 12000);
+  let res;
+  try{
+    res = await fetch('https://api.spotify.com/v1' + path, {
+      headers: { Authorization: 'Bearer ' + token }, signal: controller.signal
+    });
+  } finally { clearTimeout(timer); }
+  if(res.status === 204) return null; // currently-playing: nothing playing
+  if(res.status === 401 || res.status === 403){
+    clearSpotify();
+    appsLocalSet(SPOTIFY_ERROR_KEY, 'Spotify refused the token (' + res.status + ') — reconnect');
+    try{ renderApps(); }catch(e){}
+    const e = new Error('spotify auth refused'); e.code = 'AUTH'; e.status = res.status; throw e;
+  }
+  if(!res.ok){ const e = new Error('spotify api error'); e.code = 'HTTP'; e.status = res.status; throw e; }
+  return res.json();
+}
+function spotifyTrackSummary(track, playedAt){
+  if(!track || typeof track !== 'object') return null;
+  const artists = (Array.isArray(track.artists) ? track.artists : [])
+    .map(a => a && a.name).filter(Boolean).join(', ');
+  const out = {
+    title: String(track.name || '').slice(0, 160),
+    artists: String(artists || '').slice(0, 200),
+    album: String((track.album && track.album.name) || '').slice(0, 160),
+    playedAt: String(playedAt || '').slice(0, 40)
+  };
+  return out.title ? out : null;
+}
+// {topTracks, topArtists, recent, nowPlaying} or {error:true}. Never throws.
+async function fetchSpotifyContext(){
+  try{
+    const [topTracks, topArtists, recent, nowPlaying] = await Promise.allSettled([
+      spotifyApiFetch('/me/top/tracks?time_range=medium_term&limit=10'),
+      spotifyApiFetch('/me/top/artists?time_range=medium_term&limit=10'),
+      spotifyApiFetch('/me/player/recently-played?limit=10'),
+      spotifyApiFetch('/me/player/currently-playing')
+    ]);
+    const ok = r => (r.status === 'fulfilled' ? r.value : null);
+    const tt = ok(topTracks), ta = ok(topArtists), rp = ok(recent), np = ok(nowPlaying);
+    if(!tt && !ta && !rp && !np) return { error: true };
+    return { context: {
+      topTracks: (tt && Array.isArray(tt.items) ? tt.items : []).map(t=>spotifyTrackSummary(t)).filter(Boolean).slice(0,10),
+      topArtists: (ta && Array.isArray(ta.items) ? ta.items : []).map(a=>({
+        name: String((a && a.name) || '').slice(0,120),
+        genres: (a && Array.isArray(a.genres) ? a.genres : []).slice(0,4).map(g=>String(g).slice(0,60))
+      })).filter(a=>a.name).slice(0,10),
+      recent: (rp && Array.isArray(rp.items) ? rp.items : [])
+        .map(i=>spotifyTrackSummary(i && i.track, i && i.played_at)).filter(Boolean).slice(0,10),
+      nowPlaying: np && np.item ? spotifyTrackSummary(np.item) : null,
+      isPlaying: !!(np && np.is_playing)
+    }};
+  }catch(e){ return { error: true }; }
+}
+const SPOTIFY_INTENT_RE = /\b(spotify|top (?:tracks?|songs?|artists?)|recently played|what (?:am i|have i been) listening|my (?:spotify|music taste|top songs?|recent songs?)|listening history|currently playing|now playing)\b/i;
+function wantsSpotify(text){ return SPOTIFY_INTENT_RE.test(String(text || '')); }
+
+// ---- YouTube (Google youtube.readonly, split connect above) ----
+// Subscriptions + liked videos only, read-only. Each list call is
+// 1 quota unit; nothing here searches (search costs 100 units).
+async function fetchYouTubeContext(){
+  try{
+    const [subs, liked, channel] = await Promise.allSettled([
+      googleApiFetch('youtube', 'https://www.googleapis.com/youtube/v3/subscriptions?part=snippet&mine=true&maxResults=15&order=alphabetical'),
+      googleApiFetch('youtube', 'https://www.googleapis.com/youtube/v3/videos?part=snippet&myRating=like&maxResults=10'),
+      googleApiFetch('youtube', 'https://www.googleapis.com/youtube/v3/channels?part=snippet,statistics&mine=true')
+    ]);
+    const ok = r => (r.status === 'fulfilled' ? r.value : null);
+    const s = ok(subs), l = ok(liked), c = ok(channel);
+    if(!s && !l && !c) return { error: true };
+    const mine = (c && Array.isArray(c.items) && c.items[0]) || null;
+    return { context: {
+      channelTitle: String((mine && mine.snippet && mine.snippet.title) || '').slice(0,120),
+      subscriberCount: String((mine && mine.statistics && mine.statistics.subscriberCount) || '').slice(0,30),
+      videoCount: String((mine && mine.statistics && mine.statistics.videoCount) || '').slice(0,30),
+      subscriptions: (s && Array.isArray(s.items) ? s.items : []).map(i=>({
+        title: String((i && i.snippet && i.snippet.title) || '').slice(0,160),
+        channelId: String((i && i.snippet && i.snippet.resourceId && i.snippet.resourceId.channelId) || '').slice(0,60)
+      })).filter(x=>x.title).slice(0,15),
+      likedVideos: (l && Array.isArray(l.items) ? l.items : []).map(i=>({
+        title: String((i && i.snippet && i.snippet.title) || '').slice(0,200),
+        channelTitle: String((i && i.snippet && i.snippet.channelTitle) || '').slice(0,120),
+        publishedAt: String((i && i.snippet && i.snippet.publishedAt) || '').slice(0,40)
+      })).filter(x=>x.title).slice(0,10)
+    }};
+  }catch(e){ return { error: true }; }
+}
+const YOUTUBE_INTENT_RE = /\b(youtube|yt|my subscriptions|channels? i (?:follow|subscribe)|liked videos?|videos? (?:have )?i liked|my channel)\b/i;
+function wantsYouTube(text){
+  const t = String(text || '');
+  // "make a youtube video / script" is creating, not checking account.
+  if(/\b(make|create|write|script|edit|upload)\b[^.]{0,40}\b(youtube|yt|video)\b/i.test(t)
+     && !/\b(my|subscriptions|liked)\b/i.test(t)) return false;
+  return YOUTUBE_INTENT_RE.test(t);
+}
+
+// ---- Roblox (public APIs, no login, no password ever) ----
+function cleanRobloxUsername(v){
+  const name = String(v || '').trim().replace(/^@/, '');
+  return /^[A-Za-z0-9_]{3,20}$/.test(name) ? name : '';
+}
+function savedRobloxUsername(){
+  const saved = cleanRobloxUsername(appsLocalGet(ROBLOX_USERNAME_KEY));
+  if(saved) return saved;
+  // Fall back to a remembered fact like "Roblox username is X".
+  try{
+    for(const fact of (Array.isArray(memory) ? memory : [])){
+      const m = String(fact).match(/roblox username(?: is|:)?\s+@?([A-Za-z0-9_]{3,20})/i);
+      if(m) return cleanRobloxUsername(m[1]);
+    }
+  }catch(e){}
+  return '';
+}
+function rememberRobloxUsername(name){
+  const clean = cleanRobloxUsername(name);
+  if(!clean) return '';
+  appsLocalSet(ROBLOX_USERNAME_KEY, clean);
+  try{
+    const fact = 'Roblox username is ' + clean;
+    if(!memory.some(m=>/roblox username/i.test(String(m)))){
+      memory.push(fact);
+    } else {
+      memory = memory.map(m=>/roblox username/i.test(String(m)) ? fact : m);
+    }
+    save(); renderMemory();
+  }catch(e){}
+  try{ renderApps(); }catch(e){}
+  return clean;
+}
+function forgetRobloxUsername(){
+  appsLocalRemove(ROBLOX_USERNAME_KEY);
+  try{
+    memory = memory.filter(m=>!/roblox username/i.test(String(m)));
+    save(); renderMemory();
+  }catch(e){}
+  try{ renderApps(); }catch(e){}
+}
+const ROBLOX_INTENT_RE = /\b(roblox|my avatar|my (?:roblox )?(?:profile|games?|friends?|followers?))\b/i;
+function wantsRoblox(text){
+  const t = String(text || '');
+  // Creating a Roblox game/script is document mode, not a profile check,
+  // unless they also ask about their own profile/games.
+  if(/\b(create|make|build|write|code|script)\b[^.]{0,50}\broblox\b/i.test(t)
+     && !/\b(my|profile|username|avatar|friends|followers)\b/i.test(t)) return false;
+  return ROBLOX_INTENT_RE.test(t);
+}
+function robloxUsernameFromText(text){
+  const t = String(text || '');
+  const patterns = [
+    /\broblox username(?: is|:)?\s+@?([A-Za-z0-9_]{3,20})\b/i,
+    /\bmy username(?: is|:)?\s+@?([A-Za-z0-9_]{3,20})\b/i,
+    /\broblox (?:profile|user|account)(?: of| for|:)?\s+@?([A-Za-z0-9_]{3,20})\b/i,
+    /\bcheck (?:roblox )?(?:user|profile)?\s*@([A-Za-z0-9_]{3,20})\b/i
+  ];
+  for(const re of patterns){
+    const m = t.match(re);
+    if(m){
+      const name = cleanRobloxUsername(m[1]);
+      // Guard against capturing ordinary words as usernames.
+      if(name && !/^(profile|account|user|games|avatar|friends|followers|username)$/i.test(name)) return name;
+    }
+  }
+  return '';
+}
+async function robloxFetch(url, options){
+  const controller = new AbortController();
+  const timer = setTimeout(()=>controller.abort(), 12000);
+  let res;
+  try{
+    res = await fetch(url, { ...(options || {}), signal: controller.signal });
+  } finally { clearTimeout(timer); }
+  if(!res.ok){ const e = new Error('roblox api error'); e.status = res.status; throw e; }
+  return res.json();
+}
+// {context} | {notFound:true} | {error:true}. Never throws. Public
+// data only: profile, avatar headshot, counts, public created games.
+async function fetchRobloxContext(username){
+  const name = cleanRobloxUsername(username);
+  if(!name) return { error: true };
+  try{
+    const lookup = await robloxFetch('https://users.roblox.com/v1/usernames/users', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ usernames: [name], excludeBannedUsers: true })
+    });
+    const hit = (lookup && Array.isArray(lookup.data) && lookup.data[0]) || null;
+    if(!hit || !hit.id) return { notFound: true };
+    const id = hit.id;
+    const [profile, headshot, games, friends, followers] = await Promise.allSettled([
+      robloxFetch('https://users.roblox.com/v1/users/' + encodeURIComponent(id)),
+      robloxFetch('https://thumbnails.roblox.com/v1/users/avatar-headshot?userIds=' +
+        encodeURIComponent(id) + '&size=150x150&format=Png&isCircular=false'),
+      robloxFetch('https://games.roblox.com/v2/users/' + encodeURIComponent(id) +
+        '/games?accessFilter=Public&limit=10&sortOrder=Desc'),
+      robloxFetch('https://friends.roblox.com/v1/users/' + encodeURIComponent(id) + '/friends/count'),
+      robloxFetch('https://friends.roblox.com/v1/users/' + encodeURIComponent(id) + '/followers/count')
+    ]);
+    const ok = r => (r.status === 'fulfilled' ? r.value : null);
+    const p = ok(profile), h = ok(headshot), g = ok(games), fr = ok(friends), fo = ok(followers);
+    const thumb = (h && Array.isArray(h.data) && h.data[0]) || null;
+    return { context: {
+      username: String((p && p.name) || hit.name || name).slice(0,40),
+      displayName: String((p && p.displayName) || hit.displayName || '').slice(0,60),
+      userId: Number(id) || 0,
+      description: String((p && p.description) || '').slice(0,300),
+      created: String((p && p.created) || '').slice(0,40),
+      isBanned: !!(p && p.isBanned),
+      avatarUrl: thumb && thumb.state === 'Completed' ? String(thumb.imageUrl || '').slice(0,500) : '',
+      friendsCount: fr && Number.isFinite(Number(fr.count)) ? Number(fr.count) : null,
+      followersCount: fo && Number.isFinite(Number(fo.count)) ? Number(fo.count) : null,
+      games: (g && Array.isArray(g.data) ? g.data : []).map(game=>({
+        name: String((game && game.name) || '').slice(0,160),
+        description: String((game && game.description) || '').slice(0,200),
+        placeVisits: Number.isFinite(Number(game && game.placeVisits)) ? Number(game.placeVisits) : null,
+        created: String((game && game.created) || '').slice(0,40),
+        updated: String((game && game.updated) || '').slice(0,40)
+      })).filter(game=>game.name).slice(0,10)
+    }};
+  }catch(e){ return { error: true }; }
+}
+
+// ---- Apps sidebar (Spotify + Roblox; YouTube is in Account) ----
+function renderApps(){
+  const box = document.getElementById('appsBox');
+  if(!box) return;
+  box.innerHTML = '';
+  // Spotify
+  const spot = document.createElement('div'); spot.className = 'apps-service';
+  if(isSpotifyConnected()){
+    const status = document.createElement('div'); status.className = 'apps-status';
+    status.textContent = spotifyStatusText();
+    const disc = document.createElement('button');
+    disc.className = 'apps-disconnect'; disc.type = 'button';
+    disc.textContent = 'Disconnect Spotify';
+    disc.addEventListener('click', ()=>{ clearSpotify(); renderApps(); });
+    spot.append(status, disc);
+  } else {
+    const connect = document.createElement('button');
+    connect.className = 'apps-btn'; connect.type = 'button';
+    connect.innerHTML = (UI_ICONS.music || '') + '<span>Connect Spotify</span>';
+    connect.addEventListener('click', ()=>spotifyConnect(connect));
+    const note = document.createElement('div'); note.className = 'auth-note';
+    note.textContent = spotifyConfigured()
+      ? 'Read-only: top tracks/artists, recently played, now playing. Vex never changes your Spotify.'
+      : 'Setup needed first: free Spotify developer app + public Client ID (SETUP.md). Never paste a Client Secret into Vex.';
+    const dbg = document.createElement('div'); dbg.className = 'auth-note';
+    dbg.textContent = spotifyStatusText();
+    spot.append(connect, note, dbg);
+  }
+  box.appendChild(spot);
+  // Roblox username (public lookup, no login)
+  const roblox = document.createElement('div'); roblox.className = 'apps-service';
+  const saved = savedRobloxUsername();
+  const status = document.createElement('div'); status.className = 'apps-status';
+  status.textContent = saved
+    ? 'Roblox: @' + saved + ' (public profile only, no login).'
+    : 'Roblox: no username saved yet. Public profile only — never your password.';
+  const row = document.createElement('div'); row.className = 'apps-input-row';
+  const inputEl = document.createElement('input');
+  inputEl.className = 'apps-input'; inputEl.type = 'text';
+  inputEl.placeholder = 'Roblox username'; inputEl.value = saved || '';
+  inputEl.maxLength = 20; inputEl.autocomplete = 'off';
+  inputEl.setAttribute('aria-label', 'Roblox username');
+  const saveBtn = document.createElement('button');
+  saveBtn.className = 'apps-save'; saveBtn.type = 'button'; saveBtn.textContent = 'Save';
+  const doSave = ()=>{
+    const clean = rememberRobloxUsername(inputEl.value);
+    if(!clean){ alert('That does not look like a Roblox username (3-20 letters, numbers or _).'); return; }
+    renderApps();
+  };
+  saveBtn.addEventListener('click', doSave);
+  inputEl.addEventListener('keydown', e=>{ if(e.key === 'Enter'){ e.preventDefault(); doSave(); } });
+  row.append(inputEl, saveBtn);
+  roblox.append(status, row);
+  if(saved){
+    const forget = document.createElement('button');
+    forget.className = 'apps-disconnect'; forget.type = 'button';
+    forget.textContent = 'Forget Roblox username';
+    forget.addEventListener('click', forgetRobloxUsername);
+    roblox.appendChild(forget);
+  }
+  box.appendChild(roblox);
+}
+
+
 // ---- Gemini-style topic titles ----
 // Chat title = short topic (e.g. "Gmail Inbox Check"), never the first
 // question verbatim. Server returns title on the first exchange; this
@@ -2875,6 +3346,9 @@ function topicTitleFromText(text){
   if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t) && /\b(calendar|schedule|agenda)\b/i.test(t)) return 'Gmail and Calendar Check';
   if(/\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i.test(t)) return 'Gmail Inbox Check';
   if(/\b(calendar|agenda|my schedule)\b/i.test(t)) return 'Calendar Check';
+  if(/\b(spotify|top tracks|recently played)\b/i.test(t)) return 'Spotify Check';
+  if(/\b(youtube|subscriptions|liked videos)\b/i.test(t)) return 'YouTube Check';
+  if(/\broblox\b/i.test(t)) return 'Roblox Profile Check';
   if(/\b(draw|sketch|paint|illustrate|generate|create|make)\b[^.]{0,60}\b(image|picture|photo|drawing|art|poster|wallpaper|logo|avatar)\b/i.test(t)) return 'Image Creation';
   t = t.replace(/^(hey|hi|hello|yo|bro|please|can you|could you|will you|help me|tell me|show me|give me|i want to|i need to|i wanna|what is|what's|whats|how do i|how to|why is|why does|when is|where is|who is)\b[\s,:-]*/i,'');
   const stop = new Set('the a an and or to of in on for with my me i you your is are was were be do does did can could should would will what when where why how who this that it its about please tell show give get make help'.split(' '));
@@ -2938,18 +3412,38 @@ async function send(text){
   // service's own Connect button. Asking about Calendar never
   // requires Gmail, and vice versa.
   const askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  const askSpotify = wantsSpotify(text), askYouTube = wantsYouTube(text), askRoblox = wantsRoblox(text);
+  // A username stated in chat ("my roblox username is X") is remembered.
+  const statedRoblox = askRoblox ? robloxUsernameFromText(text) : '';
+  if(statedRoblox) rememberRobloxUsername(statedRoblox);
+  const robloxUsername = statedRoblox || savedRobloxUsername();
   const missingApps = [];
   if(askCalendar && !(await ensureGoogleServiceToken('calendar'))) missingApps.push('calendar');
   if(askGmail && !(await ensureGoogleServiceToken('gmail'))) missingApps.push('gmail');
-  if(missingApps.length){
-    const what = missingApps.map(id => GOOGLE_SERVICES[id].label).join(' and ');
-    const buttons = missingApps.map(id => 'Connect ' + GOOGLE_SERVICES[id].label).join(' and ');
-    const gmailNote = missingApps.includes('gmail')
-      ? ' Gmail is still test/unverified, so Google may show a warning — that’s expected.'
-      : '';
-    const reply = currentUser
-      ? 'I can’t see your ' + what + ' yet. Tap ' + buttons + ' in the sidebar (read-only, I can’t send or change anything), then ask me again.' + gmailNote
-      : 'I can’t see your ' + what + ' yet. Sign in with Google first, then tap ' + buttons + ' in the sidebar (read-only), then ask me again.' + gmailNote;
+  if(askYouTube && !(await ensureGoogleServiceToken('youtube'))) missingApps.push('youtube');
+  const spotifyMissing = askSpotify && !isSpotifyConnected();
+  const robloxMissing = askRoblox && !robloxUsername;
+  if(missingApps.length || spotifyMissing || robloxMissing){
+    const parts = [];
+    if(missingApps.length){
+      const what = missingApps.map(id => GOOGLE_SERVICES[id].label).join(' and ');
+      const buttons = missingApps.map(id => 'Connect ' + GOOGLE_SERVICES[id].label).join(' and ');
+      const gmailNote = missingApps.includes('gmail')
+        ? ' Gmail is still test/unverified, so Google may show a warning — that’s expected.'
+        : '';
+      parts.push(currentUser
+        ? 'I can’t see your ' + what + ' yet. Tap ' + buttons + ' in the sidebar (read-only, I can’t send or change anything), then ask me again.' + gmailNote
+        : 'I can’t see your ' + what + ' yet. Sign in with Google first, then tap ' + buttons + ' in the sidebar (read-only), then ask me again.' + gmailNote);
+    }
+    if(spotifyMissing){
+      parts.push(spotifyConfigured()
+        ? 'I can’t see your Spotify yet. Tap Connect Spotify in the sidebar (read-only: top tracks, recently played, now playing), then ask me again.'
+        : 'Spotify is not set up yet — it needs the free Spotify developer app + public Client ID first (SETUP.md). Once that is in, Connect Spotify will work. Never paste a Client Secret into Vex.');
+    }
+    if(robloxMissing){
+      parts.push('I can check your public Roblox profile, avatar and games — no login, never your password. What is your exact Roblox username? Say “my Roblox username is …” and I will remember it.');
+    }
+    const reply = parts.join(' ');
     const localMsg = {id:makeMessageId(), reply, badge:'CHECKS OUT', suspicion:0};
     addOrbit(localMsg, true);
     history.push({role:'orbit', text:reply, ...localMsg});
@@ -2962,9 +3456,8 @@ async function send(text){
   const writing=/\b(write|create|draft|make|compose|prepare|generate)\b[^.]{0,60}\b(document|essay|letter|cover letter|notes?|report|speech|cv|resume|plan|proposal|article|story|poem|script|application|spreadsheet|excel|workbook|budget|tracker|table)\b/i.test(text);
   const t=document.createElement('div'); t.className='msg orbit typing'; t.setAttribute('role','status');
   t.setAttribute('aria-label', creating ? 'Vex is creating your image' : writing ? 'Vex is writing your document' : 'Vex is thinking');
-  const checking = askGmail && askCalendar ? 'Vex is checking your Gmail + calendar'
-    : askGmail ? 'Vex is checking your Gmail'
-    : askCalendar ? 'Vex is checking your calendar' : null;
+  const checkingApps = [askGmail && 'Gmail', askCalendar && 'calendar', askSpotify && 'Spotify', askYouTube && 'YouTube', askRoblox && 'Roblox'].filter(Boolean);
+  const checking = checkingApps.length ? 'Vex is checking your ' + checkingApps.join(' + ') : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
   t.innerHTML=(checking ? checking : video ? 'Reviewing video' : pdf ? 'Reading PDF' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
@@ -2972,16 +3465,24 @@ async function send(text){
     // Fetch only what was asked for; failures become an honest
     // gmailError/calendarError flag, never a broken chat.
     let gmailContext = null, calendarContext = null, gmailError = false, calendarError = false;
-    if(askGmail || askCalendar){
-      const [g, c] = await Promise.all([
+    let spotifyContext = null, youtubeContext = null, robloxContext = null;
+    let spotifyError = false, youtubeError = false, robloxError = false;
+    if(askGmail || askCalendar || askSpotify || askYouTube || askRoblox){
+      const [g, c, sp, yt, rb] = await Promise.all([
         askGmail ? fetchGmailContext() : Promise.resolve(null),
-        askCalendar ? fetchCalendarContext() : Promise.resolve(null)
+        askCalendar ? fetchCalendarContext() : Promise.resolve(null),
+        askSpotify ? fetchSpotifyContext() : Promise.resolve(null),
+        askYouTube ? fetchYouTubeContext() : Promise.resolve(null),
+        askRoblox ? fetchRobloxContext(robloxUsername) : Promise.resolve(null)
       ]);
       if(g){ if(g.error) gmailError = true; else gmailContext = g.items; }
       if(c){ if(c.error) calendarError = true; else calendarContext = c.items; }
+      if(sp){ if(sp.error) spotifyError = true; else spotifyContext = sp.context; }
+      if(yt){ if(yt.error) youtubeError = true; else youtubeContext = yt.context; }
+      if(rb){ if(rb.error || rb.notFound) robloxError = true; else robloxContext = rb.context; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -3492,6 +3993,8 @@ window.addEventListener('appinstalled', () => {
 });
 
 render(); save(); renderChatList(); renderMemory();
+try{ renderApps(); }catch(e){}
+try{ handleSpotifyCallback(); }catch(e){}
 
 // ---- Google login + synced memory/chats (Supabase) ----
 // Guest mode is the default: if config is missing/replaced, the CDN failed,
@@ -3573,7 +4076,7 @@ function renderAuth(){
       }catch(e){ btn.disabled = false; alert('Google sign-in failed. Try again in a bit.'); }
     });
     const note = document.createElement('div'); note.className='auth-note';
-    note.textContent = 'Sync Vex’s memory + chats across your devices, then optionally connect Calendar or Gmail separately (read-only; Gmail is test/unverified). Guest mode still works without it.';
+    note.textContent = 'Sync Vex’s memory + chats across your devices, then optionally connect Calendar, Gmail or YouTube separately (read-only; Gmail is test/unverified). Spotify and Roblox are in Apps below. Guest mode still works without it.';
     box.append(btn, note);
   } else {
     const meta = currentUser.user_metadata || {};
@@ -3601,7 +4104,7 @@ function renderAuth(){
     box.appendChild(row);
     // Calendar and Gmail connect separately, each with its own
     // button, status, and disconnect.
-    for(const serviceId of ['calendar', 'gmail']){
+    for(const serviceId of ['calendar', 'gmail', 'youtube']){
       const cfg = GOOGLE_SERVICES[serviceId];
       const section = document.createElement('div'); section.className='apps-service';
       if(isGoogleServiceConnected(serviceId)){
@@ -3620,7 +4123,9 @@ function renderAuth(){
         const note = document.createElement('div'); note.className='auth-note';
         note.textContent = serviceId === 'gmail'
           ? 'Test/unverified: Google may show an unverified-app warning. Read-only: Vex can check your inbox, never send or change anything.'
-          : 'Read-only: Vex can check your next 7 days, never change anything.';
+          : serviceId === 'youtube'
+            ? 'Read-only: subscriptions, liked videos and your channel. Needs YouTube Data API v3 enabled (SETUP.md).'
+            : 'Read-only: Vex can check your next 7 days, never change anything.';
         const dbg = document.createElement('div'); dbg.className='auth-note';
         dbg.textContent = googleServiceDebugStatus(serviceId);
         section.append(connect, note, dbg);
