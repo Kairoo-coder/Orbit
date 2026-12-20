@@ -76,7 +76,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -110,8 +110,36 @@ module.exports = async (req, res) => {
       }
       safeImage = { mimeType: image.mimeType, data: image.data };
     }
+    // PDF excerpt + video frames + Live flag: capped again in orbit.js.
+    const safePdf = pdfContext && typeof pdfContext === "object" ? {
+      name: cleanText(pdfContext.name, 120),
+      pages: Math.max(0, Math.min(10000, Number(pdfContext.pages) || 0)),
+      text: typeof pdfContext.text === "string" ? pdfContext.text.slice(0, 30000) : "",
+      truncated: pdfContext.truncated === true,
+    } : null;
+    let safeVideo = null;
+    if (videoContext && typeof videoContext === "object" && Array.isArray(videoContext.frames)) {
+      const frames = [];
+      let total = 0;
+      for (const f of videoContext.frames.slice(0, 24)) {
+        if (frames.length >= 6) break;
+        if (!f || !["image/jpeg", "image/png", "image/webp"].includes(f.mimeType)
+            || typeof f.data !== "string" || !f.data || f.data.length > 900000) continue;
+        total += f.data.length;
+        if (total > 3600000) break;
+        frames.push({ mimeType: f.mimeType, data: f.data, at: Math.max(0, Math.min(3600, Number(f.at) || 0)) });
+      }
+      if (frames.length) safeVideo = {
+        name: cleanText(videoContext.name, 120),
+        duration: Math.max(0, Math.min(3600, Number(videoContext.duration) || 0)),
+        frames,
+      };
+    }
     const result = await askOrbit(trimmed, {
       now, memory: safeMemory, image: safeImage,
+      pdfContext: safePdf && safePdf.text ? safePdf : null,
+      videoContext: safeVideo,
+      live: live === true,
       gmailContext: sanitizeGmailContext(gmailContext),
       calendarContext: sanitizeCalendarContext(calendarContext),
       gmailError: gmailError === true,
