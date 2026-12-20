@@ -1478,6 +1478,104 @@ button.send{background:var(--user-bg)}
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 let vexCharacter='luna'; try{const _c=localStorage.getItem('luna-ezra-character'); if(_c==='ezra'||_c==='luna')vexCharacter=_c;}catch(e){}
+// ---- Separate Luna / Ezra workspaces ----
+// Luna inherits every legacy key/data. Ezra has his own keys, so chats,
+// memory, goals, reminders, projects, filter, memory-pause and draft
+// never leak across characters. Account connections/theme stay shared.
+const WORKSPACE_KEYS={
+  luna:{chats:'astra-chats',memory:'astra-memory',active:'astra-active',agent:'vex-agent-v1',projects:'vex-projects',projectFilter:'vex-project-filter',memoryPaused:'vex-memory-paused',draft:'luna-draft'},
+  ezra:{chats:'luna-ezra-ezra-chats',memory:'luna-ezra-ezra-memory',active:'luna-ezra-ezra-active',agent:'luna-ezra-ezra-agent-v1',projects:'luna-ezra-ezra-projects',projectFilter:'luna-ezra-ezra-project-filter',memoryPaused:'luna-ezra-ezra-memory-paused',draft:'luna-ezra-ezra-draft'}
+};
+function workspaceCharacter(c){ return c==='ezra'?'ezra':'luna'; }
+function workspaceKey(kind,character){ return WORKSPACE_KEYS[workspaceCharacter(character||vexCharacter)][kind]; }
+function parseStoredJson(key,fallback){ try{ const v=JSON.parse(localStorage.getItem(key)||'null'); return v==null?fallback:v; }catch(e){ return fallback; } }
+function normalizeWorkspaceChats(raw,character){
+  character=workspaceCharacter(character);
+  const list=Array.isArray(raw)?raw.filter(c=>c&&typeof c==='object'&&Array.isArray(c.messages)):[];
+  return list.slice(0,60).map(c=>({...c,character,id:String(c.id||('c'+Math.random().toString(36).slice(2))),title:String(c.title||'New chat'),updated:Number(c.updated)||Date.now()}));
+}
+function normalizeWorkspaceMemory(raw){
+  const out=[],seen=new Set();
+  for(const f of (Array.isArray(raw)?raw:[])){ const fact=String(f||'').trim().slice(0,200); const k=fact.toLowerCase(); if(fact&&!seen.has(k)){seen.add(k);out.push(fact);} }
+  return out.slice(-40);
+}
+function normalizeWorkspaceAgent(raw){
+  const base={goals:[],reminders:[],proactive:true,lastBriefDate:'',dismissedDate:''};
+  if(!raw||typeof raw!=='object') return base;
+  return {...base,...raw,goals:Array.isArray(raw.goals)?raw.goals.slice(0,30):[],reminders:Array.isArray(raw.reminders)?raw.reminders.slice(0,50):[]};
+}
+function normalizeWorkspace(raw,character){
+  character=workspaceCharacter(character); raw=(raw&&typeof raw==='object')?raw:{};
+  let chats=normalizeWorkspaceChats(raw.chats,character);
+  if(!chats.length) chats=[{id:'c'+Date.now()+'-'+character,title:'New chat',messages:[],updated:Date.now(),character}];
+  let activeId=raw.activeId||raw.active||null;
+  if(!chats.find(c=>c.id===activeId)) activeId=chats[0].id;
+  return {character,chats,memory:normalizeWorkspaceMemory(raw.memory),activeId,
+    agent:normalizeWorkspaceAgent(raw.agent),
+    projects:[...new Set((Array.isArray(raw.projects)?raw.projects:[]).map(x=>String(x).trim()).filter(Boolean))].slice(0,30),
+    projectFilter:String(raw.projectFilter||''),memoryPaused:!!raw.memoryPaused};
+}
+function readWorkspace(character){
+  character=workspaceCharacter(character); const k=WORKSPACE_KEYS[character];
+  return normalizeWorkspace({chats:parseStoredJson(k.chats,[]),memory:parseStoredJson(k.memory,[]),
+    activeId:localStorage.getItem(k.active),agent:parseStoredJson(k.agent,null),
+    projects:parseStoredJson(k.projects,[]),projectFilter:localStorage.getItem(k.projectFilter)||'',
+    memoryPaused:localStorage.getItem(k.memoryPaused)==='1'},character);
+}
+function writeWorkspace(character,ws){
+  character=workspaceCharacter(character); const k=WORKSPACE_KEYS[character]; ws=normalizeWorkspace(ws,character);
+  try{
+    localStorage.setItem(k.chats,JSON.stringify(ws.chats.slice(0,60)));
+    localStorage.setItem(k.memory,JSON.stringify(ws.memory.slice(-40)));
+    localStorage.setItem(k.active,ws.activeId);
+    localStorage.setItem(k.agent,JSON.stringify(ws.agent));
+    localStorage.setItem(k.projects,JSON.stringify(ws.projects));
+    localStorage.setItem(k.projectFilter,ws.projectFilter||'');
+    localStorage.setItem(k.memoryPaused,ws.memoryPaused?'1':'0');
+  }catch(e){}
+  return ws;
+}
+function captureWorkspace(character){
+  character=workspaceCharacter(character);
+  if(character!==vexCharacter) return readWorkspace(character);
+  // Globals are the live current workspace; later-declared lets are
+  // guarded because this is only called after init for sync/switch.
+  let agent=null,projects=[],filter='',paused=false;
+  try{ agent=agentState; }catch(e){}
+  try{ projects=projectNames(); }catch(e){ projects=parseStoredJson(workspaceKey('projects',character),[]); }
+  try{ filter=activeProjectFilter; }catch(e){}
+  try{ paused=memoryPaused; }catch(e){}
+  return normalizeWorkspace({chats,memory,activeId,agent,projects,projectFilter:filter,memoryPaused:paused},character);
+}
+function mergeWorkspaceData(localRaw,cloudRaw,character){
+  const local=normalizeWorkspace(localRaw,character);
+  if(!cloudRaw||typeof cloudRaw!=='object') return local;
+  const cloud=normalizeWorkspace({...cloudRaw,chats:Array.isArray(cloudRaw.chats)?cloudRaw.chats:local.chats},character);
+  const byId=new Map(local.chats.map(c=>[c.id,c]));
+  for(const c of cloud.chats){ const old=byId.get(c.id); if(!old||(c.updated||0)>(old.updated||0)) byId.set(c.id,c); }
+  const chats=[...byId.values()].sort((a,b)=>(b.updated||0)-(a.updated||0)).slice(0,60);
+  const mergeItems=(a,b)=>{ const m=new Map(); for(const x of [...(b||[]),...(a||[])]) if(x&&x.id)m.set(x.id,x); return [...m.values()]; };
+  return normalizeWorkspace({chats,memory:[...local.memory,...cloud.memory],activeId:local.activeId,
+    agent:{...cloud.agent,...local.agent,goals:mergeItems(local.agent.goals,cloud.agent.goals).slice(0,30),
+      reminders:mergeItems(local.agent.reminders,cloud.agent.reminders).sort((a,b)=>new Date(a.at)-new Date(b.at)).slice(0,50)},
+    projects:[...local.projects,...cloud.projects],projectFilter:local.projectFilter,memoryPaused:local.memoryPaused},character);
+}
+function partitionedCloudWorkspaces(rawChats,rawFacts){
+  // Legacy cloud arrays belong to Luna only. New payloads are
+  // {version:2,luna:...,ezra:...} inside the existing Supabase rows,
+  // so no DB migration / separate rows are required.
+  const out={luna:null,ezra:null};
+  if(Array.isArray(rawChats)) out.luna={chats:rawChats};
+  else if(rawChats&&typeof rawChats==='object'){ out.luna=rawChats.luna||null; out.ezra=rawChats.ezra||null; }
+  if(Array.isArray(rawFacts)){ out.luna={...(out.luna||{}),memory:rawFacts}; }
+  else if(rawFacts&&typeof rawFacts==='object'){
+    if(Array.isArray(rawFacts.luna)) out.luna={...(out.luna||{}),memory:rawFacts.luna};
+    if(Array.isArray(rawFacts.ezra)) out.ezra={...(out.ezra||{}),memory:rawFacts.ezra};
+  }
+  return out;
+}
+try{ window.__lunaEzraWorkspaceTest={WORKSPACE_KEYS,normalizeWorkspace,mergeWorkspaceData,partitionedCloudWorkspaces,readWorkspace,writeWorkspace}; }catch(e){}
+
 // ============================================================
 // SUPABASE CONFIG — REPLACE these two values after setup (see SETUP.md).
 // The anon/publishable key is PUBLIC-SAFE: it only works with the
@@ -1522,26 +1620,34 @@ const UI_ICONS = new Proxy({
 }, { get: (icons, name) => icons[name] || '' });
 
 
-// ---- storage: multiple chats + long-term memory (this device) ----
-let chats = JSON.parse(localStorage.getItem('astra-chats') || '[]');
-let memory = JSON.parse(localStorage.getItem('astra-memory') || '[]');
-let activeId = localStorage.getItem('astra-active') || null;
-// migrate old single-history format
-const old = JSON.parse(localStorage.getItem('orbit-history') || '[]');
-if (!chats.length && old.length) {
-  chats = [{ id: 'c' + Date.now(), title: (old.find(m=>m.role==='user')?.text || 'Old chat').slice(0,42), messages: old, updated: Date.now() }];
-  localStorage.removeItem('orbit-history');
+// ---- storage: current character workspace only ----
+const initialWorkspace=readWorkspace(vexCharacter);
+let chats=initialWorkspace.chats;
+let memory=initialWorkspace.memory;
+let activeId=initialWorkspace.activeId;
+// migrate old single-history format into Luna only
+if(vexCharacter==='luna'){
+  const old=parseStoredJson('orbit-history',[]);
+  if((!chats.length||(chats.length===1&&!chats[0].messages.length))&&Array.isArray(old)&&old.length){
+    chats=[{id:'c'+Date.now(),title:(old.find(m=>m.role==='user')?.text||'Old chat').slice(0,42),messages:old,updated:Date.now(),character:'luna'}];
+    activeId=chats[0].id;
+    try{localStorage.removeItem('orbit-history');}catch(e){}
+  }
 }
-if (!chats.length) chats = [{ id: 'c' + Date.now(), title: 'New chat', messages: [], updated: Date.now() }];
-if (!chats.find(c => c.id === activeId)) activeId = chats[0].id;
-const active = () => chats.find(c => c.id === activeId);
-let history = active().messages;
+chats=normalizeWorkspaceChats(chats,vexCharacter);
+if(!chats.length) chats=[{id:'c'+Date.now()+'-'+vexCharacter,title:'New chat',messages:[],updated:Date.now(),character:vexCharacter}];
+if(!chats.find(c=>c.id===activeId)) activeId=chats[0].id;
+const active=()=>chats.find(c=>c.id===activeId);
+let history=active().messages;
+try{ input.value=localStorage.getItem(workspaceKey('draft'))||''; }catch(e){}
+input.addEventListener('input',()=>{ try{localStorage.setItem(workspaceKey('draft'),input.value);}catch(e){} });
 function save(){
-  active().messages = history.slice(-60); active().updated = Date.now();
+  if(active()){ active().messages=history.slice(-60); active().updated=Date.now(); active().character=vexCharacter; }
+  chats=normalizeWorkspaceChats(chats,vexCharacter);
   chats.sort((a,b)=>b.updated-a.updated);
-  localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
-  localStorage.setItem('astra-active', activeId);
-  localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
+  if(!chats.find(c=>c.id===activeId)&&chats[0]) activeId=chats[0].id;
+  const ws=captureWorkspace(vexCharacter);
+  writeWorkspace(vexCharacter,ws);
   if(currentUser&&navigator.onLine) setSyncState('syncing');
   else try{ renderSyncStatus(); }catch(e){}
   scheduleCloudSync();
@@ -1554,21 +1660,14 @@ function save(){
 // before; goals/reminders are local for now and the UI says so.
 // Reminders fire via local notification (if enabled) + in-app toast
 // while Luna is open/reopened — no fake background promises.
-const AGENT_KEY = 'vex-agent-v1';
+const AGENT_KEY = workspaceKey('agent');
 function defaultAgentState(){ return { goals:[], reminders:[], proactive:true, lastBriefDate:'', dismissedDate:'' }; }
-let agentState = defaultAgentState();
-try{
-  const raw = JSON.parse(localStorage.getItem(AGENT_KEY) || 'null');
-  if(raw && typeof raw === 'object'){
-    agentState = { ...defaultAgentState(), ...raw,
-      goals: Array.isArray(raw.goals) ? raw.goals.slice(0,30) : [],
-      reminders: Array.isArray(raw.reminders) ? raw.reminders.slice(0,50) : [] };
-  }
-}catch(e){}
+let agentState = normalizeWorkspaceAgent(initialWorkspace.agent);
 function saveAgent(){
   try{ localStorage.setItem(AGENT_KEY, JSON.stringify(agentState)); }catch(e){}
   try{ renderAgent(); }catch(e){}
   try{ renderProactiveCard(); }catch(e){}
+  try{ scheduleCloudSync(); }catch(e){}
 }
 function agentId(){ return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function cleanAgentTitle(v, cap){ return String(v || '').replace(/\s+/g,' ').trim().slice(0, cap || 140); }
@@ -1702,7 +1801,7 @@ function nextBestStep(nowMs){
     label:'Next step for my goal',
     prompt:'What is my next concrete step for my goal: ' + goal.title + '? Make it a checklist I can tick off.' };
   return { text:'No goals or reminders yet. Set one and I will actually keep you on it.',
-    label:'Set a goal with Luna', prompt:'Help me set one clear goal and break it into this week\'s steps.' };
+    label:'Set a goal with '+characterName(), prompt:'Help me set one clear goal and break it into this week\'s steps.' };
 }
 function localAgentReply(userText, reply, followUps){
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
@@ -1737,7 +1836,7 @@ function handleLocalAgentIntent(text){
     addReminder(rem.title, rem.at);
     const notifNote = (typeof Notification !== 'undefined' && Notification.permission === 'granted')
       ? ' Notification is on, so I can ping you.'
-      : ' Enable Notifications in the sidebar and I can ping you; otherwise I will show it when you open Luna.';
+      : ' Enable Notifications in the sidebar and I can ping you; otherwise I will show it when you open '+characterName()+'.';
     return localAgentReply(text,
       'Done. Reminder set: "' + rem.title + '" — ' + fmtWhen(new Date(rem.at).toISOString()) + '.' + notifNote,
       [{label:'Plan it now', prompt:'Help me plan: ' + rem.title}]);
@@ -1779,6 +1878,21 @@ function checkDueReminders(){
     }
   }
   if(changed) saveAgent();
+  // The other character's reminders still ping (named as them),
+  // without loading/mixing their workspace into this one.
+  try{
+    const other=vexCharacter==='ezra'?'luna':'ezra';
+    const ws=readWorkspace(other); let otherChanged=false;
+    for(const r of ws.agent.reminders){
+      if(!r.done&&!r.fired&&new Date(r.at).getTime()<=now){
+        r.fired=true; otherChanged=true;
+        const name=other==='ezra'?'Ezra':'Luna';
+        agentToast(name+' reminder',r.title+' — no excuses, start with 5 minutes.');
+        try{ showVexNotification(name+' reminder',r.title,'vex-reminder-'+other+'-'+r.id,{force:true}); }catch(e){}
+      }
+    }
+    if(otherChanged){ writeWorkspace(other,ws); try{scheduleCloudSync();}catch(e){} }
+  }catch(e){}
 }
 function renderAgent(){
   const box = document.getElementById('agentPanel'); if(!box) return;
@@ -1865,7 +1979,7 @@ function renderAgent(){
   });
   box.append(remInput, remWhen, remBtn);
   const note=document.createElement('div'); note.className='agent-sub';
-  note.textContent='Goals/reminders save on this device. Daily brief uses Gmail/Calendar only if you connected them.';
+  note.textContent=characterName()+' goals/reminders are separate from '+(vexCharacter==='ezra'?'Luna':'Ezra')+'. Daily brief uses Gmail/Calendar only if you connected them.';
   box.appendChild(note);
 }
 function proactiveSuggestions(){
@@ -1952,7 +2066,7 @@ function renderSyncStatus(){
   const text=document.getElementById('syncText');
   const state=!navigator.onLine?'offline':(!currentUser?'local':syncState);
   if(pill){ pill.dataset.state=state; pill.title='Chats + memory: '+syncStatusText()+
-    (currentUser?'. Signed in — same account on another device sees the same chats/memory.':' Sign in with Google to sync across devices.'); }
+    (currentUser?'. Signed in — Luna and Ezra sync separately on another device.':' Sign in with Google to sync across devices.'); }
   if(text) text.textContent=syncStatusText();
   const authSync=document.querySelector('.auth-sync');
   if(authSync&&currentUser) authSync.textContent=syncStatusText();
@@ -1967,22 +2081,22 @@ window.addEventListener('offline',renderSyncStatus);
 // Another tab on this device saved: pick it up without a reload,
 // unless the user is mid-typing in this tab.
 window.addEventListener('storage',e=>{
-  if(e.key===AGENT_KEY){ try{ agentState={...defaultAgentState(),...JSON.parse(localStorage.getItem(AGENT_KEY)||'{}')}; renderAgent(); renderProactiveCard(); }catch(_){} return; }
-  if(!['astra-chats','astra-memory','astra-active'].includes(e.key)) return;
+  if(e.key==='luna-ezra-character'){
+    const next=workspaceCharacter(localStorage.getItem('luna-ezra-character'));
+    if(next!==vexCharacter&&!input.value.trim()) location.reload();
+    return;
+  }
+  const k=WORKSPACE_KEYS[vexCharacter];
+  if(e.key===k.agent){ try{ agentState=normalizeWorkspaceAgent(parseStoredJson(k.agent,null)); renderAgent(); renderProactiveCard(); }catch(_){} return; }
+  if(![k.chats,k.memory,k.active,k.projects,k.projectFilter,k.memoryPaused].includes(e.key)) return;
   if(input.value.trim()) return;
   try{
-    const nextChats=JSON.parse(localStorage.getItem('astra-chats')||'[]');
-    const nextMemory=JSON.parse(localStorage.getItem('astra-memory')||'[]');
-    if(Array.isArray(nextChats)&&nextChats.length){
-      chats=nextChats;
-      if(!chats.find(c=>c.id===activeId)) activeId=chats[0].id;
-      history=active().messages;
-    }
-    if(Array.isArray(nextMemory)) memory=nextMemory;
-    render(); renderChatList(); renderMemory();
+    const ws=readWorkspace(vexCharacter);
+    chats=ws.chats; memory=ws.memory; activeId=ws.activeId; history=active().messages;
+    try{ memoryPaused=ws.memoryPaused; activeProjectFilter=ws.projectFilter; }catch(_){}
+    render(); renderChatList(); renderMemory(); try{paintProjects();}catch(_){}
   }catch(_){}
 });
-
 // ---- Jump to latest message ----
 // Pinned = the user is at (or smoothly travelling to) the bottom, so
 // fresh messages auto-scroll as before. Once they scroll up to read,
@@ -3555,10 +3669,23 @@ function applyCharacter(c,save){
   const labelMap={memoryBtn:info.name+"'s memory",liveBtnSide:info.name+' Live',rateBtn:'Rate '+info.name,installBtn:'Install Luna',shareBtn:'Share Luna',aboutBtn:'About Luna'};
   for(const id in labelMap){ const el=document.getElementById(id); const lab=el&&el.querySelector('.btn-label'); if(lab)lab.textContent=labelMap[id]; }
   const about=document.getElementById('aboutBox');
-  if(about)about.innerHTML=info.name+' chats about anything — homework, games, life. The difference: '+(vexCharacter==='ezra'?'he notices':'she notices')+" when your story doesn't add up, and "+(vexCharacter==='ezra'?'he says':'she says')+' so. Switch to '+(vexCharacter==='ezra'?'Luna':'Ezra')+' anytime in Preferences.<br><br>Built by Naqaash';
+  if(about)about.innerHTML=info.name+' chats about anything — homework, games, life. The difference: '+(vexCharacter==='ezra'?'he notices':'she notices')+" when your story doesn't add up, and "+(vexCharacter==='ezra'?'he says':'she says')+' so. Switch to '+(vexCharacter==='ezra'?'Luna':'Ezra')+' anytime in Preferences — chats, memory, goals, reminders and projects are separate for each of us.<br><br>Built by Naqaash';
   try{ cachedVoice=null; if(typeof pickVoice==='function')pickVoice(); }catch(e){}
 }
-document.querySelectorAll('.character-btn').forEach(b=>b.addEventListener('click',()=>applyCharacter(b.dataset.character)));
+async function switchCharacter(c){
+  const next=workspaceCharacter(c);
+  if(next===vexCharacter){ characterChosen=true; try{localStorage.setItem('luna-ezra-character',next);}catch(e){} return; }
+  if(sendBtn.disabled||(typeof liveActive!=='undefined'&&liveActive)){ alert('Wait for '+characterName()+' to finish replying, then switch.'); return; }
+  try{ cancelIdleFollowup(); }catch(e){}
+  try{ stopSpeaking(); }catch(e){}
+  try{ localStorage.setItem(workspaceKey('draft'),input.value); }catch(e){}
+  save(); saveAgent();
+  document.querySelectorAll('.character-btn,.chooser-option').forEach(b=>b.disabled=true);
+  try{ if(sb&&currentUser&&navigator.onLine) await Promise.race([pushCloud(),new Promise(r=>setTimeout(r,3000))]); }catch(e){}
+  try{ localStorage.setItem('luna-ezra-character',next); }catch(e){}
+  location.reload();
+}
+document.querySelectorAll('.character-btn').forEach(b=>b.addEventListener('click',()=>switchCharacter(b.dataset.character)));
 applyCharacter(vexCharacter,false);
 (function(){
   const chooser=document.getElementById('characterChooser');
@@ -3568,6 +3695,7 @@ applyCharacter(vexCharacter,false);
     const first=chooser.querySelector('[data-choose="luna"]'); if(first)setTimeout(()=>first.focus(),60);
   }
   chooser.querySelectorAll('[data-choose]').forEach(b=>b.addEventListener('click',()=>{
+    if(workspaceCharacter(b.dataset.choose)!==vexCharacter){ switchCharacter(b.dataset.choose); return; }
     applyCharacter(b.dataset.choose); chooser.hidden=true;
     const input=document.getElementById('input'); if(input&&window.innerWidth>760)input.focus();
   }));
@@ -5513,8 +5641,8 @@ let pendingDeps = null; // {name,text} dependency file — audited locally, neve
 let pendingFile = null; // {name,kind,text,truncated} CSV/JSON/code/ZIP excerpt, sent once
 let deepResearchEnabled=false; try{deepResearchEnabled=localStorage.getItem('vex-deep-research')==='1'}catch(e){}
 let imageEditMode=false;
-let memoryPaused=false; try{memoryPaused=localStorage.getItem('vex-memory-paused')==='1'}catch(e){}
-let activeProjectFilter=''; try{activeProjectFilter=localStorage.getItem('vex-project-filter')||''}catch(e){}
+let memoryPaused=!!initialWorkspace.memoryPaused;
+let activeProjectFilter=initialWorkspace.projectFilter||'';
 let pendingVoiceTone = null; // Live pacing metadata for the next send only
 const SEND_ICON = sendBtn.innerHTML;
 const SEND_SPINNER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
@@ -5806,14 +5934,14 @@ function renderChatList(){
 function deleteChat(id){
   try{ cancelIdleFollowup(); }catch(e){}
   chats = chats.filter(c=>c.id!==id);
-  if(!chats.length) chats=[{id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()}];
+  if(!chats.length) chats=[{id:'c'+Date.now()+'-'+vexCharacter,title:'New chat',messages:[],updated:Date.now(),character:vexCharacter}];
   if(activeId===id) activeId=chats[0].id;
   history=active().messages; save(); location.reload();
 }
 function renderMemory(){
   const box=document.getElementById('memoryBox'); if(!box) return;
   box.innerHTML='';
-  const status=document.createElement('div'); status.textContent=memoryPaused?'Memory paused — Luna will not use or save new memories.':'Memory on — delete anything wrong.';
+  const status=document.createElement('div'); status.textContent=memoryPaused?'Memory paused — '+characterName()+' will not use or save new memories.':'Memory on for '+characterName()+' only — delete anything wrong.';
   box.appendChild(status);
   if(!memory.length){const p=document.createElement('div');p.textContent='Nothing saved yet.';box.appendChild(p)}
   memory.forEach((m,i)=>{const row=document.createElement('div');row.className='memory-item';const span=document.createElement('span');span.textContent=m;const del=document.createElement('button');del.type='button';del.textContent='Delete';del.setAttribute('aria-label','Delete memory: '+m);del.addEventListener('click',()=>{memory.splice(i,1);save();renderMemory()});row.append(span,del);box.appendChild(row)});
@@ -5822,7 +5950,7 @@ function renderMemory(){
   const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='widget-btn';addBtn.textContent='Add memory';
   addBtn.addEventListener('click',()=>{const v=add.value.trim().slice(0,200);if(v&&!memory.some(x=>x.toLowerCase()===v.toLowerCase()))memory.push(v);save();renderMemory()});
   const pause=document.createElement('button');pause.type='button';pause.className='widget-btn';pause.textContent=memoryPaused?'Resume memory':'Pause memory';
-  pause.addEventListener('click',()=>{memoryPaused=!memoryPaused;try{localStorage.setItem('vex-memory-paused',memoryPaused?'1':'0')}catch(e){}renderMemory()});
+  pause.addEventListener('click',()=>{memoryPaused=!memoryPaused;try{localStorage.setItem(workspaceKey('memoryPaused'),memoryPaused?'1':'0');save()}catch(e){}renderMemory()});
   const wipe=document.createElement('button');wipe.type='button';wipe.className='widget-btn';wipe.textContent='Forget everything';
   wipe.addEventListener('click',()=>{memory=[];save();renderMemory()});
   row.append(addBtn,pause,wipe);box.append(add,row);
@@ -5832,7 +5960,7 @@ document.getElementById('memoryBtn').addEventListener('click',()=>{
 });
 document.getElementById('newChat').addEventListener('click',()=>{
   try{ cancelIdleFollowup(); }catch(e){}
-  const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now(),...(activeProjectFilter&&activeProjectFilter!=='__none'?{project:activeProjectFilter}:{})};
+  const c={id:'c'+Date.now()+'-'+vexCharacter,title:'New chat',messages:[],updated:Date.now(),character:vexCharacter,...(activeProjectFilter&&activeProjectFilter!=='__none'?{project:activeProjectFilter}:{})};
   chats.unshift(c); activeId=c.id; history=c.messages; save(); location.reload();
 });
 document.getElementById('clearBtn').addEventListener('click',()=>deleteChat(activeId));
@@ -6293,93 +6421,69 @@ function pruneChatForSync(c){
   }).filter(Boolean);
   return {...c, title:String(c.title||'Chat').slice(0,120), messages:msgs};
 }
-function chatsForSync(){
-  // Cap total sync payload (~700KB JSON): newest chats first, prune
-  // oldest synced copies (local chats are NOT deleted).
-  const sorted=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0));
-  const out=[]; let bytes=2;
+function chatsForSync(list,byteCap){
+  const sorted=[...(Array.isArray(list)?list:[])].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const out=[]; let bytes=2; const cap=byteCap||350000;
   for(const c of sorted.slice(0,60)){
     const pruned=pruneChatForSync(c); if(!pruned) continue;
     const size=JSON.stringify(pruned).length+1;
-    if(out.length && bytes+size>700000) continue;
+    if(out.length&&bytes+size>cap) continue;
     out.push(pruned); bytes+=size;
   }
   return out;
 }
+function syncPayload(smaller){
+  const payload={version:2}, facts={version:2};
+  for(const character of ['luna','ezra']){
+    const ws=captureWorkspace(character);
+    let list=chatsForSync(ws.chats,smaller?175000:350000);
+    if(smaller) list=list.slice(0,Math.max(1,Math.ceil(list.length/2))).map(c=>({...c,messages:c.messages.slice(-20)}));
+    payload[character]={chats:list,agent:ws.agent,projects:ws.projects,projectFilter:ws.projectFilter,memoryPaused:ws.memoryPaused};
+    facts[character]=ws.memory.slice(-40).map(f=>String(f).slice(0,200));
+  }
+  return {chats:payload,facts};
+}
 async function pushCloud(){
-  if(!sb || !currentUser) { renderSyncStatus(); return; }
+  if(!sb||!currentUser){ renderSyncStatus(); return; }
   if(!navigator.onLine){ setSyncState('error'); return; }
   setSyncState('syncing');
   try{
-    const facts=memory.slice(-40).map(f=>String(f).slice(0,200));
-    const memRes=await sb.from('astra_memory').upsert(
-      {user_id: currentUser.id, facts, updated_at: new Date().toISOString()});
+    let payload=syncPayload(false);
+    let memRes=await sb.from('astra_memory').upsert({user_id:currentUser.id,facts:payload.facts,updated_at:new Date().toISOString()});
     if(memRes&&memRes.error) throw memRes.error;
-    let syncChats=chatsForSync();
-    let chatRes=await sb.from('astra_chats').upsert(
-      {user_id: currentUser.id, chats: syncChats, updated_at: new Date().toISOString()});
+    let chatRes=await sb.from('astra_chats').upsert({user_id:currentUser.id,chats:payload.chats,updated_at:new Date().toISOString()});
     if(chatRes&&chatRes.error){
-      // Payload too large / transient: retry once with half the chats,
-      // tighter messages. Local data untouched either way.
-      syncChats=syncChats.slice(0,Math.max(1,Math.ceil(syncChats.length/2)))
-        .map(c=>({...c,messages:c.messages.slice(-20)}));
-      chatRes=await sb.from('astra_chats').upsert(
-        {user_id: currentUser.id, chats: syncChats, updated_at: new Date().toISOString()});
+      payload=syncPayload(true);
+      chatRes=await sb.from('astra_chats').upsert({user_id:currentUser.id,chats:payload.chats,updated_at:new Date().toISOString()});
       if(chatRes&&chatRes.error) throw chatRes.error;
     }
     setSyncState('synced');
-  }catch(e){
-    console.warn('Luna sync failed', e&&e.message||e);
-    setSyncState('error');
-  }
-}
-function mergeFacts(cloudFacts){
-  if(!Array.isArray(cloudFacts)) return;
-  for(const f of cloudFacts){
-    const fact = String(f||'').trim();
-    if(fact && !memory.some(m=>m.toLowerCase()===fact.toLowerCase())) memory.push(fact);
-  }
-  memory = memory.slice(0,40);
-}
-function mergeChats(cloudChats){
-  if(!Array.isArray(cloudChats)) return;
-  for(const c of cloudChats){
-    if(!c || !c.id || !Array.isArray(c.messages)) continue;
-    const local = chats.find(x=>x.id===c.id);
-    if(!local) chats.push(c);
-    else if((c.updated||0) > (local.updated||0)) Object.assign(local, c);
-  }
-  chats.sort((a,b)=>(b.updated||0)-(a.updated||0));
-  chats = chats.slice(0,60);
-  if(!chats.find(c=>c.id===activeId)) activeId = chats[0] ? chats[0].id : activeId;
-  history = active() ? active().messages : history;
+  }catch(e){ console.warn('Luna/Ezra sync failed',e&&e.message||e); setSyncState('error'); }
 }
 async function pullCloud(){
-  if(!sb || !currentUser) { renderSyncStatus(); return; }
+  if(!sb||!currentUser){ renderSyncStatus(); return; }
   if(cloudSyncing) return;
-  lastPullAt=Date.now();
-  cloudSyncing = true;
-  setSyncState('syncing');
+  lastPullAt=Date.now(); cloudSyncing=true; setSyncState('syncing');
   const beforeHistory=JSON.stringify(history);
   try{
-    const {data: memRow, error: memErr} = await sb.from('astra_memory')
-      .select('facts').eq('user_id', currentUser.id).maybeSingle();
+    const {data:memRow,error:memErr}=await sb.from('astra_memory').select('facts').eq('user_id',currentUser.id).maybeSingle();
     if(memErr) throw memErr;
-    if(memRow) mergeFacts(memRow.facts);
-    const {data: chatRow, error: chatErr} = await sb.from('astra_chats')
-      .select('chats').eq('user_id', currentUser.id).maybeSingle();
+    const {data:chatRow,error:chatErr}=await sb.from('astra_chats').select('chats').eq('user_id',currentUser.id).maybeSingle();
     if(chatErr) throw chatErr;
-    if(chatRow) mergeChats(chatRow.chats);
-    // persist merged state locally, then push the union back up
-    localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
-    localStorage.setItem('astra-active', activeId);
-    localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
-    renderChatList(); renderMemory();
-    // Other-device changes: re-render open chat if it changed and
-    // the user is not mid-typing.
+    const cloud=partitionedCloudWorkspaces(chatRow?chatRow.chats:null,memRow?memRow.facts:null);
+    for(const character of ['luna','ezra']){
+      if(!cloud[character]) continue;
+      const merged=mergeWorkspaceData(captureWorkspace(character),cloud[character],character);
+      writeWorkspace(character,merged);
+      if(character===vexCharacter){
+        chats=merged.chats; memory=merged.memory; activeId=merged.activeId; history=active().messages;
+        agentState=merged.agent; memoryPaused=merged.memoryPaused; activeProjectFilter=merged.projectFilter;
+      }
+    }
+    renderChatList(); renderMemory(); try{renderAgent();renderProactiveCard();paintProjects();}catch(e){}
     if(JSON.stringify(history)!==beforeHistory&&!input.value.trim()) render();
-  }catch(e){ setSyncState('error'); /* keep guest/local state on any failure */ }
-  cloudSyncing = false;
+  }catch(e){ setSyncState('error'); }
+  cloudSyncing=false;
   pushCloud();
 }
 // Returning to the app: pull other-device changes (throttled).
@@ -6410,7 +6514,7 @@ function renderAuth(){
       }catch(e){ btn.disabled = false; alert('Google sign-in failed. Try again in a bit.'); }
     });
     const note = document.createElement('div'); note.className='auth-note';
-    note.textContent = 'Sync Luna’s memory + chats across your devices, then optionally connect Calendar, Gmail or YouTube separately (read-only; Gmail is test/unverified). Spotify and Roblox are in Apps below. Guest mode still works without it.';
+    note.textContent = 'Sync Luna and Ezra separately across your devices (their chats/memory/goals/projects stay apart), then optionally connect Calendar, Gmail or YouTube separately (read-only; Gmail is test/unverified). Spotify and Roblox are in Apps below. Guest mode still works without it.';
     box.append(btn, note);
   } else {
     const meta = currentUser.user_metadata || {};
@@ -6640,8 +6744,8 @@ async function handleBestFile(file){
 }
 window.handleBestFile=handleBestFile;
 // Projects / folders
-function projectNames(){try{return JSON.parse(localStorage.getItem('vex-projects')||'[]')}catch(e){return[]}}
-function saveProjectNames(list){try{localStorage.setItem('vex-projects',JSON.stringify([...new Set(list)].slice(0,30)))}catch(e){}}
+function projectNames(){const v=parseStoredJson(workspaceKey('projects'),[]);return Array.isArray(v)?v:[]}
+function saveProjectNames(list){try{localStorage.setItem(workspaceKey('projects'),JSON.stringify([...new Set(list)].slice(0,30)))}catch(e){}try{scheduleCloudSync()}catch(_){}}
 function paintProjects(){
  const sel=$('projectFilter');if(!sel)return;const names=[...new Set([...projectNames(),...chats.map(c=>c.project).filter(Boolean)])];
  sel.innerHTML='<option value="">All chats</option><option value="__none">No project</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
@@ -6650,16 +6754,16 @@ function paintProjects(){
 }
 window.__vexPaintProjects=paintProjects;
 document.addEventListener('change',e=>{
- if(e.target.id==='projectFilter'){activeProjectFilter=e.target.value;try{localStorage.setItem('vex-project-filter',activeProjectFilter)}catch(_){}renderChatList();paintProjects()}
+ if(e.target.id==='projectFilter'){activeProjectFilter=e.target.value;try{localStorage.setItem(workspaceKey('projectFilter'),activeProjectFilter)}catch(_){}save();renderChatList();paintProjects()}
 });
 document.addEventListener('click',e=>{
  if(e.target.id==='projectCreate'){
   const inputEl=$('projectName');const name=(inputEl.value||'').trim().slice(0,40);if(!name)return;
-  saveProjectNames([...projectNames(),name]);if(active())active().project=name;activeProjectFilter=name;inputEl.value='';save();renderChatList();paintProjects();
+  saveProjectNames([...projectNames(),name]);if(active())active().project=name;activeProjectFilter=name;try{localStorage.setItem(workspaceKey('projectFilter'),name)}catch(_){}inputEl.value='';save();renderChatList();paintProjects();
  }
  if(e.target.id==='projectAssign'){
   const sel=$('projectFilter');const name=sel&&sel.value&&sel.value!=='__none'?sel.value:'';
-  if(active()){if(name)active().project=name;else delete active().project;save();renderChatList();paintProjects()}
+  if(active()){if(name)active().project=name;else delete active().project;activeProjectFilter=name;try{localStorage.setItem(workspaceKey('projectFilter'),name)}catch(_){}save();renderChatList();paintProjects()}
  }
 });
 paintProjects();
@@ -6674,8 +6778,8 @@ function encodeShare(){
  return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
 }
 document.addEventListener('click',async e=>{
- if(e.target.id==='exportChatMd')download('vex-chat.md',chatMarkdown(),'text/markdown;charset=utf-8');
- if(e.target.id==='exportChatJson')download('vex-chat.json',JSON.stringify(active()||{},null,2),'application/json');
+ if(e.target.id==='exportChatMd')download(vexCharacter+'-chat.md',chatMarkdown(),'text/markdown;charset=utf-8');
+ if(e.target.id==='exportChatJson')download(vexCharacter+'-chat.json',JSON.stringify(active()||{},null,2),'application/json');
  if(e.target.id==='shareChatLink'){
   const link=location.origin+location.pathname+'#share='+encodeShare();
   if(link.length>12000){alert('This chat is too long for a share link — use Export Markdown instead.');return}
@@ -6688,7 +6792,7 @@ document.addEventListener('click',async e=>{
   const bin=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
   const data=JSON.parse(new TextDecoder().decode(bytes));
   if(!data||!Array.isArray(data.messages))return;
-  const c={id:'c'+Date.now(),title:String(data.title||'Shared chat').slice(0,60),messages:data.messages.slice(-60),updated:Date.now(),project:'Shared'};
+  const c={id:'c'+Date.now()+'-'+vexCharacter,title:String(data.title||'Shared chat').slice(0,60),messages:data.messages.slice(-60),updated:Date.now(),project:'Shared',character:vexCharacter};
   chats.unshift(c);activeId=c.id;history=c.messages;save();history.replaceState(null,'',location.pathname+location.search);location.reload();
  }catch(e){}
 })();
