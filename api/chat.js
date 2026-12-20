@@ -136,9 +136,9 @@ function sanitizeRecallContext(list) {
   if (!Array.isArray(list)) return [];
   const out = [];
   for (const r of list.slice(0, 20)) {
-    if (out.length >= 5) break;
+    if (out.length >= 3) break;
     if (!r || typeof r !== "object") continue;
-    const text = cleanText(r.text, 500);
+    const text = cleanText(r.text, 280);
     if (text.length < 12) continue;
     out.push({
       title: cleanText(r.title, 80) || "Past chat",
@@ -180,17 +180,17 @@ module.exports = async (req, res) => {
     }
     // Only the last 20 messages, each capped — enough for Orbit to
     // cross-check your story, not enough to waste quota on huge payloads.
-    const trimmed = messages.slice(-20).map((m) => {
+    const trimmed = messages.slice(-14).map((m) => {
       const out = {
         role: m.role === "orbit" ? "orbit" : "user",
-        text: String(m.text || "").slice(0, 2000),
+        text: String(m.text || "").slice(0, 1200),
       };
       const doc = m.document;
       if (out.role === "orbit" && doc && typeof doc === "object"
           && typeof doc.markdown === "string" && doc.markdown.trim()) {
         out.document = {
           title: String(doc.title || "").slice(0, 120),
-          markdown: doc.markdown.slice(0, 12000),
+          markdown: doc.markdown.slice(0, 4000),
         };
       }
       if (out.role === "orbit" && m.widget) {
@@ -200,7 +200,7 @@ module.exports = async (req, res) => {
       out.extraMessages = [];
       return out;
     });
-    const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 200)).slice(0, 40) : [];
+    const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)).slice(-24) : [];
     // Phase 2 image: validate type + size before it reaches Gemini/quota.
     let safeImage = null;
     if (image != null) {
@@ -217,7 +217,7 @@ module.exports = async (req, res) => {
     const safePdf = pdfContext && typeof pdfContext === "object" ? {
       name: cleanText(pdfContext.name, 120),
       pages: Math.max(0, Math.min(10000, Number(pdfContext.pages) || 0)),
-      text: typeof pdfContext.text === "string" ? pdfContext.text.slice(0, 30000) : "",
+      text: typeof pdfContext.text === "string" ? pdfContext.text.slice(0, 12000) : "",
       truncated: pdfContext.truncated === true,
     } : null;
     let safeVideo = null;
@@ -296,14 +296,17 @@ module.exports = async (req, res) => {
       e?.code === "QUOTA" ||
       e?.upstreamStatus === 429 ||
       /quota|RESOURCE_EXHAUSTED/i.test(String(e?.message || ""));
+    const code = String(e?.code || (e?.upstreamStatus ? "UPSTREAM_" + e.upstreamStatus : "UNKNOWN")).replace(/[^A-Z0-9_]/gi, "").slice(0, 40) || "UNKNOWN";
     if (quota) {
       return res.status(429).json({
         error:
           "Luna is recharging — too many people talking at once 🤦‍♂️ give her a bit and try again.",
+        code: "QUOTA",
       });
     }
     return res.status(502).json({
-      error: "Luna's brain hiccuped. Try again in a minute.",
+      error: "Luna's brain hiccuped (" + code + "). Try again in a minute.",
+      code,
     });
   }
 };
