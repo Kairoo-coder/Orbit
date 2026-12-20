@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Vex — brutally honest. on your side.</title>
+<title>Vex — Honest, not polite.</title>
 <meta name="description" content="Try Vex ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but he will call out your excuses.">
 <meta name="theme-color" content="#050505">
 <link rel="manifest" href="/manifest.webmanifest">
@@ -15,14 +15,14 @@
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vex">
-<meta property="og:title" content="Vex — brutally honest. on your side.">
+<meta property="og:title" content="Vex — Honest, not polite.">
 <meta property="og:description" content="Try Vex ✨ the AI that knows when you're lying.">
 <meta property="og:url" content="https://askvex.vercel.app/">
 <meta property="og:image" content="https://askvex.vercel.app/og.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Vex — brutally honest. on your side.">
+<meta name="twitter:title" content="Vex — Honest, not polite.">
 <meta name="twitter:description" content="Try Vex ✨ the AI that knows when you're lying.">
 <meta name="twitter:image" content="https://askvex.vercel.app/og.jpg">
 <script>
@@ -776,6 +776,53 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     .composer{border-radius:16px}.chat-item .del{opacity:.55}
   }
   @media (prefers-reduced-motion:reduce){.chip,.side-btn,.chat-item,.composer{transition:none}}
+
+  /* ============ VEX ultimate — premium minimal, less cringe ============ */
+  :root,html[data-theme="light"]{--bg:#fbfbfc;--panel:#ffffff;--accent:#6d28d9}
+  html[data-theme="dark"]{--bg:#060607;--panel:#0b0b0c;--accent:#a78bfa}
+  body{letter-spacing:0}
+  /* splash: shard reveal, no stars/dots theatre */
+  #splash{background:radial-gradient(560px 380px at 50% 38%,color-mix(in srgb,var(--accent) 10%,transparent),transparent 70%),var(--bg);transition:opacity .45s ease,visibility 0s linear .45s}
+  .splash-inner{gap:0;animation:vexSplashIn .7s cubic-bezier(.22,.8,.32,1) both}
+  @keyframes vexSplashIn{from{opacity:0;transform:translateY(10px) scale(.985)}to{opacity:1;transform:none}}
+  .splash-logo{width:76px;height:76px;border-radius:20px;box-shadow:0 18px 44px color-mix(in srgb,var(--accent) 26%,transparent);animation:vexShard 2.4s ease-in-out infinite}
+  @keyframes vexShard{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}
+  .splash-name{margin-top:24px;font-size:26px;font-weight:650;letter-spacing:.52em;text-indent:.52em}
+  .splash-name span{animation-duration:.45s}
+  .splash-name span:nth-child(1){animation-delay:.08s}.splash-name span:nth-child(2){animation-delay:.18s}.splash-name span:nth-child(3){animation-delay:.28s}
+  .splash-tagline{margin-top:10px;font-size:12.5px;letter-spacing:.14em;text-transform:uppercase;animation-delay:.42s}
+  .splash-bar{margin-top:30px;width:132px;height:2px;background:var(--line);overflow:hidden}
+  .splash-bar-fill{width:38%;background:linear-gradient(90deg,transparent,var(--accent),transparent);animation:vexBar 1.05s ease-in-out infinite}
+  @keyframes vexBar{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+  .splash-dots{display:none}
+  /* greeting */
+  .greet{margin-top:8vh}
+  .greet-eyebrow{font-size:11px;font-weight:700;letter-spacing:.34em;text-transform:uppercase;color:var(--accent);margin:0 0 14px}
+  .greet h2{font-size:clamp(38px,6vw,56px);letter-spacing:-.025em}
+  .greet p{font-size:15.5px;color:var(--mut)}
+  /* chips: quiet cards with arrow */
+  .chip{position:relative;text-align:left;padding-right:38px;background:var(--panel)}
+  .chip::after{content:"↗";position:absolute;right:15px;top:50%;transform:translateY(-50%);color:var(--mut);font-size:14px;transition:color .15s,transform .15s}
+  .chip:hover::after{color:var(--accent);transform:translate(2px,-60%)}
+  /* messages */
+  .wrap{gap:26px}
+  .msg{line-height:1.72}
+  .user{border-radius:18px 18px 6px 18px;padding:11px 16px;max-width:82%}
+  .badge{display:inline-flex;align-items:center;gap:6px}
+  .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+  .msg-actions,.speak-row{opacity:.82}
+  .msg:hover .msg-actions,.msg:hover .speak-row{opacity:1}
+  /* sidebar */
+  .brand p{letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+  .chat-item.active{box-shadow:inset 2px 0 0 var(--accent)}
+  .side-empty{padding:8px 10px 12px;font-size:12.5px;line-height:1.55;color:var(--mut)}
+  .head-sub{letter-spacing:.08em;text-transform:uppercase;font-size:10px}
+  /* composer + foot */
+  .composer{border-radius:20px}
+  .foot{font-size:11px;letter-spacing:.02em}
+  .typing{font-size:13px;padding:8px 14px}
+  @media (max-width:760px){.greet{margin-top:6vh}.user{max-width:88%}.splash-logo{width:68px;height:68px}}
+  @media (prefers-reduced-motion:reduce){.splash-inner,.splash-logo,.splash-bar-fill{animation:none}}
 </style>
 </head>
 <body>
@@ -795,7 +842,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   <div class="splash-inner">
     <img class="splash-logo" src="/icon-512.png" alt="" aria-hidden="true">
     <div class="splash-name" aria-hidden="true"><span>V</span><span>E</span><span>X</span></div>
-    <p class="splash-tagline">brutally honest. on your side.</p>
+    <p class="splash-tagline">Honest, not polite.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
     <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
@@ -811,8 +858,8 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   try {
     reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   } catch (e) {}
-  var minShow = reduced ? 600 : 2600;
-  var maxShow = 3500;
+  var minShow = reduced ? 350 : 1350;
+  var maxShow = 2400;
   var ready = document.readyState !== 'loading';
   var hidden = false;
   function hide() {
@@ -848,7 +895,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
     <img class="logo" src="/icon-512.png" alt="" aria-hidden="true">
-    <div><h1>Vex</h1><p>brutally honest · on your side</p></div>
+    <div><h1>Vex</h1><p>Honest, not polite</p></div>
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
   <div class="side-label">Recent</div>
@@ -879,7 +926,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <button class="side-btn" id="rateBtn" aria-expanded="false" aria-controls="ratingPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 2.7 5.6 6.1.8-4.5 4.3 1.1 6.1L12 16.9l-5.4 2.9 1.1-6.1L3.2 9.4l6.1-.8L12 3Z"/></svg><span class="btn-label">Rate Vex</span></button>
     <div class="rating-panel" id="ratingPanel" hidden>
       <div class="rating-title">Rate Vex</div>
-      <div class="rating-current" id="ratingCurrent">How’s Vex doing? Be honest — he can take it.</div>
+      <div class="rating-current" id="ratingCurrent">How is Vex doing? Honest answers only.</div>
       <div class="rating-stars" id="ratingStars" role="radiogroup" aria-label="Rate Vex from 1 to 5 stars">
         <button type="button" class="rating-star" data-rating="1" role="radio" aria-checked="false" aria-label="Rate Vex 1 star">★</button>
         <button type="button" class="rating-star" data-rating="2" role="radio" aria-checked="false" aria-label="Rate Vex 2 stars">★</button>
@@ -901,7 +948,7 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <button class="side-btn" id="installBtn" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Vex</span></button>
     <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Vex</span></button>
     <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Vex</span></button>
-    <div class="about" id="aboutBox">Vex is your brutally honest Gen Z friend. He chats about anything, but if you're lying about homework, he will know 🤦‍♂️<br><br>Built by Naqaash · Vex-coder</div>
+    <div class="about" id="aboutBox">Vex chats about anything — homework, games, life. The difference: he notices when your story doesn't add up, and he says so.<br><br>Built by Naqaash</div>
     <button class="side-btn danger" id="clearBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg><span class="btn-label">Delete this chat</span></button>
   </div>
 </aside>
@@ -912,14 +959,14 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
     <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
     <div>
       <div class="head-name">Vex</div>
-      <div class="head-sub">brutally honest · on your side</div>
+      <div class="head-sub">Honest, not polite</div>
     </div>
   </header>
 
   <div id="chat"><div class="wrap" id="wrap">
     <div class="greet" id="greet">
-      <h2>Real talk.<br>What’s going on?</h2>
-      <p>I’m not here to be polite. I’m here to keep you honest.</p>
+      <p class="greet-eyebrow">Vex</p><h2>Say it straight.</h2>
+      <p>Homework, life, or the excuse you were about to make — tell me, and I'll tell you what I actually think.</p>
     </div>
     <div class="chips" id="chips">
       <button class="chip">Catch me if I'm lying</button>
@@ -932,16 +979,16 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   </div></div>
 
   <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
-    <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span>Image attached — Vex will see it</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
+    <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span>Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
     <div class="composer">
     <button type="button" class="tool-btn" id="plusBtn" title="Add image" aria-label="Add image"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <input type="file" id="fileInput" accept="image/*" hidden>
-    <input id="input" placeholder="Tell Vex the truth…" autocomplete="off">
+    <input id="input" placeholder="Message Vex…" autocomplete="off">
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
   </div></form>
-  <div class="foot">your brutally honest friend. he will call out your excuses tho 🤦‍♂️</div>
+  <div class="foot">Vex can be wrong. Your excuses, though — he notices those.</div>
 </main>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1641,7 +1688,7 @@ function initRating(){
     if(current) current.textContent = selected
       ? 'Your rating: ' + selected + '/5 ' + '★'.repeat(selected) + '☆'.repeat(5 - selected)
         + ' — tap Send rating to save any change.'
-      : 'How’s Vex doing? Be honest — he can take it.';
+      : 'How is Vex doing? Honest answers only.';
     rateBtn.innerHTML = selected
       ? UI_ICONS.star + '<span class="btn-label">Your rating</span><span class="btn-meta">' + selected + '/5</span>'
       : UI_ICONS.star + '<span class="btn-label">Rate Vex</span>';
@@ -1897,7 +1944,7 @@ function studyComplete(){
   try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
   try{
     if(window.Notification && Notification.permission==='granted')
-      new Notification('Vex study session done 🔥', {body:'25 minutes locked in. Take a break.'});
+      new Notification('Study session done', {body:'25 minutes. Proper work. Take a break.'});
   }catch(e){}
 }
 function studyTick(){
@@ -1935,7 +1982,7 @@ function initStudy(){
         studyRemaining=Math.max(0,Math.ceil((studyEndsAt-Date.now())/1000));
         studyRunning=false;
         if(studyTimer){ clearInterval(studyTimer); studyTimer=null; }
-        studySave(); studyPaint('Paused. Vex is watching 👀');
+        studySave(); studyPaint('Paused. The clock noticed.');
       } else {
         if(studyRemaining<=0) studyRemaining=STUDY_SECONDS;
         if(studyRemaining===STUDY_SECONDS || !studySessionId)
@@ -1943,7 +1990,7 @@ function initStudy(){
         studyRunning=true; studyEndsAt=Date.now()+studyRemaining*1000;
         if(studyTimer) clearInterval(studyTimer);
         studyTimer=setInterval(studyTick,1000);
-        studySave(); studyPaint('Locked in. 25 minutes, no excuses 🤦‍♂️');
+        studySave(); studyPaint('25 minutes. Phone down, brain on.');
         try{
           if(window.Notification && Notification.permission==='default')
             Notification.requestPermission().catch(()=>{});
@@ -1987,7 +2034,7 @@ function addOrbit(r, stream){
     d.appendChild(wrapImg);
   } else if(r.image && r.image.generated){
     const gone=document.createElement('div'); gone.className='gen-img-gone';
-    gone.textContent='🎨 Vex generated an image here (not saved on this device — download it next time)';
+    gone.textContent='An image Vex generated was here. It was not saved on this device.';
     d.appendChild(gone);
   }
   d.appendChild(body);
@@ -2365,7 +2412,7 @@ async function connectGoogleService(service, btn){
     appsLocalRemove(cfg.pendingKey);
     appsLocalSet(cfg.errorKey, 'connect failed to start');
     if(btn) btn.disabled = false;
-    alert('Connecting ' + cfg.label + ' failed — try again in a bit 🤦‍♂️');
+    alert('Connecting ' + cfg.label + ' failed. Try again in a bit.');
   }
 }
 const GMAIL_INTENT_RE = /\b(gmail|inbox|unread|(?:e-?)?mails?)\b/i;
@@ -2527,8 +2574,8 @@ async function send(text){
       ? ' Gmail is still test/unverified, so Google may show a warning — that’s expected.'
       : '';
     const reply = currentUser
-      ? 'nah I can’t see your ' + what + ' yet 🤦‍♂️ tap ' + buttons + ' in the sidebar (read-only, I can’t send or change anything), then ask me again.' + gmailNote
-      : 'nah I can’t see your ' + what + ' yet 🤦‍♂️ sign in with Google first, then tap ' + buttons + ' in the sidebar (read-only), then ask me again.' + gmailNote;
+      ? 'I can’t see your ' + what + ' yet. Tap ' + buttons + ' in the sidebar (read-only, I can’t send or change anything), then ask me again.' + gmailNote
+      : 'I can’t see your ' + what + ' yet. Sign in with Google first, then tap ' + buttons + ' in the sidebar (read-only), then ask me again.' + gmailNote;
     const localMsg = {id:makeMessageId(), reply, badge:'CHECKS OUT', suspicion:0};
     addOrbit(localMsg, true);
     history.push({role:'orbit', text:reply, ...localMsg});
@@ -2545,7 +2592,7 @@ async function send(text){
     : askGmail ? 'Vex is checking your Gmail'
     : askCalendar ? 'Vex is checking your calendar' : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
-  t.innerHTML=(checking ? checking : creating ? '🎨 Vex is creating' : writing ? '📝 Vex is writing' : 'Vex is thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  t.innerHTML=(checking ? checking : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
   try{
     // Fetch only what was asked for; failures become an honest
@@ -2600,7 +2647,7 @@ document.getElementById('scrim').addEventListener('click', closeSidebar);
 // ---- sidebar: past chats, delete, memory ----
 function renderChatList(){
   const list=document.getElementById('chatList'); list.innerHTML='';
-  if(!chats.length){ list.innerHTML='<div class="chat-item"><span class="title">No past chats yet</span></div>'; return; }
+  if(!chats.length){ list.innerHTML='<div class="side-empty">No chats yet.<br>Start one — say something honest.</div>'; return; }
   for(const c of chats){
     const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
@@ -2620,9 +2667,9 @@ function renderMemory(){
   const box=document.getElementById('memoryBox');
   box.innerHTML = memory.length
     ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#c4b5fd;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
-    : 'Vex doesn\'t know you yet. Chat with him and he\'ll remember what matters';
+    : 'Nothing saved yet. Chat normally — Vex remembers what matters.';
   const wipe=document.getElementById('wipeMemory');
-  if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Vex forgot everything 🥀'; });
+  if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Clean slate.'; });
 }
 document.getElementById('memoryBtn').addEventListener('click',()=>{
   renderMemory(); document.getElementById('memoryBox').classList.toggle('show');
@@ -2651,7 +2698,7 @@ document.getElementById('imgRemove').addEventListener('click',clearPendingImage)
 fileInput.addEventListener('change',()=>{
   const file=fileInput.files && fileInput.files[0];
   if(!file) return;
-  if(!file.type.startsWith('image/')){ alert('That is not an image 🤦‍♂️'); clearPendingImage(); return; }
+  if(!file.type.startsWith('image/')){ alert('That file is not an image.'); clearPendingImage(); return; }
   const url=URL.createObjectURL(file);
   const im=new Image();
   im.onload=()=>{
@@ -2855,7 +2902,7 @@ function renderAuth(){
           options: { redirectTo: location.origin + location.pathname }
         });
         if(error) throw error;
-      }catch(e){ btn.disabled = false; alert('Google sign-in failed — try again in a bit 🤦‍♂️'); }
+      }catch(e){ btn.disabled = false; alert('Google sign-in failed. Try again in a bit.'); }
     });
     const note = document.createElement('div'); note.className='auth-note';
     note.textContent = 'Sync Vex’s memory + chats across your devices, then optionally connect Calendar or Gmail separately (read-only; Gmail is test/unverified). Guest mode still works without it.';
