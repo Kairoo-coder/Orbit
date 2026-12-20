@@ -263,8 +263,8 @@ module.exports = async (req, res) => {
       dailyBrief: dailyBrief === true,
     });
     // True Web Push for the reply: if the client passed its push
-    // subscription, notify even if the app was killed while Vex was
-    // thinking. The service worker suppresses it when Vex is on screen.
+    // subscription, notify even if the app was killed while Zevy was
+    // thinking. The service worker suppresses it when Zevy is on screen.
     // Fail safe + time-capped so push can never delay/break the reply.
     if (pushLib && pushNotifyReply === true && live !== true && pushLib.pushConfigured()) {
       try {
@@ -273,10 +273,10 @@ module.exports = async (req, res) => {
           const text = String(result.reply || "").replace(/\s+/g, " ").trim();
           const body = text ? text.slice(0, 160)
             : (result.document ? "Your document is ready."
-            : result.image ? "Your image is ready." : "Vex replied.");
+            : result.image ? "Your image is ready." : "Zevy replied.");
           const tag = String(pushReplyTag || "vex-reply").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || "vex-reply";
           await Promise.race([
-            pushLib.sendPush(sub, { title: "Vex replied", body, tag, url: "/" },
+            pushLib.sendPush(sub, { title: "Zevy replied", body, tag, url: "/" },
               { ttlSeconds: 3600, timeoutMs: 2500 }),
             new Promise((r) => setTimeout(r, 2500)),
           ]);
@@ -297,11 +297,11 @@ module.exports = async (req, res) => {
     if (quota) {
       return res.status(429).json({
         error:
-          "Vex is recharging — too many people talking at once 🤦‍♂️ give him a bit and try again.",
+          "Zevy is recharging — too many people talking at once 🤦‍♂️ give her a bit and try again.",
       });
     }
     return res.status(502).json({
-      error: "Vex's brain hiccuped. Try again in a minute.",
+      error: "Zevy's brain hiccuped. Try again in a minute.",
     });
   }
 };
