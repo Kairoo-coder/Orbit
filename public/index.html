@@ -1161,6 +1161,8 @@ button.send{width:48px;height:48px;border-radius:999px;
     </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
+    <button class="side-btn" id="idleFollowBtn" aria-pressed="true" aria-label="Toggle idle follow-up messages" title="If you go quiet for 6 seconds after a reply, Vex sends one local follow-up. Typing resets the timer."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Idle follow-ups</span><span class="btn-meta">On</span></button>
+    <button class="side-btn" id="notificationsBtn" aria-pressed="false" aria-label="Enable notifications" title="Notifications for idle follow-ups, replies ready in the background, and the study timer. Permission is only requested when you tap this."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="btn-label">Notifications</span><span class="btn-meta">Enable</span></button>
     <button class="side-btn" id="voiceStudioBtn" aria-expanded="false" aria-controls="voiceStudioPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="btn-label">Voice studio</span><span class="btn-meta">Pitch · speed</span></button>
     <div class="phase2-panel" id="voiceStudioPanel" hidden>
       <label for="voiceSelect">Voice / accent</label>
@@ -3037,6 +3039,7 @@ function setPendingEdit(idx){
 }
 function startEditLast(){
   if(sendBtn.disabled) return;
+  try{ cancelIdleFollowup(); }catch(e){}
   const idx=lastUserIndex(); if(idx<0) return;
   const raw=String(history[idx].text||'').replace(/^\[(?:image|pdf|video)\]\s*/,'');
   setPendingEdit(idx);
@@ -3047,6 +3050,7 @@ function startEditLast(){
 }
 async function regenerateLast(btn){
   if(sendBtn.disabled) return;
+  try{ cancelIdleFollowup(); }catch(e){}
   const idx=lastUserIndex(); if(idx<0) return;
   const raw=String(history[idx].text||'');
   const text=raw.replace(/^\[(?:image|pdf|video)\]\s*/,'').trim();
@@ -3078,6 +3082,336 @@ function makeRegenButton(){
 input.addEventListener('keydown', e=>{
   if(e.key==='Escape' && pendingEditIndex!==null){ setPendingEdit(null); input.value=''; }
 });
+
+// ---- idle follow-ups + notifications (local only, no quota) ----
+// After a FRESH reply burst finishes, wait 6 seconds. Composer typing
+// resets the countdown; sending, editing/regenerating, switching or
+// deleting chats, starting Live, or turning the toggle off cancels it.
+// Exactly one local nudge per reply, chosen from contextual variants
+// (no fetch, no Gemini/Tavily quota). The nudge is persisted on that
+// reply as idleNudge, so it survives reload/sync and is included in
+// the next turn's context. Serious/stressed replies never get one.
+// Notifications use Notification API permission (requested ONLY from
+// the sidebar button tap) + ServiceWorkerRegistration.showNotification
+// when available, with a page Notification fallback. Idle/reply
+// notifications fire only when hidden/unfocused; study-done always.
+// This is local notification, not Web Push: if the OS kills the app
+// process, timers cannot fire until Vex is reopened.
+const IDLE_FOLLOWUP_MS = 6000;
+const IDLE_MAX_LATENESS_MS = 90000;
+const IDLE_FOLLOWUPS_KEY = 'vex-idle-followups';
+const NOTIFICATIONS_KEY = 'vex-notifications';
+let idleFollowupsEnabled = true;
+let notificationsEnabled = true;
+try{ idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) !== '0'; }catch(e){}
+try{ notificationsEnabled = localStorage.getItem(NOTIFICATIONS_KEY) !== '0'; }catch(e){}
+let idleCandidate = null;
+let idleTimer = null;
+
+function notificationSupported(){
+  try{ return 'Notification' in window && window.isSecureContext !== false; }catch(e){ return false; }
+}
+function notificationNeedsInstall(){
+  try{
+    const ua = String(navigator.userAgent || '');
+    const ios = /iphone|ipad|ipod/i.test(ua) ||
+      (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    const standalone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+      navigator.standalone === true;
+    return ios && !standalone;
+  }catch(e){ return false; }
+}
+function paintIdleFollowupToggle(){
+  const b = document.getElementById('idleFollowBtn');
+  if(!b) return;
+  b.setAttribute('aria-pressed', idleFollowupsEnabled ? 'true' : 'false');
+  const meta = b.querySelector('.btn-meta');
+  if(meta) meta.textContent = idleFollowupsEnabled ? 'On' : 'Off';
+}
+function paintNotificationsButton(){
+  const b = document.getElementById('notificationsBtn');
+  if(!b) return;
+  const meta = b.querySelector('.btn-meta');
+  let label = 'Enable', pressed = false;
+  let title = 'Notifications for idle follow-ups, replies ready in the background, and the study timer. Permission is only requested when you tap this.';
+  if(!notificationSupported()){
+    label = notificationNeedsInstall() ? 'Install first' : 'Unavailable';
+    title = notificationNeedsInstall()
+      ? 'On iPhone/iPad, install Vex to the Home Screen first, then enable notifications here.'
+      : 'Notifications are not supported in this browser.';
+  } else if(Notification.permission === 'denied'){
+    label = 'Blocked';
+    title = 'Notifications are blocked for Vex in your browser/app settings. Allow them there, then come back.';
+  } else if(Notification.permission === 'granted'){
+    label = notificationsEnabled ? 'On' : 'Off';
+    pressed = notificationsEnabled;
+    title = notificationsEnabled
+      ? 'Notifications on for idle follow-ups, background replies and study timer. Tap to turn off in Vex.'
+      : 'Notifications off in Vex. Tap to turn them back on.';
+  }
+  if(meta) meta.textContent = label;
+  b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
+  b.setAttribute('aria-label', label === 'Enable' ? 'Enable notifications' : 'Notifications ' + label);
+  b.title = title;
+}
+async function showVexNotification(title, body, tag, opts){
+  try{
+    if(!notificationsEnabled || !notificationSupported() || Notification.permission !== 'granted')
+      return false;
+    const force = !!(opts && opts.force);
+    const focused = !document.hidden && (!document.hasFocus || document.hasFocus());
+    if(!force && focused) return false; // bubble is already on screen
+    const options = {
+      body: String(body || '').replace(/\s+/g,' ').trim().slice(0,180),
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: String(tag || 'vex').slice(0,80),
+      renotify: false,
+      data: { url: '/' }
+    };
+    if('serviceWorker' in navigator && navigator.serviceWorker.ready){
+      try{
+        const reg = await Promise.race([
+          navigator.serviceWorker.ready,
+          new Promise((resolve, reject)=>setTimeout(()=>reject(new Error('service worker timeout')), 1500))
+        ]);
+        if(reg && reg.showNotification){
+          await reg.showNotification(title, options);
+          return true;
+        }
+      }catch(e){ /* fall through to page Notification */ }
+    }
+    const n = new Notification(title, options);
+    n.onclick = ()=>{ try{ window.focus(); }catch(e){} try{ n.close(); }catch(e){} };
+    return true;
+  }catch(e){ return false; }
+}
+function notifyReplyReady(r){
+  try{
+    const text = String((r && (r.reply || r.text)) || '').replace(/\s+/g,' ').trim();
+    const body = text ? text.slice(0,140)
+      : (r && r.document ? 'Your document is ready.'
+      : r && r.image ? 'Your image is ready.' : 'Vex replied.');
+    showVexNotification('Vex replied', body, 'vex-reply-' + ((r && r.id) || Date.now()));
+  }catch(e){}
+}
+function idleContextText(ctx){
+  return (String(ctx.lastUserText || '') + '\n' + String(ctx.fullText || ctx.mainText || '')).toLowerCase();
+}
+function idleShouldSuppress(ctx){
+  const text = idleContextText(ctx);
+  if(/^nah something broke/i.test(String(ctx.mainText || ''))) return true;
+  return /\b(stressed|anxious|anxiety|panic|depressed|depression|suicidal|suicide|self[- ]harm|hurt myself|kill myself|grieving|grief|crying|cried|lonely|overwhelmed|burnt out|burned out|exhausted|can't cope|cant cope)\b/.test(text) ||
+    /\b(i'?m|i am|feeling|feel) (really )?(sad|scared|afraid|stressed|anxious|overwhelmed|exhausted)\b/.test(text);
+}
+function idleNudgeCategory(ctx, hasDraft){
+  if(hasDraft) return 'draft';
+  const user = String(ctx.lastUserText || '').toLowerCase();
+  const text = idleContextText(ctx);
+  if(/\b(am i|rate me|what do you think of me)\b/.test(user) &&
+     /\b(goat|king|queen|pretty|beautiful|handsome|smart|funny|cool|good looking|attractive)\b/.test(user))
+    return 'glaze';
+  if(ctx.badge === 'NOT BUYING IT' || ctx.badge === 'CAUGHT YOU') return 'caught';
+  if(ctx.hasDocument) return 'document';
+  if(ctx.hasImage) return 'image';
+  if(ctx.hasWidget) return 'widget';
+  if(/\b(homework|assignment|worksheet|exam|test tomorrow|study|studying|maths|math|equation|fraction|algebra)\b/.test(text))
+    return 'homework';
+  if(/\b(connect|sign in|sidebar)\b/.test(text) && /\b(tap|click|button|sidebar)\b/.test(text))
+    return 'connect';
+  if(/```/.test(String(ctx.fullText || '')) || /\b(code|bug|compile|function|script)\b/.test(user))
+    return 'code';
+  if(/\?\s*$/.test(String(ctx.fullText || ctx.mainText || '').trim())) return 'question';
+  return 'generic';
+}
+function idleNudgeText(ctx, hasDraft){
+  const pools = {
+    draft: [
+      "that draft isn't sending itself btw",
+      "you typed it, now commit. send.",
+      "half a message is still an excuse with punctuation",
+      "the send button is right there. I checked."
+    ],
+    glaze: [
+      "still the goat btw. don't let the silence humble you",
+      "yeah I'm still thinking about how iconic that was",
+      "quiet now? aura too loud, understandable"
+    ],
+    caught: [
+      "silence? yeah, that's what I thought 😭",
+      "caught and now buffering. classic.",
+      "going quiet won't un-catch you btw 🤦‍♂️",
+      "the excuse expired and so did the conversation apparently"
+    ],
+    document: [
+      "the card isn't gonna read itself btw",
+      "download it or just admiring my work?",
+      "I made a whole document and got silence. criminal."
+    ],
+    image: [
+      "rate it, don't just stare at it",
+      "I made art and got silence. criminal.",
+      "be honest, is it giving or not?"
+    ],
+    widget: [
+      "tap the widget, it does stuff",
+      "interactive means you interact btw",
+      "that widget is waiting on you, not me"
+    ],
+    homework: [
+      "staring at the step won't solve it. try it, I'll check your work",
+      "pencil. paper. one step. go.",
+      "you went quiet right where the thinking starts. interesting.",
+      "do the next line, then come back and show me"
+    ],
+    connect: [
+      "button's in the sidebar. I believe in you, barely",
+      "connect it, then come back and act surprised",
+      "still not connected btw. the button hasn't moved."
+    ],
+    code: [
+      "run it. staring won't compile it",
+      "test it before you declare victory",
+      "silence means it worked or it exploded. which one?"
+    ],
+    question: [
+      "that question wasn't rhetorical btw",
+      "the answer's not gonna type itself",
+      "you're thinking or hiding? answer."
+    ],
+    generic: [
+      "hello?? did my honesty knock you offline 😭",
+      "six seconds of silence is crazy, say something",
+      "you're just staring at me now. bold strategy",
+      "nah don't go quiet on me, we were getting somewhere",
+      "the typing bubble retired or what",
+      "I'm not a screensaver btw",
+      "blink twice if the truth hurt",
+      "that silence just told on you 🤦‍♂️",
+      "okay mysterious era. say the thing.",
+      "I can wait. your excuses can't."
+    ]
+  };
+  const pool = pools[idleNudgeCategory(ctx, hasDraft)] || pools.generic;
+  let last = '';
+  try{ last = localStorage.getItem('vex-idle-last-nudge') || ''; }catch(e){}
+  const choices = pool.filter(t=>t !== last);
+  const text = choices[Math.floor(Math.random() * choices.length)] || pool[0];
+  try{ localStorage.setItem('vex-idle-last-nudge', text); }catch(e){}
+  return text;
+}
+function cancelIdleFollowup(){
+  if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
+  if(idleCandidate) idleCandidate.cancelled = true;
+  idleCandidate = null;
+}
+function beginIdleReply(ctx){
+  cancelIdleFollowup();
+  if(!idleFollowupsEnabled || !ctx || idleShouldSuppress(ctx)) return null;
+  const token = Object.assign({}, ctx, {
+    chatId: activeId,
+    createdAt: Date.now(),
+    dueAt: 0,
+    armed: false,
+    fired: false,
+    cancelled: false
+  });
+  idleCandidate = token;
+  return token;
+}
+function resetIdleTimer(token){
+  if(idleTimer) clearTimeout(idleTimer);
+  token.dueAt = Date.now() + IDLE_FOLLOWUP_MS;
+  idleTimer = setTimeout(()=>fireIdleFollowup(token), IDLE_FOLLOWUP_MS);
+}
+function armIdleFollowup(token){
+  if(!token || token !== idleCandidate || token.cancelled || token.fired || !idleFollowupsEnabled)
+    return;
+  token.armed = true;
+  resetIdleTimer(token);
+}
+function fireIdleFollowup(token){
+  idleTimer = null;
+  if(!token || token !== idleCandidate || token.cancelled || token.fired || !idleFollowupsEnabled)
+    return;
+  if(token.chatId !== activeId){ cancelIdleFollowup(); return; }
+  if(typeof liveActive !== 'undefined' && liveActive){ cancelIdleFollowup(); return; }
+  if(sendBtn.disabled){ cancelIdleFollowup(); return; } // another reply in flight
+  if(Date.now() - token.dueAt > IDLE_MAX_LATENESS_MS){ cancelIdleFollowup(); return; } // stale after sleep/freeze
+  if(history.length && history[history.length - 1].role === 'user'){ cancelIdleFollowup(); return; }
+  let match = null;
+  for(let i = history.length - 1; i >= 0; i--){
+    const m = history[i];
+    if(!m || m.role !== 'orbit') continue;
+    if(token.replyId && m.id !== token.replyId){ cancelIdleFollowup(); return; }
+    if(!token.replyId && String(m.text || '') !== token.mainText){ cancelIdleFollowup(); return; }
+    match = m;
+    break;
+  }
+  if(match && match.idleNudge){ token.fired = true; idleCandidate = null; return; }
+  token.fired = true;
+  idleCandidate = null;
+  const text = idleNudgeText(token, !!(input.value && input.value.trim()));
+  try{ addExtraBubble(text, 'idle-bubble'); }catch(e){}
+  if(match){
+    match.idleNudge = text;
+    try{ save(); renderChatList(); }catch(e){}
+  }
+  showVexNotification('Vex', text, 'vex-idle-' + (token.replyId || token.createdAt));
+}
+// Typing in the composer resets the 6-second countdown. Focus alone
+// does not block it (desktop refocuses the composer after replies);
+// a half-typed draft gets a draft-specific nudge instead.
+input.addEventListener('input', ()=>{
+  if(idleCandidate && idleCandidate.armed && !idleCandidate.fired)
+    resetIdleTimer(idleCandidate);
+});
+document.getElementById('idleFollowBtn')?.addEventListener('click', ()=>{
+  idleFollowupsEnabled = !idleFollowupsEnabled;
+  try{ localStorage.setItem(IDLE_FOLLOWUPS_KEY, idleFollowupsEnabled ? '1' : '0'); }catch(e){}
+  if(!idleFollowupsEnabled) cancelIdleFollowup();
+  paintIdleFollowupToggle();
+});
+document.getElementById('notificationsBtn')?.addEventListener('click', async ()=>{
+  // Permission is requested ONLY here, on the user's tap.
+  try{
+    if(!notificationSupported()){ paintNotificationsButton(); return; }
+    if(Notification.permission === 'granted'){
+      notificationsEnabled = !notificationsEnabled;
+    } else if(Notification.permission === 'denied'){
+      notificationsEnabled = false;
+    } else {
+      const permission = await new Promise(resolve=>{
+        let settled = false;
+        const done = value=>{ if(!settled){ settled = true; resolve(value); } };
+        try{
+          const result = Notification.requestPermission(done);
+          if(result && typeof result.then === 'function') result.then(done, ()=>done(Notification.permission));
+        }catch(e){ done(Notification.permission); }
+      });
+      notificationsEnabled = permission === 'granted';
+    }
+    try{ localStorage.setItem(NOTIFICATIONS_KEY, notificationsEnabled ? '1' : '0'); }catch(e){}
+  }catch(e){}
+  paintNotificationsButton();
+});
+window.addEventListener('storage', e=>{
+  try{
+    if(e.key === IDLE_FOLLOWUPS_KEY){
+      idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) !== '0';
+      if(!idleFollowupsEnabled) cancelIdleFollowup();
+      paintIdleFollowupToggle();
+    }
+    if(e.key === NOTIFICATIONS_KEY){
+      notificationsEnabled = localStorage.getItem(NOTIFICATIONS_KEY) !== '0';
+      paintNotificationsButton();
+    }
+  }catch(_){}
+});
+document.addEventListener('visibilitychange', paintNotificationsButton);
+window.addEventListener('focus', paintNotificationsButton);
+paintIdleFollowupToggle();
+paintNotificationsButton();
 
 // ---- study timer + streak (local only, fail-safe) ----
 const STUDY_KEY='vex-study';
@@ -3134,7 +3468,7 @@ function studyPaint(msg){
     if(typeof msg==='string'){ const m=document.getElementById('studyMsg'); if(m) m.textContent=msg; }
   }catch(e){}
 }
-function studyComplete(){
+function studyComplete(shouldNotify){
   studyRunning=false; studyRemaining=0;
   if(studyTimer){ clearInterval(studyTimer); studyTimer=null; }
   try{
@@ -3148,10 +3482,8 @@ function studyComplete(){
   }catch(e){}
   studyPaint('Session done. Proud of you — no lie detected. Take a 5-minute break.');
   try{ if(navigator.vibrate) navigator.vibrate([200,100,200]); }catch(e){}
-  try{
-    if(window.Notification && Notification.permission==='granted')
-      new Notification('Study session done', {body:'25 minutes. Proper work. Take a break.'});
-  }catch(e){}
+  if(shouldNotify !== false)
+    showVexNotification('Study session done', '25 minutes. Proper work. Take a break.', 'vex-study-done', {force:true});
 }
 function studyTick(){
   if(!studyRunning) return;
@@ -3173,7 +3505,7 @@ function initStudy(){
     studyTimer=setInterval(studyTick,1000);
   } else if(saved.endsAt && saved.endsAt<=Date.now() && saved.sessionId){
     // Finished while Vex was closed — count it once.
-    studySessionId=saved.sessionId; studyComplete();
+    studySessionId=saved.sessionId; studyComplete(false);
   } else {
     studyRemaining=saved.remaining||STUDY_SECONDS;
   }
@@ -3197,10 +3529,8 @@ function initStudy(){
         if(studyTimer) clearInterval(studyTimer);
         studyTimer=setInterval(studyTick,1000);
         studySave(); studyPaint('25 minutes. Phone down, brain on.');
-        try{
-          if(window.Notification && Notification.permission==='default')
-            Notification.requestPermission().catch(()=>{});
-        }catch(e){}
+        // Notification permission is only requested from the
+        // sidebar Notifications button tap, never here.
       }
     }catch(e){ studyPaint(); }
   });
@@ -3225,8 +3555,8 @@ function cleanExtraMessagesClient(raw){
   }
   return out;
 }
-function addExtraBubble(text){
-  const d=document.createElement('div'); d.className='msg orbit extra-bubble';
+function addExtraBubble(text, extraClass){
+  const d=document.createElement('div'); d.className='msg orbit extra-bubble'+(extraClass ? ' '+extraClass : '');
   const body=document.createElement('div');
   if(!renderReplyBody(body, text)) body.textContent=text;
   d.appendChild(body);
@@ -3241,6 +3571,17 @@ function addOrbit(r, stream){
   badge.textContent = r.badge + (r.badge!=='CHECKS OUT' ? ' · suspicion '+r.suspicion+'%' : '');
   const extraMessages = cleanExtraMessagesClient(r.extraMessages);
   const fullText = [String(r.reply || r.text || ''), ...extraMessages].filter(Boolean).join('\n');
+  const idleToken = stream ? beginIdleReply({
+    replyId: r.id || '',
+    mainText: String(r.reply || r.text || ''),
+    fullText,
+    badge: r.badge || '',
+    hasDocument: !!r.document,
+    hasWidget: !!r.widget,
+    hasImage: !!r.image,
+    lastUserText: (()=>{ for(let i=history.length-1;i>=0;i--) if(history[i].role==='user') return String(history[i].text || ''); return ''; })()
+  }) : null;
+  if(stream) notifyReplyReady(r);
   const body=document.createElement('div');
   const textNode=document.createTextNode('');
   body.appendChild(textNode);
@@ -3289,13 +3630,21 @@ function addOrbit(r, stream){
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   let extrasQueued=false;
   function queueExtras(){
-    if(extrasQueued || !extraMessages.length) return;
+    if(extrasQueued) return;
     extrasQueued=true;
-    if(!stream || reduced){ extraMessages.forEach(t=>addExtraBubble(t)); return; }
+    const storedIdle = !stream && typeof r.idleNudge === 'string'
+      ? r.idleNudge.replace(/\s+/g,' ').trim().slice(0,220) : '';
+    const finishBurst=()=>{
+      if(storedIdle) addExtraBubble(storedIdle, 'idle-bubble');
+      if(idleToken) armIdleFollowup(idleToken);
+    };
+    if(!extraMessages.length){ finishBurst(); return; }
+    if(!stream || reduced){ extraMessages.forEach(t=>addExtraBubble(t)); finishBurst(); return; }
     // Ragebait burst: typing dots, then each follow-up bubble in turn.
+    // The idle countdown starts only after the last burst bubble.
     let idx=0;
     const next=()=>{
-      if(idx>=extraMessages.length) return;
+      if(idx>=extraMessages.length){ finishBurst(); return; }
       const t=extraMessages[idx++];
       const typing=document.createElement('div');
       typing.className='msg orbit typing extra-typing'; typing.setAttribute('role','status');
@@ -4274,6 +4623,7 @@ function updateSendState(sending){
 }
 input.addEventListener('input',()=>updateSendState(false));
 async function send(text){
+  try{ cancelIdleFollowup(); }catch(e){}
   text=(text||'').trim();
   if(pendingEditIndex!==null && text){
     const idx=pendingEditIndex; setPendingEdit(null);
@@ -4422,7 +4772,7 @@ async function send(text){
       if(rb){ if(rb.error || rb.notFound) robloxError = true; else robloxContext = rb.context; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.idleNudge ? String(m.text || '')+'\n'+m.idleNudge : m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -4508,7 +4858,7 @@ function renderChatList(){
     date.textContent=chatDateLabel(c.updated)+(last ? ' · '+String(last.text).replace(/^\[(?:image|pdf|video)\]\s*/,'').slice(0,42) : '');
     main.append(title,date);
     const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat'; del.setAttribute('aria-label','Delete chat '+(c.title||'New chat'));
-    const open=()=>{ activeId=c.id; history=active().messages; save(); location.reload(); };
+    const open=()=>{ try{ cancelIdleFollowup(); }catch(e){} activeId=c.id; history=active().messages; save(); location.reload(); };
     row.addEventListener('click',open);
     row.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }});
     del.addEventListener('click',e=>{ e.stopPropagation(); deleteChat(c.id); });
@@ -4522,6 +4872,7 @@ function renderChatList(){
   if(toggle) toggle.addEventListener('click',()=>{ showAllChats=!showAllChats; renderChatList(); });
 })();
 function deleteChat(id){
+  try{ cancelIdleFollowup(); }catch(e){}
   chats = chats.filter(c=>c.id!==id);
   if(!chats.length) chats=[{id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()}];
   if(activeId===id) activeId=chats[0].id;
@@ -4539,6 +4890,7 @@ document.getElementById('memoryBtn').addEventListener('click',()=>{
   renderMemory(); document.getElementById('memoryBox').classList.toggle('show');
 });
 document.getElementById('newChat').addEventListener('click',()=>{
+  try{ cancelIdleFollowup(); }catch(e){}
   const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()};
   chats.unshift(c); activeId=c.id; history=c.messages; save(); location.reload();
 });
@@ -4854,6 +5206,7 @@ if(!SpeechRec){
   function startLive(){
     if(!SpeechRec){ alert('Vex Live needs speech recognition — try Chrome on Android or desktop.'); return; }
     if(!voiceSupported){ alert('Vex Live needs speech playback, which this browser does not support.'); return; }
+    try{ cancelIdleFollowup(); }catch(e){}
     liveActive=true; muted=false; busy=false; liveSession++;
     const muteBtn=document.getElementById('liveMute');
     if(muteBtn){ muteBtn.textContent='Mute mic'; muteBtn.setAttribute('aria-pressed','false'); }
