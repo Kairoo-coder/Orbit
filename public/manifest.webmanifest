@@ -1,7 +1,7 @@
 {
-  "name": "Vex",
-  "short_name": "Vex",
-  "description": "Try Vex \u2728 the AI that knows when you're lying",
+  "name": "Zevy",
+  "short_name": "Zevy",
+  "description": "Try Zevy \u2728 the AI that knows when you're lying",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",

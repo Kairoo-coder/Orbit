@@ -1,9 +1,9 @@
-// Vex service worker — auto-update, no reinstall needed.
+// Zevy service worker — auto-update, no reinstall needed.
 // Network-first for everything same-origin (navigations, index, manifest,
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v6';
+const CACHE_VERSION = 'vex-v7';
 const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html'];
 
 self.addEventListener('install', (event) => {
@@ -57,8 +57,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 
-// Notification tap: focus an existing Vex window (navigating it to the
-// notification target when possible) or open Vex fresh. Targets are
+// Notification tap: focus an existing Zevy window (navigating it to the
+// notification target when possible) or open Zevy fresh. Targets are
 // same-origin paths only.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
@@ -87,7 +87,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 // True Web Push (RFC 8291 payload decrypted by the browser for us).
-// Show the notification unless a Vex window is visible+focused right now
+// Show the notification unless a Zevy window is visible+focused right now
 // (the bubble is already on screen). Same tag as the local notification,
 // so background local+push collapse into one instead of doubling.
 self.addEventListener('push', (event) => {
@@ -95,12 +95,12 @@ self.addEventListener('push', (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch (e) {
     try { payload = { body: event.data ? event.data.text() : '' }; } catch (_) {}
   }
-  const title = String(payload.title || 'Vex').slice(0, 80);
+  const title = String(payload.title || 'Zevy').slice(0, 80);
   let url = '/';
   if (typeof payload.url === 'string' && payload.url.startsWith('/') && !payload.url.startsWith('//'))
     url = payload.url;
   const options = {
-    body: String(payload.body || 'Vex sent you a message.').slice(0, 220),
+    body: String(payload.body || 'Zevy sent you a message.').slice(0, 220),
     icon: '/icon-192.png',
     badge: '/icon-192.png',
     tag: String(payload.tag || 'vex-push').slice(0, 80),
