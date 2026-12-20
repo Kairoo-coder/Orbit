@@ -1163,6 +1163,7 @@ button.send{width:48px;height:48px;border-radius:999px;
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
     <button class="side-btn" id="idleFollowBtn" aria-pressed="true" aria-label="Toggle idle follow-up messages" title="If you go quiet for 6 seconds after a reply, Vex sends one local follow-up. Typing resets the timer."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Idle follow-ups</span><span class="btn-meta">On</span></button>
     <button class="side-btn" id="notificationsBtn" aria-pressed="false" aria-label="Enable notifications" title="Notifications for idle follow-ups, replies ready in the background, and the study timer. Permission is only requested when you tap this."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="btn-label">Notifications</span><span class="btn-meta">Enable</span></button>
+    <button class="side-btn" id="pushTestBtn" hidden aria-label="Send a test push notification in 5 seconds" title="Sends a real Web Push in 5 seconds — background or close Vex to see it land."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span class="btn-label">Test push</span><span class="btn-meta">5s</span></button>
     <button class="side-btn" id="voiceStudioBtn" aria-expanded="false" aria-controls="voiceStudioPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="btn-label">Voice studio</span><span class="btn-meta">Pitch · speed</span></button>
     <div class="phase2-panel" id="voiceStudioPanel" hidden>
       <label for="voiceSelect">Voice / accent</label>
@@ -1307,6 +1308,10 @@ const SUPABASE_ANON_KEY = 'sb_publishable_wyl29AmlHydgWPx6ATC5PA_4CamE7KM';
 // publishable key). Fill in after creating the free Spotify developer
 // app (see SETUP.md). NEVER put the Spotify Client Secret here.
 const SPOTIFY_CLIENT_ID = 'd47234938b5d48bf9ef82708f3951003';
+// VAPID public key for true Web Push — public-safe. Normally left blank:
+// the client fetches it from GET /api/push (server env VAPID_PUBLIC_KEY),
+// so setup is env-vars only. NEVER put VAPID_PRIVATE_KEY here.
+const VAPID_PUBLIC_KEY = '';
 let sb = null, currentUser = null, syncTimer = null, cloudSyncing = false; // declared early: save() runs before auth init
 const wrap = document.getElementById('wrap');
 const chat = document.getElementById('chat');
@@ -3095,8 +3100,11 @@ input.addEventListener('keydown', e=>{
 // the sidebar button tap) + ServiceWorkerRegistration.showNotification
 // when available, with a page Notification fallback. Idle/reply
 // notifications fire only when hidden/unfocused; study-done always.
-// This is local notification, not Web Push: if the OS kills the app
-// process, timers cannot fire until Vex is reopened.
+// True Web Push on top of local notifications: reply pushes are sent by
+// /api/chat, idle pushes by a held /api/push schedule-idle request, so
+// both land even if the OS kills the app. SW suppresses push when Vex is
+// visible+focused; same tags collapse local+push into one notification.
+// If VAPID env vars are not set up yet, everything degrades to local-only.
 const IDLE_FOLLOWUP_MS = 6000;
 const IDLE_MAX_LATENESS_MS = 90000;
 const IDLE_FOLLOWUPS_KEY = 'vex-idle-followups';
@@ -3143,7 +3151,7 @@ function paintNotificationsButton(){
     label = 'Blocked';
     title = 'Notifications are blocked for Vex in your browser/app settings. Allow them there, then come back.';
   } else if(Notification.permission === 'granted'){
-    label = notificationsEnabled ? 'On' : 'Off';
+    label = notificationsEnabled ? (pushSubscriptionJson ? 'Push on' : 'On') : 'Off';
     pressed = notificationsEnabled;
     title = notificationsEnabled
       ? 'Notifications on for idle follow-ups, background replies and study timer. Tap to turn off in Vex.'
@@ -3152,7 +3160,135 @@ function paintNotificationsButton(){
   if(meta) meta.textContent = label;
   b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
   b.setAttribute('aria-label', label === 'Enable' ? 'Enable notifications' : 'Notifications ' + label);
-  b.title = title;
+  b.title = (notificationsEnabled && Notification.permission === 'granted' &&
+    pushServerConfigured === false)
+    ? 'Local notifications on. True Web Push needs the one-time VAPID setup (see SETUP.md).'
+    : title;
+  try{ paintPushTestButton(); }catch(e){}
+}
+
+// ---- true Web Push client (fail-safe; local notifications remain) ----
+let pushSubscriptionJson = null;
+let pushServerConfigured = null; // null=unknown, true/false from /api/push
+let pushConfigCache = null;
+let lastPushReplyTag = '';
+let idlePushAbort = null;
+let idlePushJobId = '';
+function pushSupported(){
+  try{ return 'serviceWorker' in navigator && 'PushManager' in window && notificationSupported(); }
+  catch(e){ return false; }
+}
+function urlBase64ToUint8Array(base64String){
+  const padding = '='.repeat((4 - base64String.length % 4) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const raw = atob(base64);
+  const out = new Uint8Array(raw.length);
+  for(let i=0;i<raw.length;i++) out[i] = raw.charCodeAt(i);
+  return out;
+}
+async function fetchPushConfig(){
+  if(pushConfigCache) return pushConfigCache;
+  try{
+    const res = await fetch('/api/push', {headers:{'Accept':'application/json'}});
+    const data = await res.json();
+    pushConfigCache = data || {};
+    pushServerConfigured = !!(data && data.configured);
+  }catch(e){
+    pushConfigCache = VAPID_PUBLIC_KEY ? {configured:true, publicKey:VAPID_PUBLIC_KEY} : {configured:false};
+    pushServerConfigured = !!VAPID_PUBLIC_KEY;
+  }
+  return pushConfigCache;
+}
+async function registerPushWithServer(subJson){
+  try{
+    const headers = {'Content-Type':'application/json'};
+    try{
+      if(sb && sb.auth && sb.auth.getSession){
+        const got = await sb.auth.getSession();
+        const token = got && got.data && got.data.session && got.data.session.access_token;
+        if(token) headers['Authorization'] = 'Bearer ' + token;
+      }
+    }catch(e){}
+    await fetch('/api/push', {method:'POST', headers,
+      body: JSON.stringify({action:'subscribe', subscription: subJson})});
+  }catch(e){ /* subscription still passed with chat/idle requests */ }
+}
+async function ensurePushSubscription(){
+  // Assumes notification permission is already granted (requested only
+  // from the sidebar button tap). Never prompts by itself.
+  try{
+    if(!pushSupported() || Notification.permission !== 'granted' || !notificationsEnabled)
+      return false;
+    const config = await fetchPushConfig();
+    const publicKey = (config && config.publicKey) || VAPID_PUBLIC_KEY;
+    if(!config || !config.configured || !publicKey){ paintNotificationsButton(); return false; }
+    const reg = await navigator.serviceWorker.ready;
+    if(!reg || !reg.pushManager) return false;
+    let sub = await reg.pushManager.getSubscription();
+    if(sub && sub.options && sub.options.applicationServerKey){
+      const want = urlBase64ToUint8Array(publicKey);
+      const have = new Uint8Array(sub.options.applicationServerKey);
+      const same = have.length === want.length && have.every((v,i)=>v===want[i]);
+      if(!same){ try{ await sub.unsubscribe(); }catch(e){} sub = null; }
+    }
+    if(!sub){
+      sub = await reg.pushManager.subscribe({
+        userVisibleOnly: true,
+        applicationServerKey: urlBase64ToUint8Array(publicKey)
+      });
+    }
+    pushSubscriptionJson = sub.toJSON();
+    registerPushWithServer(pushSubscriptionJson);
+    paintNotificationsButton();
+    return true;
+  }catch(e){ return false; }
+}
+async function disablePushSubscription(){
+  const endpoint = pushSubscriptionJson && pushSubscriptionJson.endpoint;
+  pushSubscriptionJson = null;
+  try{
+    if(endpoint) fetch('/api/push', {method:'POST', keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'unsubscribe', endpoint})}).catch(()=>{});
+    const reg = await navigator.serviceWorker.ready;
+    const sub = reg && reg.pushManager ? await reg.pushManager.getSubscription() : null;
+    if(sub) await sub.unsubscribe();
+  }catch(e){}
+  paintNotificationsButton();
+}
+function paintPushTestButton(){
+  const b = document.getElementById('pushTestBtn');
+  if(!b) return;
+  b.hidden = !(notificationsEnabled && pushSubscriptionJson);
+}
+function cancelIdlePushSchedule(){
+  if(idlePushAbort){ try{ idlePushAbort.abort(); }catch(e){} idlePushAbort = null; }
+  if(idlePushJobId){
+    const jobId = idlePushJobId; idlePushJobId = '';
+    try{ fetch('/api/push', {method:'POST', keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'cancel', jobId})}).catch(()=>{}); }catch(e){}
+  }
+}
+function scheduleIdlePush(token){
+  // Only when backgrounded/hidden (or pagehide): foreground idle stays a
+  // local bubble, so we don't burn the browser's silent-push budget.
+  try{
+    if(!token || token.pushScheduled || !notificationsEnabled || !pushSubscriptionJson) return;
+    token.pushScheduled = true;
+    const delaySeconds = Math.max(0, Math.min(25, (token.dueAt - Date.now()) / 1000));
+    idlePushJobId = 'idle-' + Date.now().toString(36) + '-' +
+      Math.random().toString(36).slice(2, 10);
+    idlePushAbort = ('AbortController' in window) ? new AbortController() : null;
+    fetch('/api/push', {method:'POST', keepalive:true,
+      signal: idlePushAbort ? idlePushAbort.signal : undefined,
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'schedule-idle', subscription: pushSubscriptionJson,
+        jobId: idlePushJobId, delaySeconds,
+        tag: 'vex-idle-' + (token.replyId || token.createdAt),
+        category: idleNudgeCategory(token, !!(input.value && input.value.trim()))})
+    }).catch(()=>{});
+  }catch(e){}
 }
 async function showVexNotification(title, body, tag, opts){
   try{
@@ -3192,7 +3328,7 @@ function notifyReplyReady(r){
     const body = text ? text.slice(0,140)
       : (r && r.document ? 'Your document is ready.'
       : r && r.image ? 'Your image is ready.' : 'Vex replied.');
-    showVexNotification('Vex replied', body, 'vex-reply-' + ((r && r.id) || Date.now()));
+    showVexNotification('Vex replied', body, lastPushReplyTag || ('vex-reply-' + ((r && r.id) || Date.now())));
   }catch(e){}
 }
 function idleContextText(ctx){
@@ -3301,6 +3437,7 @@ function idleNudgeText(ctx, hasDraft){
   return text;
 }
 function cancelIdleFollowup(){
+  try{ cancelIdlePushSchedule(); }catch(e){}
   if(idleTimer){ clearTimeout(idleTimer); idleTimer = null; }
   if(idleCandidate) idleCandidate.cancelled = true;
   idleCandidate = null;
@@ -3321,8 +3458,11 @@ function beginIdleReply(ctx){
 }
 function resetIdleTimer(token){
   if(idleTimer) clearTimeout(idleTimer);
+  try{ cancelIdlePushSchedule(); }catch(e){}
+  token.pushScheduled = false;
   token.dueAt = Date.now() + IDLE_FOLLOWUP_MS;
   idleTimer = setTimeout(()=>fireIdleFollowup(token), IDLE_FOLLOWUP_MS);
+  if(document.hidden) scheduleIdlePush(token);
 }
 function armIdleFollowup(token){
   if(!token || token !== idleCandidate || token.cancelled || token.fired || !idleFollowupsEnabled)
@@ -3392,9 +3532,53 @@ document.getElementById('notificationsBtn')?.addEventListener('click', async ()=
       notificationsEnabled = permission === 'granted';
     }
     try{ localStorage.setItem(NOTIFICATIONS_KEY, notificationsEnabled ? '1' : '0'); }catch(e){}
+    if(notificationsEnabled) await ensurePushSubscription();
+    else await disablePushSubscription();
   }catch(e){}
   paintNotificationsButton();
 });
+document.getElementById('pushTestBtn')?.addEventListener('click', async ()=>{
+  const b = document.getElementById('pushTestBtn');
+  try{
+    if(!pushSubscriptionJson) await ensurePushSubscription();
+    if(!pushSubscriptionJson) return;
+    if(b) b.querySelector('.btn-meta').textContent = 'Sent…';
+    fetch('/api/push', {method:'POST', keepalive:true,
+      headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({action:'test', subscription: pushSubscriptionJson, delaySeconds: 5})
+    }).catch(()=>{});
+    setTimeout(()=>{ try{ if(b) b.querySelector('.btn-meta').textContent = '5s'; }catch(e){} }, 6000);
+  }catch(e){}
+});
+// Backgrounding during the 6s idle window (or closing the app) arms the
+// server-held idle push; coming back cancels it — local bubble instead.
+document.addEventListener('visibilitychange', ()=>{
+  try{
+    if(document.hidden){
+      if(idleCandidate && idleCandidate.armed && !idleCandidate.fired)
+        scheduleIdlePush(idleCandidate);
+    } else {
+      cancelIdlePushSchedule();
+      if(idleCandidate) idleCandidate.pushScheduled = false;
+    }
+  }catch(e){}
+});
+window.addEventListener('pagehide', ()=>{
+  try{
+    if(idleCandidate && idleCandidate.armed && !idleCandidate.fired)
+      scheduleIdlePush(idleCandidate);
+  }catch(e){}
+});
+try{
+  if('serviceWorker' in navigator && navigator.serviceWorker.addEventListener){
+    navigator.serviceWorker.addEventListener('message', (event)=>{
+      if(event.data && event.data.type === 'vex-push-resubscribe'){
+        pushSubscriptionJson = null;
+        ensurePushSubscription();
+      }
+    });
+  }
+}catch(e){}
 window.addEventListener('storage', e=>{
   try{
     if(e.key === IDLE_FOLLOWUPS_KEY){
@@ -3412,6 +3596,10 @@ document.addEventListener('visibilitychange', paintNotificationsButton);
 window.addEventListener('focus', paintNotificationsButton);
 paintIdleFollowupToggle();
 paintNotificationsButton();
+try{
+  if(notificationsEnabled && notificationSupported() && Notification.permission === 'granted')
+    ensurePushSubscription();
+}catch(e){}
 
 // ---- study timer + streak (local only, fail-safe) ----
 const STUDY_KEY='vex-study';
@@ -4771,8 +4959,15 @@ async function send(text){
       if(yt){ if(yt.error) youtubeError = true; else youtubeContext = yt.context; }
       if(rb){ if(rb.error || rb.notFound) robloxError = true; else robloxContext = rb.context; }
     }
+    lastPushReplyTag = 'vex-reply-' + Date.now().toString(36);
+    try{
+      if(notificationsEnabled && !pushSubscriptionJson && notificationSupported() &&
+         Notification.permission === 'granted')
+        await Promise.race([ensurePushSubscription(),
+          new Promise(r=>setTimeout(r, 800))]);
+    }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.idleNudge ? String(m.text || '')+'\n'+m.idleNudge : m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.idleNudge ? String(m.text || '')+'\n'+m.idleNudge : m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
