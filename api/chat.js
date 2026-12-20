@@ -53,6 +53,28 @@ function sanitizeCalendarContext(list) {
   }).filter(Boolean);
 }
 
+function sanitizePersona(v) {
+  const p = String(v || "").trim().toLowerCase();
+  return ["build", "study", "chill"].includes(p) ? p : "chill";
+}
+// Past-chat recall snippets retrieved on-device; capped hard here too.
+function sanitizeRecallContext(list) {
+  if (!Array.isArray(list)) return [];
+  const out = [];
+  for (const r of list.slice(0, 20)) {
+    if (out.length >= 5) break;
+    if (!r || typeof r !== "object") continue;
+    const text = cleanText(r.text, 500);
+    if (text.length < 12) continue;
+    out.push({
+      title: cleanText(r.title, 80) || "Past chat",
+      role: r.role === "orbit" ? "orbit" : "user",
+      when: cleanText(r.when, 40),
+      text,
+    });
+  }
+  return out;
+}
 function rateLimited(ip) {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
@@ -76,7 +98,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -140,6 +162,8 @@ module.exports = async (req, res) => {
       pdfContext: safePdf && safePdf.text ? safePdf : null,
       videoContext: safeVideo,
       live: live === true,
+      persona: sanitizePersona(persona),
+      recallContext: sanitizeRecallContext(recallContext),
       gmailContext: sanitizeGmailContext(gmailContext),
       calendarContext: sanitizeCalendarContext(calendarContext),
       gmailError: gmailError === true,
@@ -166,3 +190,5 @@ module.exports = async (req, res) => {
 
 module.exports.sanitizeGmailContext = sanitizeGmailContext;
 module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
+module.exports.sanitizePersona = sanitizePersona;
+module.exports.sanitizeRecallContext = sanitizeRecallContext;
