@@ -122,6 +122,10 @@ var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('c
   .stream-cursor { color:#a78bfa; animation:streamBlink .7s steps(1) infinite; }
   @keyframes streamBlink { 0%,55%{opacity:1} 56%,100%{opacity:0} }
   .msg.orbit.streaming { cursor:pointer; }
+  .msg.orbit.extra-bubble{margin-top:-14px;animation:extraPop .28s cubic-bezier(.22,.8,.32,1) both}
+  @keyframes extraPop{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
+  .msg.orbit.extra-typing{margin-top:-14px}
+  @media (prefers-reduced-motion:reduce){.msg.orbit.extra-bubble{animation:none}}
   @media (prefers-reduced-motion: reduce){
     .stream-cursor{animation:none}
   }
@@ -3210,12 +3214,33 @@ function initStudy(){
 }
 try{ initStudy(); }catch(e){ /* study timer must never break chat */ }
 
+function cleanExtraMessagesClient(raw){
+  if(!Array.isArray(raw)) return [];
+  const seen=new Set(), out=[];
+  for(const item of raw.slice(0,3)){
+    if(typeof item!=='string') continue;
+    const t=item.replace(/\s+/g,' ').trim().slice(0,220).trim();
+    if(!t || seen.has(t.toLowerCase())) continue;
+    seen.add(t.toLowerCase()); out.push(t);
+  }
+  return out;
+}
+function addExtraBubble(text){
+  const d=document.createElement('div'); d.className='msg orbit extra-bubble';
+  const body=document.createElement('div');
+  if(!renderReplyBody(body, text)) body.textContent=text;
+  d.appendChild(body);
+  wrap.appendChild(d);
+  scrollDown();
+  return d;
+}
 function addOrbit(r, stream){
   const d=document.createElement('div'); d.className='msg orbit';
   const cls = r.badge==='CAUGHT YOU' ? 'b-caught' : r.badge==='NOT BUYING IT' ? 'b-sus' : 'b-ok';
   const badge=document.createElement('span'); badge.className='badge '+cls;
   badge.textContent = r.badge + (r.badge!=='CHECKS OUT' ? ' · suspicion '+r.suspicion+'%' : '');
-  const fullText = String(r.reply || r.text || '');
+  const extraMessages = cleanExtraMessagesClient(r.extraMessages);
+  const fullText = [String(r.reply || r.text || ''), ...extraMessages].filter(Boolean).join('\n');
   const body=document.createElement('div');
   const textNode=document.createTextNode('');
   body.appendChild(textNode);
@@ -3262,8 +3287,30 @@ function addOrbit(r, stream){
   scrollDown();
 
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if(!stream || reduced || !fullText){
-    if(!renderReplyBody(body, fullText)) textNode.data = fullText;
+  let extrasQueued=false;
+  function queueExtras(){
+    if(extrasQueued || !extraMessages.length) return;
+    extrasQueued=true;
+    if(!stream || reduced){ extraMessages.forEach(t=>addExtraBubble(t)); return; }
+    // Ragebait burst: typing dots, then each follow-up bubble in turn.
+    let idx=0;
+    const next=()=>{
+      if(idx>=extraMessages.length) return;
+      const t=extraMessages[idx++];
+      const typing=document.createElement('div');
+      typing.className='msg orbit typing extra-typing'; typing.setAttribute('role','status');
+      typing.setAttribute('aria-label','Vex is typing');
+      typing.innerHTML='<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+      wrap.appendChild(typing); scrollDown();
+      const delay=Math.max(450, Math.min(1100, 350 + t.length*14));
+      setTimeout(()=>{ typing.remove(); addExtraBubble(t); setTimeout(next, 260); }, delay);
+    };
+    setTimeout(next, 320);
+  }
+  if(!stream || reduced || !String(r.reply || r.text || '')){
+    const mainText=String(r.reply || r.text || '');
+    if(!renderReplyBody(body, mainText)) textNode.data = mainText;
+    queueExtras();
     scrollDown();
     if(stream && autoSpeak && !liveActive && fullText)
       speakReply(fullText, speakRow ? speakRow.querySelector('.speak-btn') : null);
@@ -3279,7 +3326,8 @@ function addOrbit(r, stream){
   cursor.setAttribute('aria-hidden','true');
   body.appendChild(cursor);
 
-  const tokens = fullText.match(/\S+\s*/g) || [fullText];
+  const mainText = String(r.reply || r.text || '');
+  const tokens = mainText.match(/\S+\s*/g) || [mainText];
   // Slower, readable stream: 1 word every 50ms. Very long replies scale
   // chunk size up so they still finish within ~12s (tap skips anytime).
   const chunk = Math.max(1, Math.ceil(tokens.length / 240));
@@ -3291,8 +3339,9 @@ function addOrbit(r, stream){
     if(done) return;
     done = true;
     if(timer) clearInterval(timer);
-    if(!renderReplyBody(body, fullText)) textNode.data = fullText;
+    if(!renderReplyBody(body, mainText)) textNode.data = mainText;
     cursor.remove();
+    queueExtras();
     d.classList.remove('streaming');
     d.removeAttribute('title');
     if(nearBottom()) scrollDown();
@@ -4373,7 +4422,7 @@ async function send(text){
       if(rb){ if(rb.error || rb.notFound) robloxError = true; else robloxContext = rb.context; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -4389,6 +4438,7 @@ async function send(text){
     // downloads survive reloads; cap size so storage can't blow up.
     stored.document=cleanDoc(data.document);
     stored.widget=data.widget||null; // same object the card renders: checklist ticks persist
+    stored.extraMessages=cleanExtraMessagesClient(data.extraMessages); // ragebait burst persists + syncs
     history.push({role:'orbit', text:data.reply, ...stored});
     if(Array.isArray(data.remember)){
       for(const f of data.remember){
