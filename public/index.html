@@ -13,7 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vex">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="icon" type="image/png" sizes="512x512" href="/avatar.png">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%230b0b0c%27%2F%3E%3Cpolygon%20points%3D%2750%2C6%2082%2C38%2050%2C94%2018%2C38%27%20fill%3D%27%238b5cf6%27%2F%3E%3Cpolygon%20points%3D%2750%2C6%2082%2C38%2050%2C46%27%20fill%3D%27%23c4b5fd%27%2F%3E%3Cpolygon%20points%3D%2718%2C38%2050%2C94%2050%2C46%27%20fill%3D%27%235b21b6%27%2F%3E%3Cpolygon%20points%3D%2782%2C38%2050%2C94%2050%2C46%27%20fill%3D%27%232e1065%27%2F%3E%3C%2Fsvg%3E">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vex">
 <meta property="og:title" content="Vex — Honest, not polite.">
@@ -1115,15 +1115,37 @@ button.send{width:48px;height:48px;border-radius:999px;
 .agent-toast span{flex:1}.agent-toast button{background:none;border:none;color:var(--mut);cursor:pointer}
 </style>
 <style id="vex-avatar">
+/* Avatar = Vex's profile picture ONLY: header + beside his messages.
+   Branding (splash, sidebar, greeting, favicon, app icon) stays the shard. */
 .vex-avatar{object-fit:contain;border-radius:50%;flex:none}
 .head-avatar{width:36px;height:36px}
-.brand .logo{object-fit:contain!important;border-radius:50%!important}
-.greet-shard{border-radius:0!important;filter:drop-shadow(0 14px 28px rgba(124,58,237,.35))}
-.splash-logo{object-fit:contain}
 .vex-msg-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
 .vex-msg-avatar{width:28px;height:28px}
 .vex-msg-head .badge{margin-bottom:0!important}
 .typing-avatar{width:22px;height:22px;vertical-align:-6px;margin-right:7px}
+.shard-logo{display:block;flex:none}
+.brand .logo.shard-logo{width:34px;height:34px;border-radius:0;filter:drop-shadow(0 6px 16px rgba(124,58,237,.55))}
+.splash-logo.shard-logo{width:76px;height:76px;margin:0 auto;border-radius:0;box-shadow:none}
+.greet-shard.shard-logo{width:clamp(74px,11vw,104px);height:auto;margin:0 auto 20px;border-radius:0}
+/* ---- sidebar scroll fix ----
+   Was: fixed-height flex column, chat-list flex:1 + a nested-scrolling
+   .side-footer whose content overflowed the column, so on phones the
+   lower panels were unreachable and touch-scroll did nothing.
+   Now: the sidebar itself is the one scroll container; every section
+   keeps its natural height and the whole column scrolls. */
+#sidebar{height:100dvh;max-height:100dvh;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;
+  scrollbar-width:thin;padding-bottom:calc(18px + env(safe-area-inset-bottom,0px))}
+#sidebar>*{flex:none;min-height:0}
+#sidebar .chat-list{flex:none;min-height:0;max-height:none;overflow:visible}
+#sidebar .side-footer{overflow:visible;min-height:0}
+#sidebar .memory-box.show{max-height:none;overflow:visible}
+#sidebar .phase2-panel,#sidebar .rating-panel,#sidebar .study-panel,
+#sidebar .agent-panel,#sidebar .best-panel,#sidebar .auth-box{flex:none}
+#sidebar input[type="range"]{touch-action:pan-x}
+@media (max-width:760px){
+  #sidebar{top:0;bottom:0;height:100dvh;max-height:100dvh}
+}
 </style>
 </head>
 <body>
@@ -1141,7 +1163,7 @@ button.send{width:48px;height:48px;border-radius:999px;
   <span class="splash-star" style="left:18%;top:38%;width:2px;height:2px;animation-delay:.7s"></span>
   <span class="splash-star" style="left:84%;top:66%;width:2px;height:2px;animation-delay:1.35s"></span>
   <div class="splash-inner">
-    <img class="splash-logo vex-avatar" src="/avatar.png" alt="" aria-hidden="true">
+    <svg class="splash-logo shard-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="shardSplash" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><polygon points="50,2 84,38 50,98 16,38" fill="url(#shardSplash)"/><polygon points="50,2 84,38 50,46" fill="#c4b5fd" opacity=".85"/><polygon points="50,2 16,38 50,46" fill="#7c3aed" opacity=".9"/><polygon points="16,38 50,98 50,46" fill="#5b21b6"/><polygon points="84,38 50,98 50,46" fill="#2e1065" opacity=".92"/><polyline points="16,38 50,46 84,38" fill="none" stroke="#ede9fe" stroke-opacity=".55" stroke-width="1.6"/></svg>
     <div class="splash-name" aria-hidden="true"><span>V</span><span>E</span><span>X</span></div>
     <p class="splash-tagline">Honest, not polite.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
@@ -1195,7 +1217,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 </script>
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
-    <img class="logo vex-avatar" src="/avatar.png" alt="" aria-hidden="true">
+    <svg class="logo shard-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="shardBrand" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><polygon points="50,2 84,38 50,98 16,38" fill="url(#shardBrand)"/><polygon points="50,2 84,38 50,46" fill="#c4b5fd" opacity=".85"/><polygon points="50,2 16,38 50,46" fill="#7c3aed" opacity=".9"/><polygon points="16,38 50,98 50,46" fill="#5b21b6"/><polygon points="84,38 50,98 50,46" fill="#2e1065" opacity=".92"/><polyline points="16,38 50,46 84,38" fill="none" stroke="#ede9fe" stroke-opacity=".55" stroke-width="1.6"/></svg>
     <div><h1>Vex</h1><p>Honest, not polite</p></div>
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
@@ -1318,7 +1340,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 
   <div id="chat"><div class="wrap" id="wrap">
     <div class="greet" id="greet">
-      <img class="greet-shard" src="/avatar.png" alt="" aria-hidden="true">
+      <svg class="greet-shard shard-logo" viewBox="0 0 100 100" aria-hidden="true" focusable="false"><defs><linearGradient id="shardGreet" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ddd6fe"/><stop offset=".45" stop-color="#8b5cf6"/><stop offset="1" stop-color="#4c1d95"/></linearGradient></defs><polygon points="50,2 84,38 50,98 16,38" fill="url(#shardGreet)"/><polygon points="50,2 84,38 50,46" fill="#c4b5fd" opacity=".85"/><polygon points="50,2 16,38 50,46" fill="#7c3aed" opacity=".9"/><polygon points="16,38 50,98 50,46" fill="#5b21b6"/><polygon points="84,38 50,98 50,46" fill="#2e1065" opacity=".92"/><polyline points="16,38 50,46 84,38" fill="none" stroke="#ede9fe" stroke-opacity=".55" stroke-width="1.6"/></svg>
       <p class="greet-eyebrow">Vex</p><h2>Say it <em>straight<span class="greet-dot">.</span></em></h2>
       <p>Ask anything. Get a clear, honest answer — no filler, no hedging.</p>
     </div>
@@ -1355,7 +1377,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 
 <div class="live-overlay" id="liveOverlay" data-state="idle" role="dialog" aria-modal="true" aria-labelledby="liveTitle" aria-hidden="true">
   <div class="live-card">
-    <img class="live-orb vex-avatar" src="/avatar.png" alt="" aria-hidden="true" style="object-fit:contain;background:transparent">
+    <div class="live-orb" aria-hidden="true"></div>
     <div class="live-status" id="liveTitle">Vex Live</div>
     <div class="live-transcript" id="liveTranscript" aria-live="polite">Tap Live and just talk.</div>
     <div class="live-reply" id="liveReply" aria-live="polite"></div>
@@ -3863,7 +3885,7 @@ async function showVexNotification(title, body, tag, opts){
     if(!force && focused) return false; // bubble is already on screen
     const options = {
       body: String(body || '').replace(/\s+/g,' ').trim().slice(0,180),
-      icon: '/avatar.png',
+      icon: '/icon-192.png',
       badge: '/icon-192.png',
       tag: String(tag || 'vex').slice(0,80),
       renotify: false,
