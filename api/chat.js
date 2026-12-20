@@ -265,8 +265,8 @@ module.exports = async (req, res) => {
       dailyBrief: dailyBrief === true,
     });
     // True Web Push for the reply: if the client passed its push
-    // subscription, notify even if the app was killed while Luna & Ezra was
-    // thinking. The service worker suppresses it when Luna & Ezra is on screen.
+    // subscription, notify even if the app was killed while Luna was
+    // thinking. The service worker suppresses it when Luna is on screen.
     // Fail safe + time-capped so push can never delay/break the reply.
     if (pushLib && pushNotifyReply === true && live !== true && pushLib.pushConfigured()) {
       try {
@@ -299,11 +299,11 @@ module.exports = async (req, res) => {
     if (quota) {
       return res.status(429).json({
         error:
-          "Luna & Ezra is recharging — too many people talking at once 🤦‍♂️ give them a bit and try again.",
+          "Luna is recharging — too many people talking at once 🤦‍♂️ give her a bit and try again.",
       });
     }
     return res.status(502).json({
-      error: "Luna & Ezra's brain hiccuped. Try again in a minute.",
+      error: "Luna's brain hiccuped. Try again in a minute.",
     });
   }
 };
