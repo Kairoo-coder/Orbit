@@ -5700,9 +5700,9 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[]})), now:new Date().toString(), memory: memoryPaused ? [] : memory, memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, character: vexCharacter, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-14).map(m=>({role:m.role, text:String(m.text||'').slice(0,1200), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[]})), now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, character: vexCharacter, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
-    if(!res.ok) throw new Error(data.error||'Something broke');
+    if(!res.ok) throw new Error((data.error||'Something broke')+(data.code&&!String(data.error||'').includes(data.code)?' ('+data.code+')':''));
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
     window.__vexLastReply = data;
     addOrbit(data, true);
@@ -6279,20 +6279,57 @@ function scheduleCloudSync(){
   clearTimeout(syncTimer);
   syncTimer = setTimeout(pushCloud, 1500);
 }
+function pruneChatForSync(c){
+  if(!c||typeof c!=='object') return null;
+  const msgs=(Array.isArray(c.messages)?c.messages:[]).slice(-40).map(m=>{
+    if(!m||typeof m!=='object') return null;
+    const out={...m, text:String(m.text||'').slice(0,2000), extraMessages:[]};
+    delete out.image; delete out.debug;
+    if(out.document&&typeof out.document==='object'){
+      out.document={title:String(out.document.title||'').slice(0,120),
+        markdown:String(out.document.markdown||'').slice(0,6000)};
+    }
+    return out;
+  }).filter(Boolean);
+  return {...c, title:String(c.title||'Chat').slice(0,120), messages:msgs};
+}
+function chatsForSync(){
+  // Cap total sync payload (~700KB JSON): newest chats first, prune
+  // oldest synced copies (local chats are NOT deleted).
+  const sorted=[...chats].sort((a,b)=>(b.updated||0)-(a.updated||0));
+  const out=[]; let bytes=2;
+  for(const c of sorted.slice(0,60)){
+    const pruned=pruneChatForSync(c); if(!pruned) continue;
+    const size=JSON.stringify(pruned).length+1;
+    if(out.length && bytes+size>700000) continue;
+    out.push(pruned); bytes+=size;
+  }
+  return out;
+}
 async function pushCloud(){
   if(!sb || !currentUser) { renderSyncStatus(); return; }
   if(!navigator.onLine){ setSyncState('error'); return; }
   setSyncState('syncing');
   try{
+    const facts=memory.slice(-40).map(f=>String(f).slice(0,200));
     const memRes=await sb.from('astra_memory').upsert(
-      {user_id: currentUser.id, facts: memory.slice(0,40), updated_at: new Date().toISOString()});
+      {user_id: currentUser.id, facts, updated_at: new Date().toISOString()});
     if(memRes&&memRes.error) throw memRes.error;
-    const chatRes=await sb.from('astra_chats').upsert(
-      {user_id: currentUser.id, chats: chats.slice(0,60), updated_at: new Date().toISOString()});
-    if(chatRes&&chatRes.error) throw chatRes.error;
+    let syncChats=chatsForSync();
+    let chatRes=await sb.from('astra_chats').upsert(
+      {user_id: currentUser.id, chats: syncChats, updated_at: new Date().toISOString()});
+    if(chatRes&&chatRes.error){
+      // Payload too large / transient: retry once with half the chats,
+      // tighter messages. Local data untouched either way.
+      syncChats=syncChats.slice(0,Math.max(1,Math.ceil(syncChats.length/2)))
+        .map(c=>({...c,messages:c.messages.slice(-20)}));
+      chatRes=await sb.from('astra_chats').upsert(
+        {user_id: currentUser.id, chats: syncChats, updated_at: new Date().toISOString()});
+      if(chatRes&&chatRes.error) throw chatRes.error;
+    }
     setSyncState('synced');
   }catch(e){
-    // Offline/blocked: local copy still safe, next save/online retries.
+    console.warn('Luna sync failed', e&&e.message||e);
     setSyncState('error');
   }
 }
@@ -6325,11 +6362,13 @@ async function pullCloud(){
   setSyncState('syncing');
   const beforeHistory=JSON.stringify(history);
   try{
-    const {data: memRow} = await sb.from('astra_memory')
+    const {data: memRow, error: memErr} = await sb.from('astra_memory')
       .select('facts').eq('user_id', currentUser.id).maybeSingle();
+    if(memErr) throw memErr;
     if(memRow) mergeFacts(memRow.facts);
-    const {data: chatRow} = await sb.from('astra_chats')
+    const {data: chatRow, error: chatErr} = await sb.from('astra_chats')
       .select('chats').eq('user_id', currentUser.id).maybeSingle();
+    if(chatErr) throw chatErr;
     if(chatRow) mergeChats(chatRow.chats);
     // persist merged state locally, then push the union back up
     localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
