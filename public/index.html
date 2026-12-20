@@ -13,6 +13,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Vex">
 <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
+<link rel="icon" type="image/png" sizes="512x512" href="/avatar.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Vex">
 <meta property="og:title" content="Vex — Honest, not polite.">
@@ -1089,6 +1090,41 @@ button.send{width:48px;height:48px;border-radius:999px;
 @media (max-width:760px){#jumpLatest{right:14px;min-height:44px;padding:10px 15px 10px 13px}}
 @media (prefers-reduced-motion:reduce){#jumpLatest{transition:none}#jumpLatest.bump{animation:none}}
 </style>
+<style id="vex-agent">
+.agent-panel{padding:4px 2px 10px;display:grid;gap:8px}
+.agent-next{font-size:13px;line-height:1.45;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:9px 11px}
+.agent-head{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin-top:6px}
+.agent-empty,.agent-sub{font-size:12.5px;color:var(--mut);line-height:1.45}
+.agent-goal{border:1px solid var(--line);border-radius:12px;padding:9px 11px;display:grid;gap:7px}
+.agent-goal.done{opacity:.65}.agent-goal.done .agent-goal-top span:first-child{text-decoration:line-through}
+.agent-goal-top{display:flex;justify-content:space-between;gap:10px;font-size:13.5px;font-weight:600}
+.agent-bar{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden}
+.agent-bar i{display:block;height:100%;background:linear-gradient(90deg,#7c3aed,#a78bfa);border-radius:999px}
+.agent-input{width:100%;box-sizing:border-box;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--ink)}
+.agent-reminder{display:flex;align-items:center;gap:6px;font-size:13px}
+.agent-reminder span{flex:1;line-height:1.4}
+.proactive-card{max-width:min(680px,100%);margin:18px auto 4px;border:1px solid var(--line);border-radius:16px;padding:13px 15px;background:var(--panel);box-shadow:0 10px 30px rgba(0,0,0,.12)}
+.proactive-head{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;font-size:14.5px;line-height:1.45}
+.proactive-head button{background:none;border:none;color:var(--mut);cursor:pointer;font-size:14px}
+.proactive-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.followups-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.followup-btn{border:1px solid var(--accent);color:var(--ink);background:transparent;border-radius:999px;padding:7px 13px;cursor:pointer;font-size:13.5px}
+.followup-btn:hover:not(:disabled){background:var(--hover)}
+.followup-btn:disabled{opacity:.5;cursor:default}
+.agent-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:96px;z-index:80;max-width:min(520px,92vw);background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;box-shadow:0 16px 40px rgba(0,0,0,.25);font-size:14px}
+.agent-toast span{flex:1}.agent-toast button{background:none;border:none;color:var(--mut);cursor:pointer}
+</style>
+<style id="vex-avatar">
+.vex-avatar{object-fit:contain;border-radius:50%;flex:none}
+.head-avatar{width:36px;height:36px}
+.brand .logo{object-fit:contain!important;border-radius:50%!important}
+.greet-shard{border-radius:0!important;filter:drop-shadow(0 14px 28px rgba(124,58,237,.35))}
+.splash-logo{object-fit:contain}
+.vex-msg-head{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+.vex-msg-avatar{width:28px;height:28px}
+.vex-msg-head .badge{margin-bottom:0!important}
+.typing-avatar{width:22px;height:22px;vertical-align:-6px;margin-right:7px}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Vex">
@@ -1105,7 +1141,7 @@ button.send{width:48px;height:48px;border-radius:999px;
   <span class="splash-star" style="left:18%;top:38%;width:2px;height:2px;animation-delay:.7s"></span>
   <span class="splash-star" style="left:84%;top:66%;width:2px;height:2px;animation-delay:1.35s"></span>
   <div class="splash-inner">
-    <img class="splash-logo" src="/icon-512.png" alt="" aria-hidden="true">
+    <img class="splash-logo vex-avatar" src="/avatar.png" alt="" aria-hidden="true">
     <div class="splash-name" aria-hidden="true"><span>V</span><span>E</span><span>X</span></div>
     <p class="splash-tagline">Honest, not polite.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
@@ -1159,7 +1195,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 </script>
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
-    <img class="logo" src="/icon-512.png" alt="" aria-hidden="true">
+    <img class="logo vex-avatar" src="/avatar.png" alt="" aria-hidden="true">
     <div><h1>Vex</h1><p>Honest, not polite</p></div>
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
@@ -1170,6 +1206,12 @@ button.send{width:48px;height:48px;border-radius:999px;
   <div class="side-section">
     <button class="side-btn" id="memoryBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Vex's memory</span></button>
     <div class="memory-box" id="memoryBox"></div>
+  </div>
+  <div class="side-section">
+    <details class="agent-details" open>
+      <summary class="side-label compact" style="cursor:pointer">Agent · goals &amp; reminders</summary>
+      <div class="agent-panel" id="agentPanel" aria-label="Goals, reminders and daily brief"></div>
+    </details>
   </div>
   <div class="side-footer">
     <div class="side-label compact">Account</div>
@@ -1265,6 +1307,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 <main>
   <header>
     <button class="icon-btn" id="sidebarToggle" aria-label="Toggle sidebar"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+    <img class="vex-avatar head-avatar" src="/avatar.png" alt="Vex avatar">
     <div>
       <div class="head-name">Vex</div>
       <div class="head-sub">Honest, not polite</div>
@@ -1275,7 +1318,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 
   <div id="chat"><div class="wrap" id="wrap">
     <div class="greet" id="greet">
-      <img class="greet-shard" src="/icon-512.png" alt="" aria-hidden="true">
+      <img class="greet-shard" src="/avatar.png" alt="" aria-hidden="true">
       <p class="greet-eyebrow">Vex</p><h2>Say it <em>straight<span class="greet-dot">.</span></em></h2>
       <p>Ask anything. Get a clear, honest answer — no filler, no hedging.</p>
     </div>
@@ -1287,8 +1330,9 @@ button.send{width:48px;height:48px;border-radius:999px;
       <button class="chip">Check my Gmail and calendar</button>
       <button class="chip">Write me a cover letter</button>
       <button class="chip">Make a budget spreadsheet</button>
-      <button class="chip">Make me a study checklist widget</button><button class="chip">Deep research: best way to learn AI</button><button class="chip">Build me an interactive HTML game in Canvas</button>
+      <button class="chip">Daily brief</button><button class="chip">Make me a study checklist widget</button><button class="chip">Deep research: best way to learn AI</button><button class="chip">Build me an interactive HTML game in Canvas</button>
     </div>
+    <div class="proactive-card" id="proactiveCard" hidden aria-label="Vex suggestions"></div>
   </div></div>
 
   <button type="button" id="jumpLatest" aria-label="Jump to latest message" title="Jump to latest message">
@@ -1311,7 +1355,7 @@ button.send{width:48px;height:48px;border-radius:999px;
 
 <div class="live-overlay" id="liveOverlay" data-state="idle" role="dialog" aria-modal="true" aria-labelledby="liveTitle" aria-hidden="true">
   <div class="live-card">
-    <div class="live-orb" aria-hidden="true"></div>
+    <img class="live-orb vex-avatar" src="/avatar.png" alt="" aria-hidden="true" style="object-fit:contain;background:transparent">
     <div class="live-status" id="liveTitle">Vex Live</div>
     <div class="live-transcript" id="liveTranscript" aria-live="polite">Tap Live and just talk.</div>
     <div class="live-reply" id="liveReply" aria-live="polite"></div>
@@ -1395,6 +1439,391 @@ function save(){
   scheduleCloudSync();
 }
 
+
+/* VEX AGENT START */
+// ---- Personal agent: goals, reminders, proactive next steps ----
+// Stored on this device (vex-agent-v1). Chats/memory still sync as
+// before; goals/reminders are local for now and the UI says so.
+// Reminders fire via local notification (if enabled) + in-app toast
+// while Vex is open/reopened — no fake background promises.
+const AGENT_KEY = 'vex-agent-v1';
+function defaultAgentState(){ return { goals:[], reminders:[], proactive:true, lastBriefDate:'', dismissedDate:'' }; }
+let agentState = defaultAgentState();
+try{
+  const raw = JSON.parse(localStorage.getItem(AGENT_KEY) || 'null');
+  if(raw && typeof raw === 'object'){
+    agentState = { ...defaultAgentState(), ...raw,
+      goals: Array.isArray(raw.goals) ? raw.goals.slice(0,30) : [],
+      reminders: Array.isArray(raw.reminders) ? raw.reminders.slice(0,50) : [] };
+  }
+}catch(e){}
+function saveAgent(){
+  try{ localStorage.setItem(AGENT_KEY, JSON.stringify(agentState)); }catch(e){}
+  try{ renderAgent(); }catch(e){}
+  try{ renderProactiveCard(); }catch(e){}
+}
+function agentId(){ return 'a' + Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function cleanAgentTitle(v, cap){ return String(v || '').replace(/\s+/g,' ').trim().slice(0, cap || 140); }
+function addGoal(title, nextStep, due){
+  title = cleanAgentTitle(title); if(!title) return null;
+  const existing = agentState.goals.find(g => g.status !== 'done' &&
+    g.title.toLowerCase() === title.toLowerCase());
+  if(existing){ if(nextStep) existing.nextStep = cleanAgentTitle(nextStep,160); saveAgent(); return existing; }
+  const goal = { id:agentId(), title, progress:0, status:'active',
+    nextStep: cleanAgentTitle(nextStep,160), due: cleanAgentTitle(due,40), created:Date.now() };
+  agentState.goals.unshift(goal); saveAgent(); return goal;
+}
+function addReminder(title, atMs){
+  title = cleanAgentTitle(title,160);
+  const at = Number(atMs);
+  if(!title || !Number.isFinite(at)) return null;
+  const dupe = agentState.reminders.find(r => !r.done && r.title.toLowerCase() === title.toLowerCase() &&
+    Math.abs(new Date(r.at).getTime() - at) < 60000);
+  if(dupe) return dupe;
+  const rem = { id:agentId(), title, at:new Date(at).toISOString(), done:false, fired:false };
+  agentState.reminders.push(rem);
+  agentState.reminders.sort((a,b)=>new Date(a.at)-new Date(b.at));
+  saveAgent(); return rem;
+}
+function applyAgentActions(actions){
+  if(!Array.isArray(actions)) return;
+  for(const a of actions.slice(0,3)){
+    try{
+      if(!a || !a.title) continue;
+      if(a.type === 'add_goal') addGoal(a.title, a.nextStep, a.due);
+      else if(a.type === 'add_reminder') addReminder(a.title, Date.parse(a.at));
+      else if(a.type === 'complete_goal' || a.type === 'update_goal_progress'){
+        const g = agentState.goals.find(x => x.title.toLowerCase() === String(a.title).toLowerCase()) ||
+          agentState.goals.find(x => x.title.toLowerCase().includes(String(a.title).toLowerCase().slice(0,24)));
+        if(g){
+          if(a.type === 'complete_goal'){ g.status='done'; g.progress=100; }
+          else g.progress = Math.max(0, Math.min(100, Math.round(Number(a.progress)||0)));
+          saveAgent();
+        }
+      }
+    }catch(e){}
+  }
+}
+function cleanFollowUpsClient(raw){
+  if(!Array.isArray(raw)) return [];
+  const out=[], seen=new Set();
+  for(const f of raw.slice(0,6)){
+    if(out.length>=3 || !f || typeof f !== 'object') continue;
+    const label = cleanAgentTitle(f.label,48), prompt = cleanAgentTitle(f.prompt,240);
+    if(!label || !prompt || seen.has(label.toLowerCase())) continue;
+    seen.add(label.toLowerCase()); out.push({label,prompt});
+  }
+  return out;
+}
+function agentContextForServer(dailyBrief){
+  const now = Date.now();
+  return {
+    proactive: agentState.proactive !== false,
+    dailyBrief: !!dailyBrief,
+    goals: agentState.goals.slice(0,8).map(g=>({ title:g.title, progress:g.progress||0,
+      status:g.status||'active', nextStep:g.nextStep||'', due:g.due||'' })),
+    reminders: agentState.reminders.filter(r=>!r.done && new Date(r.at).getTime() > now - 3600000)
+      .slice(0,8).map(r=>({ title:r.title, at:r.at }))
+  };
+}
+// "remind me to study maths in 30 minutes / tomorrow at 7pm / at 18:30"
+function parseReminderText(text, nowMs){
+  const t = String(text || '').trim();
+  const m = t.match(/^(?:please\s+)?remind me(?:\s+to)?\s+(.+)$/i);
+  if(!m) return null;
+  let rest = m[1].replace(/[.!]+$/,'').trim();
+  const now = new Date(nowMs || Date.now());
+  let at = null;
+  const inM = rest.match(/\bin\s+(\d{1,4})\s*(minutes?|mins?|hours?|hrs?|days?)\b/i);
+  if(inM){
+    const n = Number(inM[1]);
+    const mult = /^d/i.test(inM[2]) ? 86400000 : /^h/i.test(inM[2]) ? 3600000 : 60000;
+    at = now.getTime() + n * mult;
+    rest = rest.replace(inM[0],'').trim();
+  }
+  const atM = rest.match(/\b(?:at\s+)?(\d{1,2})(?::(\d{2}))?\s*(am|pm)?\b/i);
+  const dayM = rest.match(/\b(today|tonight|tomorrow)\b/i);
+  if(at === null && (dayM || /\bat\s+\d/i.test(rest)) && atM){
+    let hh = Number(atM[1]); const mm = Number(atM[2] || 0);
+    const ap = (atM[3] || '').toLowerCase();
+    if(ap === 'pm' && hh < 12) hh += 12;
+    if(ap === 'am' && hh === 12) hh = 0;
+    if(hh <= 23 && mm <= 59){
+      const d = new Date(now); d.setHours(hh, mm, 0, 0);
+      if(dayM && /tomorrow/i.test(dayM[1])) d.setDate(d.getDate()+1);
+      else if(d.getTime() <= now.getTime()) d.setDate(d.getDate()+1);
+      at = d.getTime();
+      rest = rest.replace(atM[0],'').replace(dayM ? dayM[0] : '','').trim();
+    }
+  } else if(at === null && dayM && /tomorrow/i.test(dayM[1])){
+    const d = new Date(now); d.setDate(d.getDate()+1); d.setHours(9,0,0,0);
+    at = d.getTime(); rest = rest.replace(dayM[0],'').trim();
+  }
+  rest = rest.replace(/\s+(at|on|by)$/i,'').replace(/^to\s+/i,'').trim();
+  if(!rest) return null;
+  return { title: rest.charAt(0).toUpperCase() + rest.slice(1), at };
+}
+function parseGoalText(text){
+  const t = String(text || '').trim();
+  const m = t.match(/^(?:please\s+)?(?:my goal is(?:\s+to)?|set (?:a |my )?goal(?:\s+to)?|add (?:a )?goal(?:\s+to)?|goal:)\s+(.+)$/i);
+  if(!m) return null;
+  const title = m[1].replace(/[.!]+$/,'').trim();
+  return title ? { title: title.charAt(0).toUpperCase() + title.slice(1) } : null;
+}
+function fmtWhen(iso){
+  try{
+    const d = new Date(iso), now = new Date();
+    const time = d.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    if(d.toDateString() === now.toDateString()) return 'today ' + time;
+    const tom = new Date(now); tom.setDate(now.getDate()+1);
+    if(d.toDateString() === tom.toDateString()) return 'tomorrow ' + time;
+    return d.toLocaleDateString(undefined,{day:'numeric',month:'short'}) + ' ' + time;
+  }catch(e){ return ''; }
+}
+function nextBestStep(nowMs){
+  const now = nowMs || Date.now();
+  const overdue = agentState.reminders.find(r=>!r.done && new Date(r.at).getTime() <= now);
+  if(overdue) return { text:'Reminder due: ' + overdue.title,
+    label:'Help me do it now', prompt:'Help me do this now, step by step: ' + overdue.title };
+  const soon = agentState.reminders.find(r=>!r.done && new Date(r.at).getTime() <= now + 86400000);
+  if(soon) return { text:'Coming up ' + fmtWhen(soon.at) + ': ' + soon.title,
+    label:'Plan for it', prompt:'Help me prepare for: ' + soon.title + ' (' + fmtWhen(soon.at) + ')' };
+  const goal = agentState.goals.find(g=>g.status !== 'done');
+  if(goal) return { text:'Goal: ' + goal.title + ' (' + (goal.progress||0) + '%)' +
+      (goal.nextStep ? ' — next: ' + goal.nextStep : ''),
+    label:'Next step for my goal',
+    prompt:'What is my next concrete step for my goal: ' + goal.title + '? Make it a checklist I can tick off.' };
+  return { text:'No goals or reminders yet. Set one and I will actually keep you on it.',
+    label:'Set a goal with Vex', prompt:'Help me set one clear goal and break it into this week\'s steps.' };
+}
+function localAgentReply(userText, reply, followUps){
+  document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
+  try{ document.getElementById('proactiveCard')?.remove(); }catch(e){}
+  addUser(userText);
+  history.push({role:'user', text:userText});
+  const msg = { id:makeMessageId(), reply, badge:'CHECKS OUT', suspicion:0,
+    followUps: cleanFollowUpsClient(followUps), extraMessages:[] };
+  addOrbit(msg, true);
+  history.push({role:'orbit', text:reply, ...msg});
+  input.value=''; save(); renderChatList(); updateSendState(false);
+  return msg;
+}
+function handleLocalAgentIntent(text){
+  const goal = parseGoalText(text);
+  if(goal){
+    addGoal(goal.title);
+    // Also remember it durably (syncs with memory) if memory is on.
+    try{
+      if(!memoryPaused){
+        const fact = 'Goal: ' + goal.title;
+        if(!memory.some(m=>String(m).toLowerCase() === fact.toLowerCase())) memory.push(fact);
+      }
+    }catch(e){}
+    return localAgentReply(text,
+      'Locked in. Goal saved: "' + goal.title + '" — it lives in your sidebar Agent panel and I will check your progress like I mean it. Want this week\'s steps?',
+      [{label:'Break it into steps', prompt:'Break my goal into a checklist for this week: ' + goal.title},
+       {label:'Remind me tomorrow', prompt:'Remind me to work on my goal tomorrow at 6pm: ' + goal.title}]);
+  }
+  const rem = parseReminderText(text);
+  if(rem && rem.at){
+    addReminder(rem.title, rem.at);
+    const notifNote = (typeof Notification !== 'undefined' && Notification.permission === 'granted')
+      ? ' Notification is on, so I can ping you.'
+      : ' Enable Notifications in the sidebar and I can ping you; otherwise I will show it when you open Vex.';
+    return localAgentReply(text,
+      'Done. Reminder set: "' + rem.title + '" — ' + fmtWhen(new Date(rem.at).toISOString()) + '.' + notifNote,
+      [{label:'Plan it now', prompt:'Help me plan: ' + rem.title}]);
+  }
+  if(rem && !rem.at){
+    return localAgentReply(text,
+      'I can remind you about "' + rem.title + '" — when? Tap one or say a time like "tomorrow at 7pm".',
+      [{label:'In 30 minutes', prompt:'Remind me to ' + rem.title.toLowerCase() + ' in 30 minutes'},
+       {label:'Tonight 8pm', prompt:'Remind me to ' + rem.title.toLowerCase() + ' tonight at 8pm'},
+       {label:'Tomorrow 6pm', prompt:'Remind me to ' + rem.title.toLowerCase() + ' tomorrow at 6pm'}]);
+  }
+  return null;
+}
+function agentToast(title, body){
+  try{
+    let toast = document.getElementById('agentToast');
+    if(!toast){
+      toast = document.createElement('div'); toast.id='agentToast'; toast.className='agent-toast';
+      toast.setAttribute('role','status'); document.body.appendChild(toast);
+    }
+    toast.innerHTML='';
+    const strong=document.createElement('strong'); strong.textContent=title;
+    const span=document.createElement('span'); span.textContent=body;
+    const close=document.createElement('button'); close.type='button'; close.textContent='✕';
+    close.setAttribute('aria-label','Dismiss');
+    close.addEventListener('click',()=>toast.remove());
+    toast.append(strong, span, close);
+    setTimeout(()=>{ try{toast.remove()}catch(e){} }, 12000);
+  }catch(e){}
+}
+function checkDueReminders(){
+  const now = Date.now();
+  let changed = false;
+  for(const r of agentState.reminders){
+    if(!r.done && !r.fired && new Date(r.at).getTime() <= now){
+      r.fired = true; changed = true;
+      agentToast('Vex reminder', r.title + ' — no excuses, start with 5 minutes.');
+      try{ showVexNotification('Vex reminder', r.title, 'vex-reminder-' + r.id, {force:true}); }catch(e){}
+    }
+  }
+  if(changed) saveAgent();
+}
+function renderAgent(){
+  const box = document.getElementById('agentPanel'); if(!box) return;
+  box.innerHTML = '';
+  const next = document.createElement('div'); next.className='agent-next';
+  next.textContent = 'Next best step: ' + nextBestStep().text;
+  box.appendChild(next);
+  const row = document.createElement('div'); row.className='best-row';
+  const briefBtn = document.createElement('button'); briefBtn.type='button'; briefBtn.className='widget-btn';
+  briefBtn.textContent='Daily brief';
+  briefBtn.addEventListener('click',()=>{ closeSidebar(); send('Daily brief'); });
+  const proBtn = document.createElement('button'); proBtn.type='button'; proBtn.className='widget-btn';
+  proBtn.textContent = 'Proactive: ' + (agentState.proactive !== false ? 'On' : 'Off');
+  proBtn.setAttribute('aria-pressed', agentState.proactive !== false ? 'true' : 'false');
+  proBtn.addEventListener('click',()=>{ agentState.proactive = agentState.proactive === false; saveAgent(); });
+  row.append(briefBtn, proBtn); box.appendChild(row);
+  // Goals
+  const gh = document.createElement('div'); gh.className='agent-head'; gh.textContent='Goals'; box.appendChild(gh);
+  if(!agentState.goals.length){
+    const p=document.createElement('div'); p.className='agent-empty';
+    p.textContent='No goals yet. Say "my goal is…" or add one:'; box.appendChild(p);
+  }
+  for(const g of agentState.goals.slice(0,10)){
+    const item=document.createElement('div'); item.className='agent-goal' + (g.status==='done' ? ' done' : '');
+    const top=document.createElement('div'); top.className='agent-goal-top';
+    const title=document.createElement('span'); title.textContent=g.title;
+    const pct=document.createElement('span'); pct.textContent=(g.progress||0)+'%';
+    top.append(title,pct); item.appendChild(top);
+    const bar=document.createElement('div'); bar.className='agent-bar';
+    const fill=document.createElement('i'); fill.style.width=(g.progress||0)+'%'; bar.appendChild(fill);
+    item.appendChild(bar);
+    if(g.nextStep){ const ns=document.createElement('div'); ns.className='agent-sub';
+      ns.textContent='Next: '+g.nextStep; item.appendChild(ns); }
+    const btns=document.createElement('div'); btns.className='best-row';
+    const mk=(label,fn)=>{ const b=document.createElement('button'); b.type='button';
+      b.className='widget-btn'; b.textContent=label; b.addEventListener('click',fn); return b; };
+    btns.append(
+      mk('-10%',()=>{ g.progress=Math.max(0,(g.progress||0)-10); if(g.progress<100)g.status='active'; saveAgent(); }),
+      mk('+10%',()=>{ g.progress=Math.min(100,(g.progress||0)+10); if(g.progress>=100)g.status='done'; saveAgent(); }),
+      mk(g.status==='done'?'Reopen':'Done',()=>{ g.status=g.status==='done'?'active':'done';
+        g.progress=g.status==='done'?100:Math.min(g.progress||0,90); saveAgent(); }),
+      mk('Delete',()=>{ agentState.goals=agentState.goals.filter(x=>x.id!==g.id); saveAgent(); })
+    );
+    item.appendChild(btns); box.appendChild(item);
+  }
+  const goalInput=document.createElement('input'); goalInput.placeholder='New goal…';
+  goalInput.setAttribute('aria-label','New goal'); goalInput.className='agent-input';
+  const goalBtn=document.createElement('button'); goalBtn.type='button'; goalBtn.className='widget-btn';
+  goalBtn.textContent='Add goal';
+  const doGoal=()=>{ if(addGoal(goalInput.value)) goalInput.value=''; };
+  goalBtn.addEventListener('click',doGoal);
+  goalInput.addEventListener('keydown',e=>{ if(e.key==='Enter'){ e.preventDefault(); doGoal(); } });
+  const grow=document.createElement('div'); grow.className='best-row'; grow.append(goalInput,goalBtn);
+  box.appendChild(grow);
+  // Reminders
+  const rh=document.createElement('div'); rh.className='agent-head'; rh.textContent='Reminders'; box.appendChild(rh);
+  const upcoming=agentState.reminders.filter(r=>!r.done).slice(0,10);
+  if(!upcoming.length){
+    const p=document.createElement('div'); p.className='agent-empty';
+    p.textContent='None. Say "remind me to study tomorrow at 6pm".'; box.appendChild(p);
+  }
+  for(const r of upcoming){
+    const item=document.createElement('div'); item.className='agent-reminder';
+    const span=document.createElement('span');
+    span.textContent=r.title+' · '+fmtWhen(r.at)+(r.fired?' · due':'');
+    const done=document.createElement('button'); done.type='button'; done.className='widget-btn';
+    done.textContent='Done';
+    done.addEventListener('click',()=>{ r.done=true; saveAgent(); });
+    const del=document.createElement('button'); del.type='button'; del.className='widget-btn';
+    del.textContent='Delete';
+    del.addEventListener('click',()=>{ agentState.reminders=agentState.reminders.filter(x=>x.id!==r.id); saveAgent(); });
+    item.append(span,done,del); box.appendChild(item);
+  }
+  const remInput=document.createElement('input'); remInput.placeholder='Remind me to…';
+  remInput.setAttribute('aria-label','Reminder text'); remInput.className='agent-input';
+  const remWhen=document.createElement('input'); remWhen.type='datetime-local';
+  remWhen.setAttribute('aria-label','Reminder time'); remWhen.className='agent-input';
+  const remBtn=document.createElement('button'); remBtn.type='button'; remBtn.className='widget-btn';
+  remBtn.textContent='Add reminder';
+  remBtn.addEventListener('click',()=>{
+    const at=remWhen.value ? new Date(remWhen.value).getTime() : NaN;
+    if(!remInput.value.trim() || !Number.isFinite(at)){ alert('Add reminder text and a time.'); return; }
+    addReminder(remInput.value, at); remInput.value=''; remWhen.value='';
+  });
+  box.append(remInput, remWhen, remBtn);
+  const note=document.createElement('div'); note.className='agent-sub';
+  note.textContent='Goals/reminders save on this device. Daily brief uses Gmail/Calendar only if you connected them.';
+  box.appendChild(note);
+}
+function proactiveSuggestions(){
+  const out=[]; const now=Date.now();
+  const today=new Date().toDateString();
+  if(agentState.lastBriefDate !== today)
+    out.push({label:'Daily brief', prompt:'Daily brief'});
+  const step=nextBestStep(now);
+  out.push({label:step.label, prompt:step.prompt});
+  const goal=agentState.goals.find(g=>g.status!=='done');
+  if(goal) out.push({label:'Check my progress', prompt:'Check my progress on my goal: '+goal.title+'. Be honest, then give me today\'s step.'});
+  else out.push({label:'Plan my day', prompt:'Plan my day with a checklist widget. Ask me only what you truly need.'});
+  const seen=new Set();
+  return out.filter(o=>{ const k=o.label.toLowerCase(); if(seen.has(k))return false; seen.add(k); return true; }).slice(0,3);
+}
+function renderProactiveCard(){
+  const card=document.getElementById('proactiveCard'); if(!card) return;
+  const today=new Date().toDateString();
+  if(agentState.proactive===false || agentState.dismissedDate===today ||
+     (typeof history!=='undefined' && history.length)){ card.hidden=true; return; }
+  card.innerHTML='';
+  const head=document.createElement('div'); head.className='proactive-head';
+  const title=document.createElement('strong');
+  const h=new Date().getHours();
+  title.textContent=(h<12?'Morning. ':h<18?'Afternoon. ':'Evening. ')+nextBestStep().text;
+  const dismiss=document.createElement('button'); dismiss.type='button'; dismiss.textContent='✕';
+  dismiss.setAttribute('aria-label','Dismiss suggestions for today');
+  dismiss.addEventListener('click',()=>{ agentState.dismissedDate=today; saveAgent(); });
+  head.append(title,dismiss); card.appendChild(head);
+  const row=document.createElement('div'); row.className='proactive-row';
+  for(const s of proactiveSuggestions()){
+    const b=document.createElement('button'); b.type='button'; b.className='chip proactive-chip';
+    b.textContent=s.label; b.title=s.prompt;
+    b.addEventListener('click',()=>send(s.prompt));
+    row.appendChild(b);
+  }
+  card.appendChild(row); card.hidden=false;
+}
+function buildFollowUpsRow(r){
+  const followUps=cleanFollowUpsClient(r && r.followUps);
+  if(!followUps.length || agentState.proactive===false) return null;
+  const row=document.createElement('div'); row.className='followups-row';
+  row.setAttribute('aria-label','Suggested next steps');
+  for(const f of followUps){
+    const b=document.createElement('button'); b.type='button'; b.className='followup-btn';
+    b.textContent=f.label; b.title=f.prompt;
+    b.addEventListener('click',()=>{
+      row.querySelectorAll('button').forEach(x=>x.disabled=true);
+      send(f.prompt);
+    });
+    row.appendChild(b);
+  }
+  return row;
+}
+function initAgent(){
+  try{ renderAgent(); }catch(e){}
+  try{ renderProactiveCard(); }catch(e){}
+  try{ checkDueReminders(); }catch(e){}
+  setInterval(()=>{ try{ checkDueReminders(); }catch(e){} }, 20000);
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden){ try{ checkDueReminders(); renderProactiveCard(); }catch(e){} }
+  });
+}
+try{ window.__vexAgentTest={parseReminderText,parseGoalText,cleanFollowUpsClient,nextBestStep,proactiveSuggestions,agentContextForServer}; }catch(e){}
+/* VEX AGENT END */
+
 // ---- Phase 2: sync status indicator (multi-device) ----
 // Honest state only: local / syncing / synced (with time) / offline /
 // error. Updated by save(), push/pull, auth and online/offline events.
@@ -1430,6 +1859,7 @@ window.addEventListener('offline',renderSyncStatus);
 // Another tab on this device saved: pick it up without a reload,
 // unless the user is mid-typing in this tab.
 window.addEventListener('storage',e=>{
+  if(e.key===AGENT_KEY){ try{ agentState={...defaultAgentState(),...JSON.parse(localStorage.getItem(AGENT_KEY)||'{}')}; renderAgent(); renderProactiveCard(); }catch(_){} return; }
   if(!['astra-chats','astra-memory','astra-active'].includes(e.key)) return;
   if(input.value.trim()) return;
   try{
@@ -3433,7 +3863,7 @@ async function showVexNotification(title, body, tag, opts){
     if(!force && focused) return false; // bubble is already on screen
     const options = {
       body: String(body || '').replace(/\s+/g,' ').trim().slice(0,180),
-      icon: '/icon-192.png',
+      icon: '/avatar.png',
       badge: '/icon-192.png',
       tag: String(tag || 'vex').slice(0,80),
       renotify: false,
@@ -3903,7 +4333,10 @@ function addOrbit(r, stream){
   const body=document.createElement('div');
   const textNode=document.createTextNode('');
   body.appendChild(textNode);
-  d.appendChild(badge);
+  const msgHead=document.createElement('div'); msgHead.className='vex-msg-head';
+  const msgAvatar=document.createElement('img'); msgAvatar.className='vex-avatar vex-msg-avatar';
+  msgAvatar.src='/avatar.png'; msgAvatar.alt=''; msgAvatar.setAttribute('aria-hidden','true'); msgAvatar.loading='lazy';
+  msgHead.append(msgAvatar, badge); d.appendChild(msgHead);
   // Generated image (fresh replies carry base64; stored history only keeps
   // a {generated:true} marker so localStorage never holds the full image).
   if(r.image && typeof r.image.data==='string' && r.image.data
@@ -3941,6 +4374,10 @@ function addOrbit(r, stream){
     const widgetCard=buildWidgetCard(r.widget, r);
     if(widgetCard) d.appendChild(widgetCard);
   }catch(e){ /* a bad widget must never break the reply */ }
+  try{
+    const fuRow=buildFollowUpsRow(r);
+    if(fuRow) d.appendChild(fuRow);
+  }catch(e){ /* follow-ups must never break a reply */ }
   wrap.appendChild(d);
   try{ refreshLastActions(); }catch(e){}
   let countedUnseen = false;
@@ -4951,6 +5388,9 @@ async function send(text){
   const voiceTone = liveActive ? pendingVoiceTone : null;
   pendingVoiceTone = null;
   if(!text && !img && !pdf && !video && !depsFile && !fileCtx) return;
+  if(text && !img && !pdf && !video && !depsFile && !fileCtx){
+    try{ const localAgent=handleLocalAgentIntent(text); if(localAgent) return localAgent; }catch(e){}
+  }
   if(depsFile && !img && !pdf && !video){
     // Dependency file: audit locally in the browser, no server/quota.
     document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
@@ -4984,7 +5424,14 @@ async function send(text){
   // locally (no quota spent, no pretending) and point at that
   // service's own Connect button. Asking about Calendar never
   // requires Gmail, and vice versa.
-  const askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  const askDailyBrief = /\b(daily brief|morning brief|brief me|plan my day|my day today)\b/i.test(text);
+  if(askDailyBrief){ try{ agentState.lastBriefDate=new Date().toDateString(); saveAgent(); }catch(e){} }
+  let askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  if(askDailyBrief){
+    // Brief uses connected apps if available; never blocks on connect.
+    try{ if(googleServiceToken('gmail')) askGmail = true; }catch(e){}
+    try{ if(googleServiceToken('calendar')) askCalendar = true; }catch(e){}
+  }
   const askSpotify = wantsSpotify(text), askYouTube = wantsYouTube(text), askRoblox = wantsRoblox(text);
   // A username stated in chat ("my roblox username is X") is remembered.
   const statedRoblox = askRoblox ? robloxUsernameFromText(text) : '';
@@ -4996,7 +5443,7 @@ async function send(text){
   if(askYouTube && !(await ensureGoogleServiceToken('youtube'))) missingApps.push('youtube');
   const spotifyMissing = askSpotify && !isSpotifyConnected();
   const robloxMissing = askRoblox && !robloxUsername;
-  if(missingApps.length || spotifyMissing || robloxMissing){
+  if(!askDailyBrief && (missingApps.length || spotifyMissing || robloxMissing)){
     const parts = [];
     if(missingApps.length){
       const what = missingApps.map(id => GOOGLE_SERVICES[id].label).join(' and ');
@@ -5061,6 +5508,9 @@ async function send(text){
   const checking = checkingApps.length ? 'Vex is checking your ' + checkingApps.join(' + ') : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
   t.innerHTML=(checking ? checking : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  const typingAvatar=document.createElement('img'); typingAvatar.className='vex-avatar typing-avatar';
+  typingAvatar.src='/avatar.png'; typingAvatar.alt=''; typingAvatar.setAttribute('aria-hidden','true');
+  t.prepend(typingAvatar);
   wrap.appendChild(t); scrollDown();
   try{
     // Fetch only what was asked for; failures become an honest
@@ -5090,7 +5540,7 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[]})), now:new Date().toString(), memory: memoryPaused ? [] : memory, memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[]})), now:new Date().toString(), memory: memoryPaused ? [] : memory, memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -5107,6 +5557,9 @@ async function send(text){
     stored.document=cleanDoc(data.document);
     stored.widget=data.widget||null; // same object the card renders: checklist ticks persist
     stored.extraMessages=[]; // single-message mode: no follow-up bubbles stored
+    stored.followUps=cleanFollowUpsClient(data.followUps);
+    delete stored.agentActions;
+    try{ applyAgentActions(data.agentActions); }catch(e){}
     history.push({role:'orbit', text:data.reply, ...stored});
     if(!memoryPaused && Array.isArray(data.remember)){
       for(const f of data.remember){
@@ -5651,7 +6104,7 @@ window.addEventListener('appinstalled', () => {
   if (installBtn) installBtn.hidden = true;
 });
 
-render(); save(); renderChatList(); renderMemory(); try{ renderSyncStatus(); }catch(e){}
+render(); save(); renderChatList(); renderMemory(); try{ renderSyncStatus(); }catch(e){} try{ initAgent(); }catch(e){}
 try{ renderApps(); }catch(e){}
 try{ handleSpotifyCallback(); }catch(e){}
 
