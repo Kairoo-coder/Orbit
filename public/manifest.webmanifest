@@ -1,13 +1,13 @@
 {
-  "name": "Zevy",
-  "short_name": "Zevy",
-  "description": "Try Zevy \u2728 the AI that knows when you're lying",
+  "name": "Luna & Ezra",
+  "short_name": "Luna & Ezra",
+  "description": "Try Luna & Ezra \u2728 the AI that knows when you're lying",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#050505",
-  "theme_color": "#050505",
+  "background_color": "#0a0618",
+  "theme_color": "#0a0618",
   "icons": [
     {
       "src": "/icon-192.png",
@@ -32,6 +32,8 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"
-    }
+    },
+    { "src": "/luna.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "/ezra.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
   ]
 }
