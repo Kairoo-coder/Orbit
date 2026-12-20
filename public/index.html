@@ -1184,7 +1184,7 @@ button.send{width:48px;height:48px;border-radius:999px;
     </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
-    <button class="side-btn" id="idleFollowBtn" aria-pressed="true" aria-label="Toggle idle follow-up messages" title="If you go quiet for 6 seconds after a reply, Vex sends one local follow-up. Typing resets the timer."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Idle follow-ups</span><span class="btn-meta">On</span></button>
+    <button class="side-btn" id="idleFollowBtn" aria-pressed="false" aria-label="Toggle idle follow-up messages" title="If you go quiet for 6 seconds after a reply, Vex sends one local follow-up. Typing resets the timer."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 0 1-8 8H5l-2 2V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Idle follow-ups</span><span class="btn-meta">Off</span></button>
     <button class="side-btn" id="notificationsBtn" aria-pressed="false" aria-label="Enable notifications" title="Notifications for idle follow-ups, replies ready in the background, and the study timer. Permission is only requested when you tap this."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 9a6 6 0 1 0-12 0c0 6-2 7-2 7h16s-2-1-2-7"/><path d="M10 20a2.2 2.2 0 0 0 4 0"/></svg><span class="btn-label">Notifications</span><span class="btn-meta">Enable</span></button>
     <button class="side-btn" id="pushTestBtn" hidden aria-label="Send a test push notification in 5 seconds" title="Sends a real Web Push in 5 seconds — background or close Vex to see it land."><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg><span class="btn-label">Test push</span><span class="btn-meta">5s</span></button>
     <button class="side-btn" id="voiceStudioBtn" aria-expanded="false" aria-controls="voiceStudioPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="btn-label">Voice studio</span><span class="btn-meta">Pitch · speed</span></button>
@@ -1201,7 +1201,10 @@ button.send{width:48px;height:48px;border-radius:999px;
       </div>
       <div class="phase2-note">Saved on this device. Used by Listen, auto-speak and Vex Live. Voices come from your device/browser, so the list differs per phone.</div>
     </div>
-    <div class="side-label compact">Tools</div>
+    <div class="side-label compact">Best AI</div>
+<button class="side-btn" id="deepResearchSide" aria-pressed="false"><span class="btn-label">Deep research</span><span class="btn-meta">Off</span></button>
+<div class="best-panel"><label for="projectFilter">Projects / folders</label><select id="projectFilter" aria-label="Filter chats by project"></select><div id="currentProject">Current chat: No project</div><input id="projectName" placeholder="New project name" aria-label="New project name"><div class="best-row"><button type="button" class="widget-btn" id="projectCreate">Create + assign</button><button type="button" class="widget-btn" id="projectAssign">Assign selected</button></div><div class="best-row" style="margin-top:6px"><button type="button" class="widget-btn" id="shareChatLink">Share chat link</button><button type="button" class="widget-btn" id="exportChatMd">Export MD</button><button type="button" class="widget-btn" id="exportChatJson">Export JSON</button></div><button type="button" class="widget-btn" id="shortcutsBtn" style="width:100%;margin-top:6px">Keyboard shortcuts (?)</button></div>
+<div class="side-label compact">Tools</div>
     <button class="side-btn" id="liveBtnSide"><span class="live-dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none"></span><span class="btn-label">Vex Live</span><span class="btn-meta">Voice</span></button>
 
     <button class="side-btn" id="auditBtn" aria-expanded="false" aria-controls="auditPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="btn-label">Dependency audit</span><span class="btn-meta">npm · PyPI</span></button>
@@ -1284,7 +1287,7 @@ button.send{width:48px;height:48px;border-radius:999px;
       <button class="chip">Check my Gmail and calendar</button>
       <button class="chip">Write me a cover letter</button>
       <button class="chip">Make a budget spreadsheet</button>
-      <button class="chip">Make me a study checklist widget</button>
+      <button class="chip">Make me a study checklist widget</button><button class="chip">Deep research: best way to learn AI</button><button class="chip">Build me an interactive HTML game in Canvas</button>
     </div>
   </div></div>
 
@@ -1295,9 +1298,9 @@ button.send{width:48px;height:48px;border-radius:999px;
 
   <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span id="attachLabel">Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
-    <div class="composer">
-    <button type="button" class="tool-btn" id="plusBtn" title="Add image, video, PDF or dependency file" aria-label="Add image, video, PDF or dependency file"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf,.json,.txt,application/json,text/plain" hidden>
+    <div class="best-toolbar"><button type="button" class="best-chip" id="deepResearchBtn" aria-pressed="false">Deep research</button><button type="button" class="best-chip" id="imageEditBtn" aria-pressed="false" hidden>Edit image</button></div><div class="composer">
+    <button type="button" class="tool-btn" id="plusBtn" title="Add image, video, PDF, CSV, JSON, code or ZIP" aria-label="Add image, video, PDF, CSV, JSON, code or ZIP"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf,.json,.txt,.csv,.zip,.md,.js,.ts,.jsx,.tsx,.py,.html,.css,.lua,.java,.c,.cpp,.cs,.rb,.go,.rs,.php,.sh,text/csv,application/zip" hidden>
     <input id="input" placeholder="Message Vex…" autocomplete="off">
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
@@ -3240,9 +3243,9 @@ const IDLE_FOLLOWUP_MS = 6000;
 const IDLE_MAX_LATENESS_MS = 90000;
 const IDLE_FOLLOWUPS_KEY = 'vex-idle-followups';
 const NOTIFICATIONS_KEY = 'vex-notifications';
-let idleFollowupsEnabled = true;
+let idleFollowupsEnabled = false;
 let notificationsEnabled = true;
-try{ idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) !== '0'; }catch(e){}
+try{ if(localStorage.getItem('vex-single-message-v2')!=='1'){localStorage.setItem(IDLE_FOLLOWUPS_KEY,'0');localStorage.setItem('vex-single-message-v2','1');} idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) === '1'; }catch(e){ idleFollowupsEnabled=false; }
 try{ notificationsEnabled = localStorage.getItem(NOTIFICATIONS_KEY) !== '0'; }catch(e){}
 let idleCandidate = null;
 let idleTimer = null;
@@ -3713,7 +3716,7 @@ try{
 window.addEventListener('storage', e=>{
   try{
     if(e.key === IDLE_FOLLOWUPS_KEY){
-      idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) !== '0';
+      idleFollowupsEnabled = localStorage.getItem(IDLE_FOLLOWUPS_KEY) === '1';
       if(!idleFollowupsEnabled) cancelIdleFollowup();
       paintIdleFollowupToggle();
     }
@@ -3884,7 +3887,7 @@ function addOrbit(r, stream){
   const cls = r.badge==='CAUGHT YOU' ? 'b-caught' : r.badge==='NOT BUYING IT' ? 'b-sus' : 'b-ok';
   const badge=document.createElement('span'); badge.className='badge '+cls;
   badge.textContent = r.badge + (r.badge!=='CHECKS OUT' ? ' · suspicion '+r.suspicion+'%' : '');
-  const extraMessages = cleanExtraMessagesClient(r.extraMessages);
+  const extraMessages = []; // Best single-message: extras fully removed
   const fullText = [String(r.reply || r.text || ''), ...extraMessages].filter(Boolean).join('\n');
   const idleToken = stream ? beginIdleReply({
     replyId: r.id || '',
@@ -3944,34 +3947,7 @@ function addOrbit(r, stream){
   if(stream) countedUnseen = noteNewChatMessage(); else updateJumpLatest();
 
   const reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let extrasQueued=false;
-  function queueExtras(){
-    if(extrasQueued) return;
-    extrasQueued=true;
-    const storedIdle = !stream && typeof r.idleNudge === 'string'
-      ? r.idleNudge.replace(/\s+/g,' ').trim().slice(0,220) : '';
-    const finishBurst=()=>{
-      if(storedIdle) addExtraBubble(storedIdle, 'idle-bubble', false);
-      if(idleToken) armIdleFollowup(idleToken);
-    };
-    if(!extraMessages.length){ finishBurst(); return; }
-    if(!stream || reduced){ extraMessages.forEach(t=>addExtraBubble(t, '', !!stream)); finishBurst(); return; }
-    // Unreachable in single-message mode (extraMessages always []);
-    // kept harmless. Idle countdown arms via finishBurst above.
-    let idx=0;
-    const next=()=>{
-      if(idx>=extraMessages.length){ finishBurst(); return; }
-      const t=extraMessages[idx++];
-      const typing=document.createElement('div');
-      typing.className='msg orbit typing extra-typing'; typing.setAttribute('role','status');
-      typing.setAttribute('aria-label','Vex is typing');
-      typing.innerHTML='<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
-      wrap.appendChild(typing); scrollDown();
-      const delay=Math.max(450, Math.min(1100, 350 + t.length*14));
-      setTimeout(()=>{ typing.remove(); addExtraBubble(t, '', true); setTimeout(next, 260); }, delay);
-    };
-    setTimeout(next, 320);
-  }
+  function queueExtras(){ if(idleToken && idleFollowupsEnabled) armIdleFollowup(idleToken); }
   if(!stream || reduced || !String(r.reply || r.text || '')){
     const mainText=String(r.reply || r.text || '');
     if(!renderReplyBody(body, mainText)) textNode.data = mainText;
@@ -4937,11 +4913,16 @@ let pendingPdf = null;   // {name, pages, text, truncated} — text sent once, n
 let pendingVideo = null; // {name,duration,frames:[{mimeType,data,dataUrl,at}]} — frames sent once, never stored
 let liveActive = false;
 let pendingDeps = null; // {name,text} dependency file — audited locally, never sent to server
+let pendingFile = null; // {name,kind,text,truncated} CSV/JSON/code/ZIP excerpt, sent once
+let deepResearchEnabled=false; try{deepResearchEnabled=localStorage.getItem('vex-deep-research')==='1'}catch(e){}
+let imageEditMode=false;
+let memoryPaused=false; try{memoryPaused=localStorage.getItem('vex-memory-paused')==='1'}catch(e){}
+let activeProjectFilter=''; try{activeProjectFilter=localStorage.getItem('vex-project-filter')||''}catch(e){}
 let pendingVoiceTone = null; // Live pacing metadata for the next send only
 const SEND_ICON = sendBtn.innerHTML;
 const SEND_SPINNER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
 function updateSendState(sending){
-  const ready = !!(input.value.trim() || pendingImage || pendingPdf || pendingVideo || pendingDeps);
+  const ready = !!(input.value.trim() || pendingImage || pendingPdf || pendingVideo || pendingDeps || pendingFile);
   sendBtn.classList.toggle('ready', ready && !sending);
   sendBtn.classList.toggle('sending', !!sending);
   sendBtn.innerHTML = sending ? SEND_SPINNER : SEND_ICON;
@@ -4964,9 +4945,12 @@ async function send(text){
   const pdf = pendingPdf;
   const video = pendingVideo;
   const depsFile = pendingDeps;
+  const fileCtx = pendingFile;
+  const deepResearch = deepResearchEnabled || /\bdeep research\b/i.test(text);
+  const imageEdit = !!(img && (imageEditMode || /^\s*edit this image\s*:/i.test(text)));
   const voiceTone = liveActive ? pendingVoiceTone : null;
   pendingVoiceTone = null;
-  if(!text && !img && !pdf && !video && !depsFile) return;
+  if(!text && !img && !pdf && !video && !depsFile && !fileCtx) return;
   if(depsFile && !img && !pdf && !video){
     // Dependency file: audit locally in the browser, no server/quota.
     document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
@@ -4987,14 +4971,14 @@ async function send(text){
     sendBtn.disabled=false; updateSendState(false); refocusInput();
     return window.__vexLastReply || null;
   }
-  if(!text) text = video ? 'Review this video honestly — what happens, what is good, what needs fixing?' : pdf ? 'Summarise this PDF and teach me the key points' : 'what do you see? be honest';
+  if(!text) text = fileCtx ? 'Analyse this file honestly: summarise it, spot problems/patterns, and tell me what to do next.' : video ? 'Review this video honestly — what happens, what is good, what needs fixing?' : pdf ? 'Summarise this PDF and teach me the key points' : 'what do you see? be honest';
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
   const sendChatId = activeId;
   const isFirstExchange = !history.length;
-  if(isFirstExchange && !active().titled) active().title = video ? 'Video Review' : pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
-  addUser(text, img ? img.dataUrl : (video && video.frames[0] ? video.frames[0].dataUrl : null), video ? 'Video attached: '+video.name+' · '+Math.round(video.duration)+'s · '+video.frames.length+' frames reviewed' : pdf ? 'PDF attached: '+pdf.name+' · '+pdf.pages+' page'+(pdf.pages===1?'':'s') : null);
+  if(isFirstExchange && !active().titled) active().title = fileCtx ? 'File Analysis' : video ? 'Video Review' : pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
+  addUser(text, img ? img.dataUrl : (video && video.frames[0] ? video.frames[0].dataUrl : null), video ? 'Video attached: '+video.name+' · '+Math.round(video.duration)+'s · '+video.frames.length+' frames reviewed' : pdf ? 'PDF attached: '+pdf.name+' · '+pdf.pages+' page'+(pdf.pages===1?'':'s') : fileCtx ? 'File attached: '+fileCtx.name+' · '+fileCtx.kind : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
-  history.push({role:'user', text: video ? '[video] ' + text : pdf ? '[pdf] ' + text : img ? '[image] ' + text : text}); save(); renderChatList();
+  history.push({role:'user', text: fileCtx ? '[file] ' + text : video ? '[video] ' + text : pdf ? '[pdf] ' + text : img ? '[image] ' + text : text}); save(); renderChatList();
   input.value=''; clearPendingImage(); sendBtn.disabled=true; updateSendState(true); blurInputOnTouch(); if(!liveActive) stopSpeaking();
   // Gmail/Calendar ask but that service is not connected: answer
   // locally (no quota spent, no pretending) and point at that
@@ -5076,7 +5060,7 @@ async function send(text){
   const checkingApps = [askGmail && 'Gmail', askCalendar && 'calendar', askSpotify && 'Spotify', askYouTube && 'YouTube', askRoblox && 'Roblox'].filter(Boolean);
   const checking = checkingApps.length ? 'Vex is checking your ' + checkingApps.join(' + ') : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
-  t.innerHTML=(checking ? checking : video ? 'Reviewing video' : pdf ? 'Reading PDF' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  t.innerHTML=(checking ? checking : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   wrap.appendChild(t); scrollDown();
   try{
     // Fetch only what was asked for; failures become an honest
@@ -5106,7 +5090,7 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.idleNudge ? String(m.text || '')+'\n'+m.idleNudge : m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:cleanExtraMessagesClient(m.extraMessages)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[]})), now:new Date().toString(), memory: memoryPaused ? [] : memory, memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -5124,7 +5108,7 @@ async function send(text){
     stored.widget=data.widget||null; // same object the card renders: checklist ticks persist
     stored.extraMessages=[]; // single-message mode: no follow-up bubbles stored
     history.push({role:'orbit', text:data.reply, ...stored});
-    if(Array.isArray(data.remember)){
+    if(!memoryPaused && Array.isArray(data.remember)){
       for(const f of data.remember){
         if(f && !memory.some(m=>m.toLowerCase()===String(f).toLowerCase())) memory.push(String(f));
       }
@@ -5164,10 +5148,11 @@ function chatDateLabel(ts){
 function renderChatList(){
   const list=document.getElementById('chatList'); if(!list) return; list.innerHTML='';
   const q=chatSearchQuery.trim().toLowerCase();
-  const filtered=q ? chats.filter(c=>{
+  const projectFiltered=activeProjectFilter==='__none' ? chats.filter(c=>!c.project) : activeProjectFilter ? chats.filter(c=>c.project===activeProjectFilter) : chats.slice();
+  const filtered=q ? projectFiltered.filter(c=>{
     if(String(c.title||'').toLowerCase().includes(q)) return true;
     return (c.messages||[]).some(m=>String(m.text||'').toLowerCase().includes(q));
-  }) : chats.slice();
+  }) : projectFiltered;
   const visible=(showAllChats || q) ? filtered : filtered.slice(0,CHAT_PREVIEW_COUNT);
   const count=document.getElementById('chatCount');
   if(count) count.textContent=q ? filtered.length+' found' : chats.length+' chat'+(chats.length===1?'':'s');
@@ -5189,7 +5174,7 @@ function renderChatList(){
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
     const date=document.createElement('span'); date.className='chat-date';
     const last=(c.messages||[]).filter(m=>m&&m.text).slice(-1)[0];
-    date.textContent=chatDateLabel(c.updated)+(last ? ' · '+String(last.text).replace(/^\[(?:image|pdf|video)\]\s*/,'').slice(0,42) : '');
+    date.textContent=(c.project?c.project+' · ':'')+chatDateLabel(c.updated)+(last ? ' · '+String(last.text).replace(/^\[(?:image|pdf|video)\]\s*/,'').slice(0,42) : '');
     main.append(title,date);
     const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat'; del.setAttribute('aria-label','Delete chat '+(c.title||'New chat'));
     const open=()=>{ try{ cancelIdleFollowup(); }catch(e){} activeId=c.id; history=active().messages; save(); location.reload(); };
@@ -5213,19 +5198,28 @@ function deleteChat(id){
   history=active().messages; save(); location.reload();
 }
 function renderMemory(){
-  const box=document.getElementById('memoryBox');
-  box.innerHTML = memory.length
-    ? memory.map(m=>'• '+m.replace(/</g,'&lt;')).join('<br>') + '<br><br><button id="wipeMemory" style="background:none;border:none;color:#c4b5fd;cursor:pointer;padding:0;font-size:12.5px">Forget everything</button>'
-    : 'Nothing saved yet. Chat normally — Vex remembers what matters.';
-  const wipe=document.getElementById('wipeMemory');
-  if(wipe) wipe.addEventListener('click',()=>{ memory=[]; save(); box.innerHTML='Memory wiped. Clean slate.'; });
+  const box=document.getElementById('memoryBox'); if(!box) return;
+  box.innerHTML='';
+  const status=document.createElement('div'); status.textContent=memoryPaused?'Memory paused — Vex will not use or save new memories.':'Memory on — delete anything wrong.';
+  box.appendChild(status);
+  if(!memory.length){const p=document.createElement('div');p.textContent='Nothing saved yet.';box.appendChild(p)}
+  memory.forEach((m,i)=>{const row=document.createElement('div');row.className='memory-item';const span=document.createElement('span');span.textContent=m;const del=document.createElement('button');del.type='button';del.textContent='Delete';del.setAttribute('aria-label','Delete memory: '+m);del.addEventListener('click',()=>{memory.splice(i,1);save();renderMemory()});row.append(span,del);box.appendChild(row)});
+  const add=document.createElement('input');add.placeholder='Add a memory…';add.setAttribute('aria-label','Add a memory');add.style.cssText='width:100%;box-sizing:border-box;margin:8px 0;padding:8px;border-radius:8px';
+  const row=document.createElement('div');row.className='best-row';
+  const addBtn=document.createElement('button');addBtn.type='button';addBtn.className='widget-btn';addBtn.textContent='Add memory';
+  addBtn.addEventListener('click',()=>{const v=add.value.trim().slice(0,200);if(v&&!memory.some(x=>x.toLowerCase()===v.toLowerCase()))memory.push(v);save();renderMemory()});
+  const pause=document.createElement('button');pause.type='button';pause.className='widget-btn';pause.textContent=memoryPaused?'Resume memory':'Pause memory';
+  pause.addEventListener('click',()=>{memoryPaused=!memoryPaused;try{localStorage.setItem('vex-memory-paused',memoryPaused?'1':'0')}catch(e){}renderMemory()});
+  const wipe=document.createElement('button');wipe.type='button';wipe.className='widget-btn';wipe.textContent='Forget everything';
+  wipe.addEventListener('click',()=>{memory=[];save();renderMemory()});
+  row.append(addBtn,pause,wipe);box.append(add,row);
 }
 document.getElementById('memoryBtn').addEventListener('click',()=>{
   renderMemory(); document.getElementById('memoryBox').classList.toggle('show');
 });
 document.getElementById('newChat').addEventListener('click',()=>{
   try{ cancelIdleFollowup(); }catch(e){}
-  const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now()};
+  const c={id:'c'+Date.now(),title:'New chat',messages:[],updated:Date.now(),...(activeProjectFilter&&activeProjectFilter!=='__none'?{project:activeProjectFilter}:{})};
   chats.unshift(c); activeId=c.id; history=c.messages; save(); location.reload();
 });
 document.getElementById('clearBtn').addEventListener('click',()=>deleteChat(activeId));
@@ -5239,7 +5233,7 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{
 // ---- Phase 2: image upload (resize/compress client-side to save quota) ----
 const fileInput=document.getElementById('fileInput');
 function clearPendingImage(){
-  pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null;
+  pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null; pendingFile=null; imageEditMode=false;
   document.getElementById('imgPreview').classList.remove('show');
   const thumb=document.getElementById('imgThumb'); if(thumb) thumb.style.display='';
   const label=document.getElementById('attachLabel'); if(label) label.textContent='Image attached';
@@ -5374,7 +5368,8 @@ fileInput.addEventListener('change',()=>{
   if(!file) return;
   if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){ handlePdfFile(file); return; }
   if(file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name||'')){ handleVideoFile(file); return; }
-  if(/^(package\.json|requirements.*\.txt)$/i.test(file.name||'') || /\.(json|txt)$/i.test(file.name||'')){
+  if(/\.(csv|zip|md|js|ts|jsx|tsx|py|html|css|lua|java|c|cpp|cs|rb|go|rs|php|sh)$/i.test(file.name||'') || (/\.json$/i.test(file.name||'') && !/^package\.json$/i.test(file.name||'')) || (/\.txt$/i.test(file.name||'') && !/^requirements.*\.txt$/i.test(file.name||''))){ handleBestFile(file); return; }
+  if(/^(package\.json|requirements.*\.txt)$/i.test(file.name||'')){
     if(file.size>512*1024){ alert('That file is too big — package.json / requirements.txt should be small.'); clearPendingImage(); return; }
     pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null;
     const label=document.getElementById('attachLabel');
@@ -5390,7 +5385,7 @@ fileInput.addEventListener('change',()=>{
     }).catch(()=>{ alert('Could not read that file.'); clearPendingImage(); });
     return;
   }
-  if(!file.type.startsWith('image/')){ alert('Attach an image, video, PDF, package.json or requirements.txt.'); clearPendingImage(); return; }
+  if(!file.type.startsWith('image/')){ alert('Attach an image, video, PDF, CSV, JSON, code, ZIP, package.json or requirements.txt.'); clearPendingImage(); return; }
   pendingPdf=null; pendingVideo=null;
   const url=URL.createObjectURL(file);
   const im=new Image();
@@ -5844,5 +5839,219 @@ function renderAuth(){
   }catch(e){ sb = null; currentUser = null; renderAuth(); }
 })();
 </script>
+<style>
+.best-toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:0 2px 8px}
+.best-chip{border:1px solid var(--line,#333);background:var(--glass,#111);color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;font-size:13px}
+.best-chip[aria-pressed="true"]{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.best-panel{padding:8px 10px 12px;font-size:13px;line-height:1.5}
+.best-panel select,.best-panel input{width:100%;box-sizing:border-box;margin:6px 0;padding:9px;border-radius:10px;border:1px solid var(--line,#333);background:var(--panel,#111);color:inherit}
+.best-row{display:flex;gap:6px;flex-wrap:wrap}.best-row button{flex:1}
+.memory-item{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#222)}
+.memory-item button{background:none;border:0;color:#c4b5fd;cursor:pointer}
+.canvas-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
+.canvas-card{width:min(980px,100%);height:min(820px,94vh);background:#0b0b10;color:#fff;border:1px solid #333;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.canvas-head{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #2a2a33}.canvas-head strong{flex:1}
+.canvas-card iframe{flex:1;width:100%;border:0;background:#fff}
+.math-block{overflow-x:auto;padding:8px 0}.mermaid-box{overflow-x:auto;background:#fff;color:#111;border-radius:12px;padding:12px;margin:8px 0}
+.project-tag{opacity:.75;font-size:11px}
+</style>
+<script>
+// ---- Vex Best upgrades: canvas, files, projects, share, shortcuts, math/mermaid ----
+(function(){
+const $=id=>document.getElementById(id);
+function esc(s){return String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:type||'text/plain;charset=utf-8'}));a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500)}
+// Deep research + image edit toolbar state
+function paintBestToggles(){
+ const r=$('deepResearchBtn'); if(r){r.setAttribute('aria-pressed',deepResearchEnabled?'true':'false');r.textContent=deepResearchEnabled?'Deep research on':'Deep research'}
+ const e=$('imageEditBtn'); if(e){e.hidden=!pendingImage;e.setAttribute('aria-pressed',imageEditMode?'true':'false');e.textContent=imageEditMode?'Editing image':'Edit image'}
+ const s=$('deepResearchSide'); if(s){s.setAttribute('aria-pressed',deepResearchEnabled?'true':'false');const m=s.querySelector('.btn-meta');if(m)m.textContent=deepResearchEnabled?'On':'Off'}
+}
+window.__vexPaintBest=paintBestToggles;
+document.addEventListener('click',e=>{
+ if(e.target.closest('#deepResearchBtn,#deepResearchSide')){deepResearchEnabled=!deepResearchEnabled;try{localStorage.setItem('vex-deep-research',deepResearchEnabled?'1':'0')}catch(_){}paintBestToggles();if(deepResearchEnabled)input.focus()}
+ if(e.target.closest('#imageEditBtn')){imageEditMode=!imageEditMode;paintBestToggles();if(imageEditMode&&!input.value.trim())input.value='Edit this image: ';input.focus()}
+});
+setInterval(paintBestToggles,700);paintBestToggles();
+// Canvas preview for HTML code blocks (sandboxed, no same-origin)
+function openCanvas(code){
+ const modal=document.createElement('div');modal.className='canvas-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Canvas preview');
+ modal.innerHTML='<div class="canvas-card"><div class="canvas-head"><strong>Vex Canvas</strong><button class="best-chip" data-a="dl">Download HTML</button><button class="best-chip" data-a="close">Close</button></div><iframe title="Canvas preview" sandbox="allow-scripts allow-modals"></iframe></div>';
+ const frame=modal.querySelector('iframe');
+ const doc=/<html[\s>]/i.test(code)?code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:20px}</style></head><body>'+code+'</body></html>';
+ frame.srcdoc=doc;
+ modal.addEventListener('click',e=>{if(e.target===modal||e.target.dataset.a==='close')modal.remove();if(e.target.dataset.a==='dl')download('vex-canvas.html',doc,'text/html;charset=utf-8')});
+ document.body.appendChild(modal);
+}
+window.__vexOpenCanvas=openCanvas;
+function enhanceCodeBlocks(root){
+ (root||document).querySelectorAll('.code-block:not([data-best])').forEach(box=>{
+  box.dataset.best='1';const code=box.querySelector('code');const label=(box.querySelector('.code-head span')?.textContent||'').toLowerCase();const text=code?code.textContent:'';
+  const actions=box.querySelector('.code-actions');
+  if(actions&&(['html','htm'].includes(label)||/<!doctype html|<html[\s>]/i.test(text))){
+   const b=document.createElement('button');b.type='button';b.className='code-run';b.textContent='Preview';b.setAttribute('aria-label','Preview HTML in Vex Canvas');
+   b.addEventListener('click',e=>{e.stopPropagation();openCanvas(text)});actions.prepend(b);
+  }
+  if(label==='mermaid'&&text.trim()){
+   const div=document.createElement('div');div.className='mermaid-box';div.textContent='Rendering diagram…';box.after(div);renderMermaid(div,text);
+  }
+ });
+}
+let mermaidPromise=null,katexPromise=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=rej;document.head.appendChild(s)})}
+async function renderMermaid(div,text){
+ try{
+  if(!mermaidPromise)mermaidPromise=loadScript('https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.min.js').then(()=>window.mermaid.initialize({startOnLoad:false,securityLevel:'strict',theme:'default'}));
+  await mermaidPromise;const id='vex-mmd-'+Math.random().toString(36).slice(2);const out=await window.mermaid.render(id,text);div.innerHTML=out.svg;
+ }catch(e){div.textContent='Diagram could not render. The Mermaid code is above.'}
+}
+async function ensureKatex(){
+ if(!katexPromise){katexPromise=(async()=>{
+  const link=document.createElement('link');link.rel='stylesheet';link.href='https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css';document.head.appendChild(link);
+  await loadScript('https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js');return window.katex;
+ })()}
+ return katexPromise;
+}
+async function enhanceMath(root){
+ const nodes=[];const walker=document.createTreeWalker(root||document.body,NodeFilter.SHOW_TEXT,{acceptNode:n=>{
+  if(!n.nodeValue||!/\$[^$]+\$/.test(n.nodeValue))return NodeFilter.FILTER_REJECT;
+  if(n.parentElement&&n.parentElement.closest('code,pre,textarea,input,.canvas-modal'))return NodeFilter.FILTER_REJECT;
+  return NodeFilter.FILTER_ACCEPT}});
+ while(walker.nextNode())nodes.push(walker.currentNode);
+ if(!nodes.length)return;
+ let katex;try{katex=await ensureKatex()}catch(e){return}
+ for(const node of nodes.slice(0,40)){
+  if(!node.parentNode)continue;const frag=document.createDocumentFragment();let last=0;const text=node.nodeValue;
+  const re=/\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;let m,changed=false;
+  while((m=re.exec(text))){
+   if(m.index>last)frag.appendChild(document.createTextNode(text.slice(last,m.index)));
+   const span=document.createElement('span');if(m[1])span.className='math-block';
+   try{katex.render((m[1]||m[2]).trim(),span,{displayMode:!!m[1],throwOnError:false})}catch(e){span.textContent=m[0]}
+   frag.appendChild(span);last=m.index+m[0].length;changed=true;
+  }
+  if(changed){if(last<text.length)frag.appendChild(document.createTextNode(text.slice(last)));node.parentNode.replaceChild(frag,node)}
+ }
+}
+let enhanceTimer=null;
+function scheduleEnhance(){clearTimeout(enhanceTimer);enhanceTimer=setTimeout(()=>{enhanceCodeBlocks(document);enhanceMath(document.getElementById('wrap')||document.body)},250)}
+new MutationObserver(scheduleEnhance).observe(document.body,{childList:true,subtree:true});scheduleEnhance();
+// File analysis: CSV / JSON / code / text / ZIP, extracted on-device
+function csvSummary(text){
+ const rows=text.split(/\r?\n/).filter(x=>x.trim()).slice(0,5000).map(line=>line.split(',').map(x=>x.trim().replace(/^"|"$/g,'')));
+ if(!rows.length)return'Empty CSV.';
+ const head=rows[0],data=rows.slice(1);let out='CSV: '+data.length+' data rows, '+head.length+' columns: '+head.join(', ')+'\n';
+ head.forEach((h,i)=>{const nums=data.map(r=>Number(String(r[i]||'').replace(/[%$,]/g,''))).filter(Number.isFinite);
+  if(nums.length>=Math.max(2,data.length*0.6)){const sum=nums.reduce((a,b)=>a+b,0);out+='- '+h+': numeric n='+nums.length+', min='+Math.min(...nums)+', max='+Math.max(...nums)+', mean='+(sum/nums.length).toFixed(3)+'\n'}
+  else{const vals=[...new Set(data.map(r=>r[i]).filter(Boolean))];out+='- '+h+': '+vals.length+' unique, examples: '+vals.slice(0,5).join(' | ')+'\n'}});
+ return out+'\nFirst rows:\n'+rows.slice(0,8).map(r=>r.join(' | ')).join('\n');
+}
+function jsonSummary(text){
+ try{const v=JSON.parse(text);const kind=Array.isArray(v)?'array length '+v.length:typeof v;
+  const keys=v&&typeof v==='object'?Object.keys(v).slice(0,40):[];
+  return 'JSON valid. Type: '+kind+(keys.length?'. Top-level keys: '+keys.join(', '):'')+'\n\n'+JSON.stringify(v,null,2).slice(0,18000);
+ }catch(e){return 'JSON parse error: '+e.message+'\n\n'+text.slice(0,18000)}
+}
+function codeSummary(name,text){
+ const lines=text.split(/\r?\n/);const defs=lines.filter(l=>/^\s*(function|class|const\s+\w+\s*=\s*(async\s*)?\(|def\s+|public\s+|private\s+|export\s+(default\s+)?(function|class|const))/.test(l)).slice(0,60);
+ return 'Code file '+name+': '+lines.length+' lines, '+text.length+' chars.\nDefinitions:\n'+(defs.join('\n')||'(none detected)')+'\n\nSource excerpt:\n'+text.slice(0,24000);
+}
+async function handleBestFile(file){
+ const label=$('attachLabel'),thumb=$('imgThumb');
+ if(file.size>25*1024*1024){alert('That file is over 25 MB — send a smaller one.');clearPendingImage();return}
+ pendingImage=null;pendingPdf=null;pendingVideo=null;pendingDeps=null;pendingFile=null;
+ if(thumb)thumb.style.display='none';if(label)label.textContent='Reading '+file.name+'…';$('imgPreview').classList.add('show');
+ try{
+  let summary='',kind='text';
+  if(/\.zip$/i.test(file.name)){
+   kind='zip';
+   if(!window.JSZip)await loadScript('https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js');
+   const zip=await window.JSZip.loadAsync(file);const names=Object.keys(zip.files).filter(n=>!zip.files[n].dir).slice(0,200);
+   summary='ZIP with '+names.length+' files:\n'+names.join('\n')+'\n';
+   let budget=24000;
+   for(const name of names){
+    if(budget<=0)break;
+    if(/\.(js|ts|jsx|tsx|py|html|css|json|md|txt|csv|lua|java|c|cpp|cs|rb|go|rs|php)$/i.test(name)&&!/(^|\/)(node_modules|\.git)\//.test(name)){
+     const t=await zip.files[name].async('string');const part='\n\n--- '+name+' ---\n'+t.slice(0,Math.min(6000,budget));summary+=part;budget-=part.length;
+    }
+   }
+  }else{
+   const text=await file.text();
+   if(/\.csv$/i.test(file.name)){kind='csv';summary=csvSummary(text)}
+   else if(/\.json$/i.test(file.name)){kind='json';summary=jsonSummary(text)}
+   else if(/\.(js|ts|jsx|tsx|py|html|css|lua|java|c|cpp|cs|rb|go|rs|php|sh)$/i.test(file.name)){kind='code';summary=codeSummary(file.name,text)}
+   else summary=text.slice(0,30000);
+  }
+  pendingFile={name:String(file.name||'file').slice(0,120),kind,text:summary.slice(0,30000),truncated:summary.length>30000};
+  if(label)label.textContent='File attached: '+pendingFile.name+' · '+kind+' · analysed on-device';
+  updateSendState(false);refocusInput();
+ }catch(e){alert('Vex could not read that file. Try CSV, JSON, code, text or ZIP.');clearPendingImage()}
+}
+window.handleBestFile=handleBestFile;
+// Projects / folders
+function projectNames(){try{return JSON.parse(localStorage.getItem('vex-projects')||'[]')}catch(e){return[]}}
+function saveProjectNames(list){try{localStorage.setItem('vex-projects',JSON.stringify([...new Set(list)].slice(0,30)))}catch(e){}}
+function paintProjects(){
+ const sel=$('projectFilter');if(!sel)return;const names=[...new Set([...projectNames(),...chats.map(c=>c.project).filter(Boolean)])];
+ sel.innerHTML='<option value="">All chats</option><option value="__none">No project</option>'+names.map(n=>'<option value="'+esc(n)+'">'+esc(n)+'</option>').join('');
+ sel.value=activeProjectFilter||'';
+ const cur=$('currentProject');if(cur)cur.textContent='Current chat: '+(active()&&active().project?active().project:'No project');
+}
+window.__vexPaintProjects=paintProjects;
+document.addEventListener('change',e=>{
+ if(e.target.id==='projectFilter'){activeProjectFilter=e.target.value;try{localStorage.setItem('vex-project-filter',activeProjectFilter)}catch(_){}renderChatList();paintProjects()}
+});
+document.addEventListener('click',e=>{
+ if(e.target.id==='projectCreate'){
+  const inputEl=$('projectName');const name=(inputEl.value||'').trim().slice(0,40);if(!name)return;
+  saveProjectNames([...projectNames(),name]);if(active())active().project=name;activeProjectFilter=name;inputEl.value='';save();renderChatList();paintProjects();
+ }
+ if(e.target.id==='projectAssign'){
+  const sel=$('projectFilter');const name=sel&&sel.value&&sel.value!=='__none'?sel.value:'';
+  if(active()){if(name)active().project=name;else delete active().project;save();renderChatList();paintProjects()}
+ }
+});
+paintProjects();
+// Share / export current chat
+function chatMarkdown(){
+ const c=active()||{title:'Vex chat',messages:history};
+ return '# '+(c.title||'Vex chat')+'\n\n'+(c.messages||[]).map(m=>'**'+(m.role==='user'?'You':'Vex')+':** '+(m.text||'')+(m.document?'\n\n'+m.document.markdown:'')).join('\n\n')+'\n';
+}
+function encodeShare(){
+ const payload={title:(active()&&active().title)||'Shared Vex chat',messages:(history||[]).slice(-40).map(m=>({role:m.role,text:String(m.text||'').slice(0,2000),document:m.document||null}))};
+ const bytes=new TextEncoder().encode(JSON.stringify(payload));let bin='';bytes.forEach(b=>bin+=String.fromCharCode(b));
+ return btoa(bin).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+}
+document.addEventListener('click',async e=>{
+ if(e.target.id==='exportChatMd')download('vex-chat.md',chatMarkdown(),'text/markdown;charset=utf-8');
+ if(e.target.id==='exportChatJson')download('vex-chat.json',JSON.stringify(active()||{},null,2),'application/json');
+ if(e.target.id==='shareChatLink'){
+  const link=location.origin+location.pathname+'#share='+encodeShare();
+  if(link.length>12000){alert('This chat is too long for a share link — use Export Markdown instead.');return}
+  try{if(navigator.share)await navigator.share({title:'Vex chat',text:'Shared Vex chat',url:link});else{await navigator.clipboard.writeText(link);alert('Share link copied')}}catch(_){}
+ }
+});
+(function importShare(){
+ try{
+  const m=location.hash.match(/#share=([A-Za-z0-9_-]+)/);if(!m)return;
+  const bin=atob(m[1].replace(/-/g,'+').replace(/_/g,'/'));const bytes=Uint8Array.from(bin,c=>c.charCodeAt(0));
+  const data=JSON.parse(new TextDecoder().decode(bytes));
+  if(!data||!Array.isArray(data.messages))return;
+  const c={id:'c'+Date.now(),title:String(data.title||'Shared chat').slice(0,60),messages:data.messages.slice(-60),updated:Date.now(),project:'Shared'};
+  chats.unshift(c);activeId=c.id;history=c.messages;save();history.replaceState(null,'',location.pathname+location.search);location.reload();
+ }catch(e){}
+})();
+// Keyboard shortcuts
+document.addEventListener('keydown',e=>{
+ const mod=e.metaKey||e.ctrlKey;
+ if(mod&&e.key.toLowerCase()==='k'){e.preventDefault();document.body.classList.add('sidebar-open');$('chatSearch')?.focus()}
+ else if(mod&&e.shiftKey&&e.key.toLowerCase()==='o'){e.preventDefault();$('newChat')?.click()}
+ else if(e.key==='/'&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();input.focus()}
+ else if(e.key==='?'&&!/input|textarea|select/i.test(document.activeElement?.tagName||'')){e.preventDefault();alert('Vex shortcuts\n\nCtrl/Cmd+K — search chats\nCtrl/Cmd+Shift+O — new chat\n/ — message box\n? — this help\nEsc — close / cancel edit')}
+ else if(e.key==='Escape'){document.querySelector('.canvas-modal')?.remove();closeSidebar()}
+});
+document.addEventListener('click',e=>{if(e.target.id==='shortcutsBtn')alert('Vex shortcuts\n\nCtrl/Cmd+K — search chats\nCtrl/Cmd+Shift+O — new chat\n/ — message box\n? — this help\nEsc — close / cancel edit')});
+})();
+</script>
+
 </body>
 </html>
