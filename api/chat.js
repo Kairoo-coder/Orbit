@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit } = require("../lib/orbit");
+const { askOrbit, cleanWidget, cleanVoiceTone } = require("../lib/orbit");
 
 // Best-effort in-memory limiter. Serverless instances reset, so this stops
 // bursts and casual spam rather than being a perfect wall — that's fine here.
@@ -120,6 +120,10 @@ function sanitizeRobloxContext(raw) {
   };
 }
 
+// Widget specs in history + Live pacing hint: validated by the same
+// strict cleaners orbit.js uses, so nothing extra reaches the model.
+function sanitizeWidget(raw) { return cleanWidget(raw); }
+function sanitizeVoiceTone(raw) { return cleanVoiceTone(raw); }
 function sanitizePersona(v) {
   const p = String(v || "").trim().toLowerCase();
   return ["build", "study", "chill"].includes(p) ? p : "chill";
@@ -165,7 +169,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -183,6 +187,10 @@ module.exports = async (req, res) => {
           title: String(doc.title || "").slice(0, 120),
           markdown: doc.markdown.slice(0, 12000),
         };
+      }
+      if (out.role === "orbit" && m.widget) {
+        const w = sanitizeWidget(m.widget);
+        if (w) out.widget = w;
       }
       return out;
     });
@@ -241,6 +249,7 @@ module.exports = async (req, res) => {
       spotifyError: spotifyError === true,
       youtubeError: youtubeError === true,
       robloxError: robloxError === true,
+      voiceTone: live === true ? sanitizeVoiceTone(voiceTone) : null,
     });
     return res.status(200).json(result);
   } catch (e) {
@@ -268,3 +277,5 @@ module.exports.sanitizeRecallContext = sanitizeRecallContext;
 module.exports.sanitizeSpotifyContext = sanitizeSpotifyContext;
 module.exports.sanitizeYouTubeContext = sanitizeYouTubeContext;
 module.exports.sanitizeRobloxContext = sanitizeRobloxContext;
+module.exports.sanitizeWidget = sanitizeWidget;
+module.exports.sanitizeVoiceTone = sanitizeVoiceTone;
