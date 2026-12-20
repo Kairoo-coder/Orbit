@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext } = require("../lib/orbit");
+const { askOrbit, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext } = require("../lib/orbit");
 let pushLib = null;
 try { pushLib = require("../lib/push"); } catch (e) { /* push is optional; chat must never break */ }
 
@@ -149,6 +149,7 @@ function sanitizeRecallContext(list) {
   return out;
 }
 function sanitizeFileContext(raw){ return cleanFileContext(raw); }
+function sanitizeAgentContext(raw){ return cleanAgentContext(raw); }
 function rateLimited(ip) {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
@@ -172,7 +173,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -258,6 +259,8 @@ module.exports = async (req, res) => {
       imageEdit: imageEdit === true,
       fileContext: sanitizeFileContext(fileContext),
       memoryPaused: memoryPaused === true,
+      agentContext: sanitizeAgentContext(agentContext),
+      dailyBrief: dailyBrief === true,
     });
     // True Web Push for the reply: if the client passed its push
     // subscription, notify even if the app was killed while Vex was
@@ -281,6 +284,8 @@ module.exports = async (req, res) => {
       } catch (e) { /* push failure never breaks chat */ }
     }
     result.extraMessages = [];
+    result.followUps = live === true ? [] : cleanFollowUps(result.followUps);
+    result.agentActions = cleanAgentActions(result.agentActions);
     if (memoryPaused === true) result.remember = [];
     return res.status(200).json(result);
   } catch (e) {
@@ -312,3 +317,4 @@ module.exports.sanitizeWidget = sanitizeWidget;
 module.exports.sanitizeVoiceTone = sanitizeVoiceTone;
 module.exports.sanitizeExtraMessages = () => [];
 module.exports.sanitizeFileContext = sanitizeFileContext;
+module.exports.sanitizeAgentContext = sanitizeAgentContext;
