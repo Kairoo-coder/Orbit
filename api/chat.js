@@ -5,7 +5,8 @@
 // Set GEMINI_API_KEY (and optionally TAVILY_API_KEY, GEMINI_IMAGE_MODEL) in Vercel > Project > Settings > Environment Variables.
 // Image generation rides the same rate limit; askOrbit's result (including
 // a generated image, when present) passes through unchanged below.
-// Gmail + Calendar: the browser sends small metadata summaries it fetched
+// Gmail + Calendar + YouTube + Spotify: the browser sends small summaries it fetched
+// Roblox: public profile summary by username (no login).
 // with the user's own read-only Google token (the token itself never
 // reaches this server). Sanitised/capped below, then injected by orbit.js.
 // Documents: askOrbit may return document {title, markdown}; it passes
@@ -53,6 +54,72 @@ function sanitizeCalendarContext(list) {
   }).filter(Boolean);
 }
 
+function sanitizeSpotifyContext(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const tracks = (list) => (Array.isArray(list) ? list : []).slice(0, 10).map((t) => {
+    if (!t || typeof t !== "object") return null;
+    const out = { title: cleanText(t.title, 160), artists: cleanText(t.artists, 200),
+      album: cleanText(t.album, 160), playedAt: cleanText(t.playedAt, 40) };
+    return out.title ? out : null;
+  }).filter(Boolean);
+  const out = {
+    topTracks: tracks(raw.topTracks),
+    topArtists: (Array.isArray(raw.topArtists) ? raw.topArtists : []).slice(0, 10).map((a) => {
+      if (!a || typeof a !== "object") return null;
+      return { name: cleanText(a.name, 120),
+        genres: (Array.isArray(a.genres) ? a.genres : []).slice(0, 4).map((g) => cleanText(g, 60)).filter(Boolean) };
+    }).filter((a) => a && a.name),
+    recent: tracks(raw.recent),
+    nowPlaying: tracks(raw.nowPlaying ? [raw.nowPlaying] : [])[0] || null,
+    isPlaying: raw.isPlaying === true,
+  };
+  return (out.topTracks.length || out.topArtists.length || out.recent.length || out.nowPlaying) ? out : null;
+}
+function sanitizeYouTubeContext(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const out = {
+    channelTitle: cleanText(raw.channelTitle, 120),
+    subscriberCount: cleanText(raw.subscriberCount, 30),
+    videoCount: cleanText(raw.videoCount, 30),
+    subscriptions: (Array.isArray(raw.subscriptions) ? raw.subscriptions : []).slice(0, 15).map((s) => {
+      if (!s || typeof s !== "object") return null;
+      return { title: cleanText(s.title, 160), channelId: cleanText(s.channelId, 60) };
+    }).filter((s) => s && s.title),
+    likedVideos: (Array.isArray(raw.likedVideos) ? raw.likedVideos : []).slice(0, 10).map((v) => {
+      if (!v || typeof v !== "object") return null;
+      return { title: cleanText(v.title, 200), channelTitle: cleanText(v.channelTitle, 120),
+        publishedAt: cleanText(v.publishedAt, 40) };
+    }).filter((v) => v && v.title),
+  };
+  return (out.channelTitle || out.subscriptions.length || out.likedVideos.length) ? out : null;
+}
+function sanitizeRobloxContext(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const username = cleanText(raw.username, 40);
+  if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return null;
+  const avatarUrl = cleanText(raw.avatarUrl, 500);
+  return {
+    username,
+    displayName: cleanText(raw.displayName, 60),
+    userId: Math.max(0, Math.min(1e13, Number(raw.userId) || 0)),
+    description: cleanText(raw.description, 300),
+    created: cleanText(raw.created, 40),
+    isBanned: raw.isBanned === true,
+    avatarUrl: /^https:\/\/[A-Za-z0-9.-]+\.roblox\.com\//.test(avatarUrl) ? avatarUrl : "",
+    friendsCount: raw.friendsCount === null || raw.friendsCount === undefined ? null
+      : Math.max(0, Number(raw.friendsCount) || 0),
+    followersCount: raw.followersCount === null || raw.followersCount === undefined ? null
+      : Math.max(0, Number(raw.followersCount) || 0),
+    games: (Array.isArray(raw.games) ? raw.games : []).slice(0, 10).map((g) => {
+      if (!g || typeof g !== "object") return null;
+      return { name: cleanText(g.name, 160), description: cleanText(g.description, 200),
+        placeVisits: g.placeVisits === null || g.placeVisits === undefined ? null
+          : Math.max(0, Number(g.placeVisits) || 0),
+        created: cleanText(g.created, 40), updated: cleanText(g.updated, 40) };
+    }).filter((g) => g && g.name),
+  };
+}
+
 function sanitizePersona(v) {
   const p = String(v || "").trim().toLowerCase();
   return ["build", "study", "chill"].includes(p) ? p : "chill";
@@ -98,7 +165,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -168,6 +235,12 @@ module.exports = async (req, res) => {
       calendarContext: sanitizeCalendarContext(calendarContext),
       gmailError: gmailError === true,
       calendarError: calendarError === true,
+      spotifyContext: sanitizeSpotifyContext(spotifyContext),
+      youtubeContext: sanitizeYouTubeContext(youtubeContext),
+      robloxContext: sanitizeRobloxContext(robloxContext),
+      spotifyError: spotifyError === true,
+      youtubeError: youtubeError === true,
+      robloxError: robloxError === true,
     });
     return res.status(200).json(result);
   } catch (e) {
@@ -192,3 +265,6 @@ module.exports.sanitizeGmailContext = sanitizeGmailContext;
 module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
 module.exports.sanitizePersona = sanitizePersona;
 module.exports.sanitizeRecallContext = sanitizeRecallContext;
+module.exports.sanitizeSpotifyContext = sanitizeSpotifyContext;
+module.exports.sanitizeYouTubeContext = sanitizeYouTubeContext;
+module.exports.sanitizeRobloxContext = sanitizeRobloxContext;
