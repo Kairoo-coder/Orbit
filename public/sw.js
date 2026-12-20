@@ -1,9 +1,9 @@
-// Luna & Ezra service worker — auto-update, no reinstall needed.
+// Luna service worker — auto-update, no reinstall needed.
 // Network-first for everything same-origin (navigations, index, manifest,
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v8';
+const CACHE_VERSION = 'vex-v9';
 const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html'];
 
 self.addEventListener('install', (event) => {
@@ -57,8 +57,8 @@ self.addEventListener('fetch', (event) => {
 });
 
 
-// Notification tap: focus an existing Luna & Ezra window (navigating it to the
-// notification target when possible) or open Luna & Ezra fresh. Targets are
+// Notification tap: focus an existing Luna window (navigating it to the
+// notification target when possible) or open Luna fresh. Targets are
 // same-origin paths only.
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
@@ -87,7 +87,7 @@ self.addEventListener('notificationclick', (event) => {
 });
 
 // True Web Push (RFC 8291 payload decrypted by the browser for us).
-// Show the notification unless a Luna & Ezra window is visible+focused right now
+// Show the notification unless a Luna window is visible+focused right now
 // (the bubble is already on screen). Same tag as the local notification,
 // so background local+push collapse into one instead of doubling.
 self.addEventListener('push', (event) => {
@@ -95,7 +95,7 @@ self.addEventListener('push', (event) => {
   try { payload = event.data ? event.data.json() : {}; } catch (e) {
     try { payload = { body: event.data ? event.data.text() : '' }; } catch (_) {}
   }
-  const title = String(payload.title || 'Luna & Ezra').slice(0, 80);
+  const title = String(payload.title || 'Luna').slice(0, 80);
   let url = '/';
   if (typeof payload.url === 'string' && payload.url.startsWith('/') && !payload.url.startsWith('//'))
     url = payload.url;
