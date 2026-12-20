@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext } = require("../lib/orbit");
+const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext, cleanUniqueMode, cleanUnique } = require("../lib/orbit");
 let pushLib = null;
 try { pushLib = require("../lib/push"); } catch (e) { /* push is optional; chat must never break */ }
 
@@ -151,6 +151,14 @@ function sanitizeRecallContext(list) {
 }
 function sanitizeFileContext(raw){ return cleanFileContext(raw); }
 function sanitizeAgentContext(raw){ return cleanAgentContext(raw); }
+function sanitizeUniqueMode(v){ return cleanUniqueMode(v); }
+function sanitizeUniqueFields(m){
+  if(!m || typeof m !== "object") return {};
+  const mode = cleanUniqueMode(m.uniqueMode) ||
+    (m.duo ? "duo" : m.game ? "lie-detector" : m.court ? "excuse-court" : m.roast ? "roast-battle" : "");
+  const u = cleanUnique(m, mode);
+  return { duo: u.duo, game: u.game, court: u.court, roast: u.roast, uniqueMode: mode };
+}
 function rateLimited(ip) {
   const now = Date.now();
   const recent = (hits.get(ip) || []).filter((t) => now - t < WINDOW_MS);
@@ -174,7 +182,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -198,6 +206,7 @@ module.exports = async (req, res) => {
         if (w) out.widget = w;
       }
       out.extraMessages = [];
+      if (out.role === "orbit") Object.assign(out, sanitizeUniqueFields(m));
       return out;
     });
     const safeMemory = Array.isArray(memory) ? memory.filter((x) => typeof x === 'string').map((x) => x.slice(0, 160)).slice(-24) : [];
@@ -262,6 +271,7 @@ module.exports = async (req, res) => {
       fileContext: sanitizeFileContext(fileContext),
       memoryPaused: memoryPaused === true,
       agentContext: sanitizeAgentContext(agentContext),
+      uniqueMode: sanitizeUniqueMode(uniqueMode),
       dailyBrief: dailyBrief === true,
     });
     // True Web Push for the reply: if the client passed its push
@@ -275,10 +285,10 @@ module.exports = async (req, res) => {
           const text = String(result.reply || "").replace(/\s+/g, " ").trim();
           const body = text ? text.slice(0, 160)
             : (result.document ? "Your document is ready."
-            : result.image ? "Your image is ready." : (sanitizeCharacter(character)==="ezra" ? "Ezra replied." : "Luna replied."));
+            : result.image ? "Your image is ready." : (sanitizeCharacter(character)==="group" ? "Luna + Ezra replied." : sanitizeCharacter(character)==="ezra" ? "Ezra replied." : "Luna replied."));
           const tag = String(pushReplyTag || "vex-reply").replace(/[^A-Za-z0-9_-]/g, "").slice(0, 80) || "vex-reply";
           await Promise.race([
-            pushLib.sendPush(sub, { title: (sanitizeCharacter(character)==="ezra" ? "Ezra replied" : "Luna replied"), body, tag, url: "/" },
+            pushLib.sendPush(sub, { title: (sanitizeCharacter(character)==="group" ? "Luna + Ezra replied" : sanitizeCharacter(character)==="ezra" ? "Ezra replied" : "Luna replied"), body, tag, url: "/" },
               { ttlSeconds: 3600, timeoutMs: 2500 }),
             new Promise((r) => setTimeout(r, 2500)),
           ]);
@@ -287,6 +297,10 @@ module.exports = async (req, res) => {
     }
     result.extraMessages = [];
     result.followUps = live === true ? [] : cleanFollowUps(result.followUps);
+    { const u = cleanUnique(result, result.uniqueMode || sanitizeUniqueMode(uniqueMode) ||
+        (sanitizeCharacter(character) === "group" ? "duo" : ""));
+      result.duo = u.duo; result.game = u.game; result.court = u.court;
+      result.roast = u.roast; result.aura = u.aura; result.uniqueMode = u.mode; }
     result.agentActions = cleanAgentActions(result.agentActions);
     if (memoryPaused === true) result.remember = [];
     return res.status(200).json(result);
@@ -324,3 +338,5 @@ module.exports.sanitizeVoiceTone = sanitizeVoiceTone;
 module.exports.sanitizeExtraMessages = () => [];
 module.exports.sanitizeFileContext = sanitizeFileContext;
 module.exports.sanitizeAgentContext = sanitizeAgentContext;
+module.exports.sanitizeUniqueMode = sanitizeUniqueMode;
+module.exports.sanitizeUniqueFields = sanitizeUniqueFields;
