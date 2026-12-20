@@ -1014,6 +1014,53 @@ button.send{width:48px;height:48px;border-radius:999px;
   header{min-height:60px}
 }
 @media (prefers-reduced-motion:reduce){.greet-shard{animation:none}.chip{transition:none}}
+/* ---- Phase 2: widgets, voice studio, dependency audit, sync ---- */
+.sync-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;
+  padding:5px 10px;font-size:11.5px;color:var(--mut);white-space:nowrap;background:var(--panel)}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#9a9aa3;flex:none}
+.sync-pill[data-state="synced"] .sync-dot{background:#22c55e}
+.sync-pill[data-state="syncing"] .sync-dot{background:#f59e0b;animation:vexSyncPulse 1s ease-in-out infinite}
+.sync-pill[data-state="offline"] .sync-dot,.sync-pill[data-state="error"] .sync-dot{background:#ef4444}
+@keyframes vexSyncPulse{50%{opacity:.35}}
+@media (max-width:640px){.sync-pill .sync-text{display:none}.sync-pill{padding:5px 7px}}
+.widget-card{margin:12px 0 4px;max-width:min(680px,100%);background:var(--panel);border:1px solid var(--line);
+  border-radius:16px;padding:14px 16px;white-space:normal}
+.widget-title{font-weight:650;font-size:15px;margin-bottom:10px}
+.widget-chart-row{display:grid;grid-template-columns:minmax(64px,28%) 1fr auto;align-items:center;gap:10px;margin:7px 0;font-size:13.5px}
+.widget-chart-label{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--mut)}
+.widget-chart-track{height:14px;border-radius:999px;background:var(--panel2);overflow:hidden}
+.widget-chart-bar{height:100%;border-radius:999px;background:linear-gradient(90deg,#7c3aed,#a78bfa);min-width:3px;transition:width .5s ease}
+.widget-chart-value{font-variant-numeric:tabular-nums;font-weight:600}
+.widget-check{display:flex;gap:10px;align-items:flex-start;padding:7px 0;border-bottom:1px solid var(--line);cursor:pointer;font-size:14.5px}
+.widget-check:last-of-type{border-bottom:none}
+.widget-check input{width:18px;height:18px;margin-top:2px;accent-color:#7c3aed;flex:none}
+.widget-check.done span{text-decoration:line-through;color:var(--mut)}
+.widget-progress{font-size:12px;color:var(--mut);margin-top:8px}
+.widget-calc-row{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;margin:10px 0;font-size:14px}
+.widget-calc-row input[type="range"]{grid-column:1/-1;width:100%;accent-color:#7c3aed}
+.widget-calc-row input[type="number"]{width:110px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;color:var(--ink);padding:7px 9px;font:inherit;font-size:14px}
+.widget-result{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:15px}
+.widget-result strong{font-size:20px;font-variant-numeric:tabular-nums}
+.widget-timer-time{font-size:42px;font-weight:700;font-variant-numeric:tabular-nums;letter-spacing:.02em}
+.widget-timer-bar{height:8px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:10px 0 14px}
+.widget-timer-fill{height:100%;background:linear-gradient(90deg,#7c3aed,#a78bfa);transition:width .3s linear}
+.widget-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;
+  padding:7px 15px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;margin-right:8px}
+.widget-btn:hover{border-color:var(--accent);background:var(--hover)}
+.phase2-panel{border:1px solid var(--line);border-radius:14px;padding:12px;margin:4px 0 8px;background:transparent}
+.phase2-panel[hidden]{display:none}
+.phase2-panel label{display:block;font-size:12.5px;color:var(--mut);margin:10px 0 5px}
+.phase2-panel select,.phase2-panel textarea{width:100%;box-sizing:border-box;background:var(--panel2);
+  border:1px solid var(--line);border-radius:10px;color:var(--ink);padding:8px 10px;font:inherit;font-size:13.5px}
+.phase2-panel textarea{min-height:84px;resize:vertical;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px}
+.phase2-panel input[type="range"]{width:100%;accent-color:#7c3aed}
+.phase2-note{font-size:11.5px;color:var(--mut);line-height:1.45;margin-top:8px}
+.phase2-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.phase2-status{font-size:12.5px;margin-top:9px;line-height:1.45}
+.voice-value{float:right;color:var(--ink);font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:reduce){.widget-chart-bar,.widget-timer-fill{transition:none}
+  .sync-pill[data-state="syncing"] .sync-dot{animation:none}}
 </style>
 </head>
 <body>
@@ -1110,9 +1157,35 @@ button.send{width:48px;height:48px;border-radius:999px;
     </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
+    <button class="side-btn" id="voiceStudioBtn" aria-expanded="false" aria-controls="voiceStudioPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6"/></svg><span class="btn-label">Voice studio</span><span class="btn-meta">Pitch · speed</span></button>
+    <div class="phase2-panel" id="voiceStudioPanel" hidden>
+      <label for="voiceSelect">Voice / accent</label>
+      <select id="voiceSelect" aria-label="Choose Vex voice"></select>
+      <label for="voicePitch">Pitch <span class="voice-value" id="voicePitchVal">1.00×</span></label>
+      <input type="range" id="voicePitch" min="0.5" max="1.5" step="0.05" value="1" aria-label="Voice pitch">
+      <label for="voiceRate">Speed <span class="voice-value" id="voiceRateVal">1.00×</span></label>
+      <input type="range" id="voiceRate" min="0.6" max="1.6" step="0.05" value="1" aria-label="Voice speed">
+      <div class="phase2-actions">
+        <button type="button" class="widget-btn" id="voicePreview">Preview</button>
+        <button type="button" class="widget-btn" id="voiceReset">Reset</button>
+      </div>
+      <div class="phase2-note">Saved on this device. Used by Listen, auto-speak and Vex Live. Voices come from your device/browser, so the list differs per phone.</div>
+    </div>
     <div class="side-label compact">Tools</div>
     <button class="side-btn" id="liveBtnSide"><span class="live-dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none"></span><span class="btn-label">Vex Live</span><span class="btn-meta">Voice</span></button>
 
+    <button class="side-btn" id="auditBtn" aria-expanded="false" aria-controls="auditPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="btn-label">Dependency audit</span><span class="btn-meta">npm · PyPI</span></button>
+    <div class="phase2-panel" id="auditPanel" hidden>
+      <label for="auditText">Paste package.json or requirements.txt</label>
+      <textarea id="auditText" placeholder='{"dependencies":{"react":"^18.2.0"}}&#10;or&#10;requests==2.31.0' aria-label="Paste package.json or requirements.txt"></textarea>
+      <div class="phase2-actions">
+        <button type="button" class="widget-btn" id="auditRun">Audit dependencies</button>
+        <button type="button" class="widget-btn" id="auditFileBtn">Upload file</button>
+        <input type="file" id="auditFile" accept=".json,.txt,application/json,text/plain" hidden>
+      </div>
+      <div class="phase2-status" id="auditStatus" role="status" aria-live="polite"></div>
+      <div class="phase2-note">Checked in your browser against the public npm / PyPI registries (plus OSV vulnerability data when reachable). Only package names + versions are sent to those registries — your file is not sent to Vex's server to run the audit. The report card is saved in this chat (and syncs if you're signed in). Max 60 packages.</div>
+    </div>
     <button class="side-btn" id="studyBtn" aria-expanded="false" aria-controls="studyPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg><span class="btn-label">Study timer</span></button>
     <div class="study-panel" id="studyPanel" hidden>
       <div class="study-time" id="studyTime">25:00</div>
@@ -1163,6 +1236,7 @@ button.send{width:48px;height:48px;border-radius:999px;
       <div class="head-name">Vex</div>
       <div class="head-sub">Honest, not polite</div>
     </div>
+    <span class="sync-pill" id="syncPill" data-state="local" role="status" aria-live="polite" title="Chats and memory sync status"><span class="sync-dot" aria-hidden="true"></span><span class="sync-text" id="syncText">Local only</span></span>
     <button type="button" class="live-btn" id="liveBtn" aria-label="Start Vex Live voice mode"><span class="live-dot" aria-hidden="true"></span>Live</button>
   </header>
 
@@ -1180,14 +1254,15 @@ button.send{width:48px;height:48px;border-radius:999px;
       <button class="chip">Check my Gmail and calendar</button>
       <button class="chip">Write me a cover letter</button>
       <button class="chip">Make a budget spreadsheet</button>
+      <button class="chip">Make me a study checklist widget</button>
     </div>
   </div></div>
 
   <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span id="attachLabel">Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
     <div class="composer">
-    <button type="button" class="tool-btn" id="plusBtn" title="Add image, video or PDF" aria-label="Add image, video or PDF"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
-    <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf" hidden>
+    <button type="button" class="tool-btn" id="plusBtn" title="Add image, video, PDF or dependency file" aria-label="Add image, video, PDF or dependency file"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
+    <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf,.json,.txt,application/json,text/plain" hidden>
     <input id="input" placeholder="Message Vex…" autocomplete="off">
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
@@ -1207,7 +1282,8 @@ button.send{width:48px;height:48px;border-radius:999px;
       <button type="button" id="liveMute" aria-pressed="false">Mute mic</button>
       <button type="button" class="live-end" id="liveEnd">End</button>
     </div>
-    <div style="font-size:12px;color:#b8b3cc">Voice stays in this chat. Each turn uses one normal Vex reply.</div>
+    <div id="livePace" style="font-size:12px;color:#b8b3cc" aria-live="polite"></div>
+    <div style="font-size:12px;color:#b8b3cc">Voice stays in this chat. Each turn uses one normal Vex reply. Vex only gets transcript pacing (speed/pauses), not your actual voice or emotions.</div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -1272,8 +1348,61 @@ function save(){
   localStorage.setItem('astra-chats', JSON.stringify(chats.slice(0,60)));
   localStorage.setItem('astra-active', activeId);
   localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
+  if(currentUser&&navigator.onLine) setSyncState('syncing');
+  else try{ renderSyncStatus(); }catch(e){}
   scheduleCloudSync();
 }
+
+// ---- Phase 2: sync status indicator (multi-device) ----
+// Honest state only: local / syncing / synced (with time) / offline /
+// error. Updated by save(), push/pull, auth and online/offline events.
+let syncState='local', lastSyncedAt=0, lastPullAt=0;
+function syncStatusText(){
+  if(!navigator.onLine) return 'Offline — saved on this device';
+  if(!currentUser) return 'Local only';
+  if(syncState==='syncing') return 'Syncing…';
+  if(syncState==='error') return 'Sync failed — will retry';
+  if(syncState==='synced'&&lastSyncedAt){
+    const t=new Date(lastSyncedAt).toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'});
+    return 'Synced '+t;
+  }
+  return 'Sync on';
+}
+function renderSyncStatus(){
+  const pill=document.getElementById('syncPill');
+  const text=document.getElementById('syncText');
+  const state=!navigator.onLine?'offline':(!currentUser?'local':syncState);
+  if(pill){ pill.dataset.state=state; pill.title='Chats + memory: '+syncStatusText()+
+    (currentUser?'. Signed in — same account on another device sees the same chats/memory.':' Sign in with Google to sync across devices.'); }
+  if(text) text.textContent=syncStatusText();
+  const authSync=document.querySelector('.auth-sync');
+  if(authSync&&currentUser) authSync.textContent=syncStatusText();
+}
+function setSyncState(state){
+  syncState=state;
+  if(state==='synced') lastSyncedAt=Date.now();
+  try{ renderSyncStatus(); }catch(e){}
+}
+window.addEventListener('online',()=>{ renderSyncStatus(); try{ scheduleCloudSync(); }catch(e){} });
+window.addEventListener('offline',renderSyncStatus);
+// Another tab on this device saved: pick it up without a reload,
+// unless the user is mid-typing in this tab.
+window.addEventListener('storage',e=>{
+  if(!['astra-chats','astra-memory','astra-active'].includes(e.key)) return;
+  if(input.value.trim()) return;
+  try{
+    const nextChats=JSON.parse(localStorage.getItem('astra-chats')||'[]');
+    const nextMemory=JSON.parse(localStorage.getItem('astra-memory')||'[]');
+    if(Array.isArray(nextChats)&&nextChats.length){
+      chats=nextChats;
+      if(!chats.find(c=>c.id===activeId)) activeId=chats[0].id;
+      history=active().messages;
+    }
+    if(Array.isArray(nextMemory)) memory=nextMemory;
+    render(); renderChatList(); renderMemory();
+  }catch(_){}
+});
+
 function scrollDown(){ chat.scrollTo({top:chat.scrollHeight,behavior:'smooth'}); }
 function addUser(text, imgSrc, attachLabel){
   const d=document.createElement('div'); d.className='msg user';
@@ -1703,6 +1832,463 @@ function buildDocCard(rawDoc){
   return card;
 }
 
+
+// ---- Phase 2: dynamic widgets (chart/checklist/calculator/timer) ----
+// Server sends a strict spec; client re-validates and renders with
+// createElement/textContent only. Calculator expressions are parsed
+// by a tiny safe parser — never eval / Function.
+function cleanWidgetClient(raw){
+  if(!raw || typeof raw!=='object' || Array.isArray(raw)) return null;
+  const txt=(v,cap)=>String(v||'').replace(/[\u0000-\u001f\u007f<>]/g,' ').replace(/\s+/g,' ').trim().slice(0,cap);
+  const type=String(raw.type||'').trim().toLowerCase();
+  const title=txt(raw.title,90)||'Widget';
+  if(type==='chart'){
+    const data=(Array.isArray(raw.data)?raw.data:[]).slice(0,12).map(d=>{
+      if(!d||typeof d!=='object') return null;
+      const value=Number(d.value), label=txt(d.label,40);
+      return label && Number.isFinite(value) ? {label,value:Math.max(-1e9,Math.min(1e9,value))} : null;
+    }).filter(Boolean);
+    return data.length>=2 ? {type,title,unit:txt(raw.unit,24),data} : null;
+  }
+  if(type==='checklist'){
+    const items=(Array.isArray(raw.items)?raw.items:[]).slice(0,20).map(it=>{
+      const text=txt(typeof it==='string'?it:it&&it.text,160);
+      return text ? {text,done:!!(it&&typeof it==='object'&&it.done===true)} : null;
+    }).filter(Boolean);
+    return items.length ? {type,title,items} : null;
+  }
+  if(type==='calculator'){
+    const seen=new Set();
+    const inputs=(Array.isArray(raw.inputs)?raw.inputs:[]).slice(0,6).map(inp=>{
+      if(!inp||typeof inp!=='object') return null;
+      const id=String(inp.id||'').trim().toLowerCase();
+      if(!/^[a-z][a-z0-9_]{0,23}$/.test(id)||seen.has(id)) return null;
+      seen.add(id);
+      const num=(v,d)=>Number.isFinite(Number(v))?Number(v):d;
+      let min=num(inp.min,0), max=num(inp.max,1000000);
+      if(max<=min){ min=Math.min(min,0); max=min+100; }
+      return {id,label:txt(inp.label,60)||id,
+        value:Math.max(min,Math.min(max,num(inp.value,min))),min,max,
+        step:Math.max(0.0001,Math.min(100000,Math.abs(num(inp.step,1))||1)),
+        unit:txt(inp.unit,16)};
+    }).filter(Boolean);
+    const expression=String(raw.expression||'').trim().slice(0,160);
+    if(!inputs.length||!expression||!/^[a-z0-9_+\-*/%().\s]+$/i.test(expression)) return null;
+    const ids=expression.match(/[a-z][a-z0-9_]*/gi)||[];
+    if(!ids.length||ids.some(id=>!seen.has(id.toLowerCase()))) return null;
+    return {type,title,inputs,expression,
+      resultLabel:txt(raw.resultLabel,60)||'Result',unit:txt(raw.unit,24)};
+  }
+  if(type==='timer'){
+    const seconds=Math.round(Number(raw.seconds));
+    if(!Number.isFinite(seconds)||seconds<5||seconds>7200) return null;
+    return {type,title,seconds,label:txt(raw.label,60)||title};
+  }
+  return null;
+}
+// Safe arithmetic parser: numbers, identifiers, + - * / % ( ) unary -.
+function evalWidgetExpression(expression, values){
+  const tokens=[];
+  const re=/\s*(?:(\d+(?:\.\d+)?|\.\d+)|([a-z][a-z0-9_]*)|(.))/gi;
+  let m, consumed=0;
+  while((m=re.exec(expression))){
+    if(m.index>consumed && expression.slice(consumed,m.index).trim()) throw new Error('bad expression');
+    consumed=re.lastIndex;
+    if(m[1]!==undefined) tokens.push({t:'num',v:Number(m[1])});
+    else if(m[2]!==undefined) tokens.push({t:'id',v:m[2].toLowerCase()});
+    else if('+-*/%()'.includes(m[3])) tokens.push({t:m[3]});
+    else if(m[3].trim()) throw new Error('bad character');
+    if(tokens.length>80) throw new Error('too long');
+  }
+  let pos=0;
+  const peek=()=>tokens[pos];
+  function parseExpr(){
+    let v=parseTerm();
+    while(peek()&&(peek().t==='+'||peek().t==='-')){ const op=tokens[pos++].t; const r=parseTerm(); v=op==='+'?v+r:v-r; }
+    return v;
+  }
+  function parseTerm(){
+    let v=parseFactor();
+    while(peek()&&['*','/','%'].includes(peek().t)){
+      const op=tokens[pos++].t, r=parseFactor();
+      if(op==='*') v*=r; else if(op==='/') v=r===0?NaN:v/r; else v=r===0?NaN:v%r;
+    }
+    return v;
+  }
+  function parseFactor(){
+    const tok=peek();
+    if(!tok) throw new Error('unexpected end');
+    if(tok.t==='-'){ pos++; return -parseFactor(); }
+    if(tok.t==='+'){ pos++; return parseFactor(); }
+    if(tok.t==='('){ pos++; const v=parseExpr();
+      if(!peek()||peek().t!==')') throw new Error('missing )'); pos++; return v; }
+    if(tok.t==='num'){ pos++; return tok.v; }
+    if(tok.t==='id'){
+      pos++;
+      if(!Object.prototype.hasOwnProperty.call(values,tok.v)) throw new Error('unknown input');
+      return Number(values[tok.v]);
+    }
+    throw new Error('unexpected token');
+  }
+  const result=parseExpr();
+  if(pos!==tokens.length) throw new Error('trailing tokens');
+  return result;
+}
+function formatWidgetNumber(n){
+  if(!Number.isFinite(n)) return '—';
+  const rounded=Math.abs(n)>=1000 ? Math.round(n) : Math.round(n*100)/100;
+  return rounded.toLocaleString(undefined,{maximumFractionDigits:2});
+}
+function buildWidgetCard(rawWidget, ownerMsg){
+  const w=cleanWidgetClient(rawWidget);
+  if(!w) return null;
+  // Keep the live object in sync so checklist ticks persist in history.
+  if(ownerMsg && typeof ownerMsg==='object') ownerMsg.widget=w;
+  const card=document.createElement('div'); card.className='widget-card';
+  card.setAttribute('aria-label', w.title+' widget');
+  const title=document.createElement('div'); title.className='widget-title'; title.textContent=w.title;
+  card.appendChild(title);
+  if(w.type==='chart'){
+    const max=Math.max(...w.data.map(d=>Math.abs(d.value)),1);
+    for(const d of w.data){
+      const row=document.createElement('div'); row.className='widget-chart-row';
+      const label=document.createElement('span'); label.className='widget-chart-label';
+      label.textContent=d.label; label.title=d.label;
+      const track=document.createElement('div'); track.className='widget-chart-track';
+      const bar=document.createElement('div'); bar.className='widget-chart-bar';
+      bar.style.width=Math.max(2,Math.abs(d.value)/max*100)+'%';
+      track.appendChild(bar);
+      const val=document.createElement('span'); val.className='widget-chart-value';
+      val.textContent=formatWidgetNumber(d.value)+(w.unit?' '+w.unit:'');
+      row.append(label,track,val); card.appendChild(row);
+    }
+  } else if(w.type==='checklist'){
+    const progress=document.createElement('div'); progress.className='widget-progress';
+    const paint=()=>{
+      const done=w.items.filter(i=>i.done).length;
+      progress.textContent=done+' of '+w.items.length+' done'+(done===w.items.length?' — all done. No excuses left.':'');
+    };
+    w.items.forEach(item=>{
+      const row=document.createElement('label'); row.className='widget-check'+(item.done?' done':'');
+      const box=document.createElement('input'); box.type='checkbox'; box.checked=!!item.done;
+      box.setAttribute('aria-label',item.text);
+      const span=document.createElement('span'); span.textContent=item.text;
+      box.addEventListener('change',()=>{
+        item.done=box.checked; row.classList.toggle('done',box.checked); paint();
+        try{ save(); }catch(e){}
+      });
+      row.append(box,span); card.appendChild(row);
+    });
+    card.appendChild(progress); paint();
+  } else if(w.type==='calculator'){
+    const values={};
+    const result=document.createElement('div'); result.className='widget-result';
+    const recalc=()=>{
+      let out;
+      try{ out=evalWidgetExpression(w.expression,values); }catch(e){ out=NaN; }
+      result.textContent='';
+      result.append(document.createTextNode(w.resultLabel+': '));
+      const strong=document.createElement('strong');
+      strong.textContent=formatWidgetNumber(out)+(w.unit?' '+w.unit:'');
+      result.appendChild(strong);
+    };
+    for(const inp of w.inputs){
+      values[inp.id]=inp.value;
+      const row=document.createElement('div'); row.className='widget-calc-row';
+      const label=document.createElement('label'); label.textContent=inp.label+(inp.unit?' ('+inp.unit+')':'');
+      const number=document.createElement('input'); number.type='number';
+      number.min=inp.min; number.max=inp.max; number.step=inp.step; number.value=inp.value;
+      number.setAttribute('aria-label',inp.label);
+      const range=document.createElement('input'); range.type='range';
+      range.min=inp.min; range.max=inp.max; range.step=inp.step; range.value=inp.value;
+      range.setAttribute('aria-label',inp.label+' slider');
+      const set=v=>{
+        const n=Math.max(inp.min,Math.min(inp.max,Number(v)||0));
+        values[inp.id]=n; inp.value=n; number.value=n; range.value=n; recalc();
+      };
+      number.addEventListener('input',()=>set(number.value));
+      range.addEventListener('input',()=>set(range.value));
+      number.addEventListener('change',()=>{ try{ save(); }catch(e){} });
+      range.addEventListener('change',()=>{ try{ save(); }catch(e){} });
+      row.append(label,number,range); card.appendChild(row);
+    }
+    card.appendChild(result); recalc();
+  } else if(w.type==='timer'){
+    let remaining=w.seconds, running=false, timer=null, endsAt=0;
+    const time=document.createElement('div'); time.className='widget-timer-time';
+    time.setAttribute('role','timer');
+    const barWrap=document.createElement('div'); barWrap.className='widget-timer-bar';
+    const fill=document.createElement('div'); fill.className='widget-timer-fill';
+    barWrap.appendChild(fill);
+    const toggle=document.createElement('button'); toggle.type='button'; toggle.className='widget-btn';
+    const reset=document.createElement('button'); reset.type='button'; reset.className='widget-btn';
+    reset.textContent='Reset';
+    const paint=()=>{
+      const hh=Math.floor(remaining/3600);
+      const mm=String(Math.floor((remaining%3600)/60)).padStart(2,'0');
+      const ss=String(remaining%60).padStart(2,'0');
+      time.textContent=(hh?hh+':':'')+mm+':'+ss;
+      fill.style.width=(remaining/w.seconds*100)+'%';
+      toggle.textContent=running?'Pause':(remaining<w.seconds&&remaining>0?'Resume':'Start');
+    };
+    const stop=()=>{ running=false; if(timer) clearInterval(timer); timer=null; };
+    toggle.addEventListener('click',()=>{
+      if(running){ remaining=Math.max(0,Math.ceil((endsAt-Date.now())/1000)); stop(); paint(); return; }
+      if(remaining<=0) remaining=w.seconds;
+      running=true; endsAt=Date.now()+remaining*1000; paint();
+      timer=setInterval(()=>{
+        if(!card.isConnected){ stop(); return; }
+        remaining=Math.max(0,Math.ceil((endsAt-Date.now())/1000));
+        if(remaining<=0){
+          stop(); paint();
+          try{ navigator.vibrate && navigator.vibrate([120,60,120]); }catch(e){}
+          toggle.textContent='Start again';
+          return;
+        }
+        paint();
+      },250);
+    });
+    reset.addEventListener('click',()=>{ stop(); remaining=w.seconds; paint(); });
+    card.append(time,barWrap,toggle,reset); paint();
+  }
+  return card;
+}
+
+// ---- Phase 2: dependency audit (npm / PyPI, client-side) ----
+// Parses package.json or requirements.txt, checks public registries
+// from the browser, reports outdated + OSV vulnerabilities when
+// reachable. File contents never go to Vex's server / Gemini.
+const AUDIT_MAX_PACKAGES=60;
+const NPM_NAME_RE=/^(?:@[a-z0-9][a-z0-9._-]*\/)?[a-z0-9][a-z0-9._-]*$/i;
+function auditVersionParts(v){
+  const m=String(v||'').match(/(\d+)(?:\.(\d+))?(?:\.(\d+))?/);
+  if(!m) return null;
+  return [Number(m[1])||0,Number(m[2])||0,Number(m[3])||0];
+}
+function auditBaseVersion(spec){
+  const m=String(spec||'').match(/(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?|\d+\.\d+|\d+)/);
+  return m?m[1]:'';
+}
+function auditCompare(current,latest){
+  const a=auditVersionParts(current), b=auditVersionParts(latest);
+  if(!a||!b) return 'unknown';
+  if(b[0]!==a[0]) return b[0]>a[0]?'major':'ahead';
+  if(b[1]!==a[1]) return b[1]>a[1]?'minor':'ahead';
+  if(b[2]!==a[2]) return b[2]>a[2]?'patch':'ahead';
+  return 'current';
+}
+function parseDependencies(text, filename){
+  const raw=String(text||'').trim().slice(0,200000);
+  if(!raw) return {error:'Paste or upload package.json / requirements.txt first.'};
+  const deps=[];
+  const add=(name,spec,ecosystem,group)=>{
+    name=String(name||'').trim(); spec=String(spec||'').trim().slice(0,80);
+    if(!name||deps.length>=AUDIT_MAX_PACKAGES) return;
+    if(ecosystem==='npm'&&!NPM_NAME_RE.test(name)) return;
+    if(ecosystem==='pypi'&&!/^[A-Za-z0-9][A-Za-z0-9._-]*$/.test(name)) return;
+    if(/^(file:|link:|workspace:|git\+|https?:|github:)/i.test(spec)) {
+      deps.push({name,spec,ecosystem,group,skip:'local/git dependency — not checked'});
+      return;
+    }
+    deps.push({name,spec,ecosystem,group,current:auditBaseVersion(spec)});
+  };
+  // package.json (whole file or pasted JSON object)
+  let json=null;
+  try{ json=JSON.parse(raw); }catch(e){
+    const start=raw.indexOf('{'), end=raw.lastIndexOf('}');
+    if(start>=0&&end>start){ try{ json=JSON.parse(raw.slice(start,end+1)); }catch(_){} }
+  }
+  if(json&&typeof json==='object'&&!Array.isArray(json)){
+    let found=false;
+    for(const group of ['dependencies','devDependencies','peerDependencies','optionalDependencies']){
+      const obj=json[group];
+      if(obj&&typeof obj==='object'&&!Array.isArray(obj)){
+        for(const [name,spec] of Object.entries(obj)){ add(name,spec,'npm',group); found=true; }
+      }
+    }
+    if(found||/package\.json$/i.test(filename||''))
+      return deps.length?{deps,ecosystem:'npm',kind:'package.json'}
+        :{error:'No dependencies found in that package.json.'};
+  }
+  // requirements.txt style lines
+  let found=false;
+  for(const lineRaw of raw.split(/\r?\n/)){
+    const line=lineRaw.replace(/\s+#.*$/,'').trim();
+    if(!line||line.startsWith('#')||line.startsWith('-')) continue;
+    const m=line.match(/^([A-Za-z0-9][A-Za-z0-9._-]*)(\[[^\]]*\])?\s*(===|==|>=|<=|~=|!=|>|<)?\s*([^;\s,]+)?/);
+    if(!m) continue;
+    // Avoid treating random prose as requirements: need a version
+    // operator, a .txt filename, or most lines looking like packages.
+    if(!m[3]&&!/requirements.*\.txt$/i.test(filename||'')) continue;
+    add(m[1],(m[3]||'')+(m[4]||''),'pypi','requirements');
+    found=true;
+  }
+  if(found&&deps.length) return {deps,ecosystem:'pypi',kind:'requirements.txt'};
+  return {error:'Could not recognise that as package.json or requirements.txt. Paste the full file contents.'};
+}
+function wantsDependencyAudit(text){
+  const t=String(text||'');
+  return /\b(audit|check|scan)\b[^.]{0,50}\b(dependencies|dependency|packages?|package\.json|requirements\.txt|outdated|vulnerabilit)/i.test(t)
+    || /\b(dependencies|packages?)\b[^.]{0,40}\b(outdated|vulnerab|audit|up to date)/i.test(t)
+    || /"?(dependencies|devDependencies)"?\s*:/.test(t);
+}
+async function auditFetchJson(url, options){
+  const controller=new AbortController();
+  const timer=setTimeout(()=>controller.abort(),10000);
+  try{
+    const res=await fetch(url,{...(options||{}),signal:controller.signal,
+      headers:{'Accept':'application/json',...((options&&options.headers)||{})}});
+    if(!res.ok) throw new Error('HTTP '+res.status);
+    return await res.json();
+  } finally { clearTimeout(timer); }
+}
+async function auditLatestVersion(dep){
+  if(dep.ecosystem==='npm'){
+    const data=await auditFetchJson('https://registry.npmjs.org/'+dep.name.replace('/','%2F')+'/latest');
+    return String(data.version||'');
+  }
+  const data=await auditFetchJson('https://pypi.org/pypi/'+encodeURIComponent(dep.name.replace(/_/g,'-'))+'/json');
+  return String((data.info&&data.info.version)||'');
+}
+async function auditVulnerabilities(deps){
+  // OSV.dev public batch API; fail-safe: any error = unknown, never
+  // a false "no vulnerabilities" claim.
+  const checkable=deps.filter(d=>d.current&&!d.skip).slice(0,AUDIT_MAX_PACKAGES);
+  if(!checkable.length) return null;
+  try{
+    const data=await auditFetchJson('https://api.osv.dev/v1/querybatch',{
+      method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({queries:checkable.map(d=>({
+        package:{name:d.name,ecosystem:d.ecosystem==='npm'?'npm':'PyPI'},
+        version:d.current
+      }))})
+    });
+    const results=Array.isArray(data.results)?data.results:[];
+    const map=new Map();
+    checkable.forEach((d,i)=>{
+      const vulns=results[i]&&Array.isArray(results[i].vulns)?results[i].vulns:[];
+      map.set(d.ecosystem+':'+d.name.toLowerCase(),
+        vulns.slice(0,5).map(v=>String(v.id||'').slice(0,40)).filter(Boolean));
+    });
+    return map;
+  }catch(e){ return null; }
+}
+async function runDependencyAudit(text, filename){
+  const parsed=parseDependencies(text,filename);
+  if(parsed.error) return parsed;
+  const deps=parsed.deps.slice(0,AUDIT_MAX_PACKAGES);
+  let cursor=0;
+  async function worker(){
+    while(cursor<deps.length){
+      const dep=deps[cursor++];
+      if(dep.skip){ dep.status='skipped'; continue; }
+      try{
+        dep.latest=await auditLatestVersion(dep);
+        dep.status=dep.current?auditCompare(dep.current,dep.latest):'unpinned';
+      }catch(e){
+        dep.latest=''; dep.status='unknown';
+      }
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(6,deps.length)},worker));
+  const vulnMap=await auditVulnerabilities(deps);
+  for(const dep of deps){
+    dep.vulns=vulnMap?vulnMap.get(dep.ecosystem+':'+dep.name.toLowerCase())||[]:null;
+  }
+  return {deps,kind:parsed.kind,ecosystem:parsed.ecosystem,
+    vulnChecked:!!vulnMap,truncated:parsed.deps.length>=AUDIT_MAX_PACKAGES};
+}
+function auditReportMarkdown(result){
+  const deps=result.deps;
+  const outdated=deps.filter(d=>['major','minor','patch'].includes(d.status));
+  const vulnerable=deps.filter(d=>Array.isArray(d.vulns)&&d.vulns.length);
+  const unknown=deps.filter(d=>d.status==='unknown'||d.status==='unpinned'||d.status==='skipped');
+  const lines=['# Dependency audit — '+result.kind,'',
+    'Checked '+deps.length+' package'+(deps.length===1?'':'s')+' against '+(result.ecosystem==='npm'?'npm':'PyPI')+
+    '. Outdated: '+outdated.length+'. '+
+    (result.vulnChecked?'With known vulnerabilities (OSV): '+vulnerable.length+'.':'Vulnerability check unavailable right now — outdated results only, do not treat that as "safe".'),
+    '','| Package | Declared | Latest | Status | Vulnerabilities |','|---|---|---|---|---|'];
+  const order={major:0,minor:1,patch:2,unknown:3,unpinned:4,skipped:5,ahead:6,current:7};
+  const sorted=deps.slice().sort((a,b)=>{
+    const av=Array.isArray(a.vulns)&&a.vulns.length?0:1;
+    const bv=Array.isArray(b.vulns)&&b.vulns.length?0:1;
+    return av-bv||(order[a.status]??9)-(order[b.status]??9)||a.name.localeCompare(b.name);
+  });
+  for(const d of sorted){
+    const status=d.skip?d.skip:
+      d.status==='current'?'Up to date':
+      d.status==='ahead'?'Ahead of latest stable':
+      d.status==='unpinned'?'No pinned version to compare':
+      d.status==='unknown'?'Could not check (not found / registry error)':
+      'Outdated ('+d.status+' update available)';
+    const vulns=Array.isArray(d.vulns)?(d.vulns.length?d.vulns.join(', '):'None known'):'Not checked';
+    const cell=v=>String(v||'—').replace(/\|/g,'\\|');
+    lines.push('| '+cell(d.name)+' | '+cell(d.spec||d.current)+' | '+cell(d.latest)+' | '+cell(status)+' | '+cell(vulns)+' |');
+  }
+  lines.push('','## What to do next');
+  if(vulnerable.length) lines.push('- Update vulnerable packages first: '+vulnerable.map(d=>d.name).join(', ')+'. Then run your tests.');
+  if(outdated.some(d=>d.status==='major')) lines.push('- Major updates can break things — read changelogs and update one at a time: '+outdated.filter(d=>d.status==='major').map(d=>d.name).join(', ')+'.');
+  if(outdated.length&&!vulnerable.length) lines.push('- Patch/minor updates are usually safe: update, run tests, commit.');
+  if(!outdated.length&&!vulnerable.length&&result.vulnChecked) lines.push('- Nothing outdated and no known vulnerabilities found. Keep the lockfile committed.');
+  if(unknown.length) lines.push('- '+unknown.length+' package(s) could not be fully checked — see the table.');
+  lines.push('','Note: "declared" is the version/range in your file; your lockfile may resolve a newer version inside that range.');
+  return {markdown:lines.join('\n'),outdated:outdated.length,
+    vulnerable:vulnerable.length,total:deps.length};
+}
+async function auditAndShow(text, filename, statusEl){
+  const setStatus=t=>{ if(statusEl) statusEl.textContent=t; };
+  setStatus('Checking registries…');
+  const result=await runDependencyAudit(text,filename);
+  if(result.error){ setStatus(result.error); return null; }
+  const report=auditReportMarkdown(result);
+  const reply='Dependency audit done — '+report.total+' checked, '+report.outdated+' outdated'+
+    (result.vulnChecked?', '+report.vulnerable+' with known vulnerabilities':' (vulnerability check unavailable)')+
+    '. Full table is on the card. '+
+    (report.vulnerable?'Fix the vulnerable ones first, no excuses.':
+     report.outdated?'Update in order: patch/minor first, majors one at a time with tests.':
+     'Clean. Keep it that way.');
+  const msg={id:makeMessageId(),reply,badge:'CHECKS OUT',suspicion:0,
+    document:{title:'Dependency audit — '+result.kind,markdown:report.markdown}};
+  document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
+  if(!history.length&&!active().titled){ active().title='Dependency Audit'; active().titled=true; }
+  addOrbit(msg,true);
+  history.push({role:'orbit',text:reply,...msg});
+  save(); renderChatList();
+  setStatus('Done — report added to the chat.');
+  return msg;
+}
+function initAuditPanel(){
+  const btn=document.getElementById('auditBtn'), panel=document.getElementById('auditPanel');
+  if(!btn||!panel) return;
+  const textEl=document.getElementById('auditText');
+  const statusEl=document.getElementById('auditStatus');
+  const runBtn=document.getElementById('auditRun');
+  btn.addEventListener('click',()=>{
+    const open=panel.hidden; panel.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    if(open&&textEl) textEl.focus();
+  });
+  runBtn?.addEventListener('click',async ()=>{
+    runBtn.disabled=true;
+    try{ await auditAndShow(textEl?textEl.value:'','',statusEl); }
+    catch(e){ if(statusEl) statusEl.textContent='Audit failed — check your connection and try again.'; }
+    runBtn.disabled=false;
+  });
+  const fileBtn=document.getElementById('auditFileBtn'), file=document.getElementById('auditFile');
+  fileBtn?.addEventListener('click',()=>file&&file.click());
+  file?.addEventListener('change',async ()=>{
+    const f=file.files&&file.files[0]; if(!f) return;
+    if(f.size>512*1024){ if(statusEl) statusEl.textContent='That file is too big — package.json / requirements.txt should be small.'; return; }
+    try{
+      const text=await f.text();
+      if(textEl) textEl.value=text.slice(0,200000);
+      await auditAndShow(text,f.name,statusEl);
+    }catch(e){ if(statusEl) statusEl.textContent='Could not read that file.'; }
+    file.value='';
+  });
+}
+try{ initAuditPanel(); }catch(e){ /* audit must never break chat */ }
+
 // ---- voice talk-back: Vex speaks his replies (speechSynthesis) ----
 // Speaker button on every Vex reply; tap again to stop. Optional
 // auto-speak (sidebar toggle, persisted, DEFAULT OFF) speaks each fresh
@@ -1719,11 +2305,46 @@ let speakSession = 0;        // bumped on every stop/start: stale onend ignored
 let speakKeepAlive = null;   // Chrome pauses long utterances; resume() nudges it
 let cachedVoice = null;
 
+
+// ---- Phase 2: Voice studio (voice/accent, pitch, speed) ----
+// Persisted per device; Listen, auto-speak and Live all use it.
+const VOICE_SETTINGS_KEY='vex-voice-settings';
+let voiceSettings={voiceURI:'',voiceName:'',lang:'',pitch:1,rate:1.02};
+try{
+  const saved=JSON.parse(localStorage.getItem(VOICE_SETTINGS_KEY)||'null');
+  if(saved&&typeof saved==='object'){
+    voiceSettings={
+      voiceURI:String(saved.voiceURI||'').slice(0,300),
+      voiceName:String(saved.voiceName||'').slice(0,160),
+      lang:String(saved.lang||'').slice(0,24),
+      pitch:Math.max(0.5,Math.min(1.5,Number(saved.pitch)||1)),
+      rate:Math.max(0.6,Math.min(1.6,Number(saved.rate)||1.02)),
+    };
+  }
+}catch(e){}
+function saveVoiceSettings(){
+  try{ localStorage.setItem(VOICE_SETTINGS_KEY,JSON.stringify(voiceSettings)); }catch(e){}
+}
+function chosenVoice(voices){
+  if(!voiceSettings.voiceURI&&!voiceSettings.voiceName) return null;
+  return voices.find(v=>voiceSettings.voiceURI&&v.voiceURI===voiceSettings.voiceURI)
+    || voices.find(v=>v.name===voiceSettings.voiceName&&(!voiceSettings.lang||v.lang===voiceSettings.lang))
+    || null;
+}
+function applyVoiceToUtterance(u){
+  const v=pickVoice();
+  if(v){ u.voice=v; u.lang=v.lang; } else u.lang='en-US';
+  u.rate=voiceSettings.rate; u.pitch=voiceSettings.pitch; u.volume=1;
+  return u;
+}
+
 function pickVoice(){
   if(!voiceSupported) return null;
   let voices = [];
   try{ voices = window.speechSynthesis.getVoices() || []; }catch(e){}
   if(!voices.length) return cachedVoice;
+  const chosen=chosenVoice(voices);
+  if(chosen){ cachedVoice=chosen; return chosen; }
   const score = v => {
     const name = String(v.name || ''), lang = String(v.lang || '').toLowerCase().replace('_','-');
     if(!lang.startsWith('en')) return -1000;
@@ -1832,7 +2453,7 @@ function speakReply(text, btn){
     for(const chunk of chunks){
       const u = new SpeechSynthesisUtterance(chunk);
       if(voice){ u.voice = voice; u.lang = voice.lang; } else u.lang = 'en-US';
-      u.rate = 1.02; u.pitch = 0.98; u.volume = 1;
+      u.rate = voiceSettings.rate; u.pitch = voiceSettings.pitch; u.volume = 1;
       u.onend = finishOne;
       u.onerror = finishOne;   // incl. interrupted/canceled: UI always resets
       window.speechSynthesis.speak(u);
@@ -1904,6 +2525,90 @@ document.getElementById('autoSpeakBtn')?.addEventListener('click', ()=>{
     }catch(e){}
   } else stopSpeaking();
 });
+function initVoiceStudio(){
+  const btn=document.getElementById('voiceStudioBtn');
+  const panel=document.getElementById('voiceStudioPanel');
+  if(!btn||!panel) return;
+  const select=document.getElementById('voiceSelect');
+  const pitch=document.getElementById('voicePitch');
+  const rate=document.getElementById('voiceRate');
+  const pitchVal=document.getElementById('voicePitchVal');
+  const rateVal=document.getElementById('voiceRateVal');
+  function paintValues(){
+    if(pitch) pitch.value=voiceSettings.pitch;
+    if(rate) rate.value=voiceSettings.rate;
+    if(pitchVal) pitchVal.textContent=Number(voiceSettings.pitch).toFixed(2)+'×';
+    if(rateVal) rateVal.textContent=Number(voiceSettings.rate).toFixed(2)+'×';
+  }
+  function paintVoices(){
+    if(!select) return;
+    let voices=[];
+    try{ voices=voiceSupported?window.speechSynthesis.getVoices()||[]:[]; }catch(e){}
+    const current=select.value;
+    select.innerHTML='';
+    const auto=document.createElement('option');
+    auto.value=''; auto.textContent=voiceSupported?'Auto — best English voice':'Voice unavailable in this browser';
+    select.appendChild(auto);
+    const sorted=voices.slice().sort((a,b)=>
+      String(a.lang).localeCompare(String(b.lang))||String(a.name).localeCompare(String(b.name)));
+    for(const v of sorted){
+      const opt=document.createElement('option');
+      opt.value=v.voiceURI||v.name;
+      opt.textContent=v.name+' ('+v.lang+')'+(v.default?' · default':'');
+      opt.dataset.name=v.name; opt.dataset.lang=v.lang;
+      select.appendChild(opt);
+    }
+    select.value=voiceSettings.voiceURI||current||'';
+    if(select.value!==voiceSettings.voiceURI&&voiceSettings.voiceName){
+      const match=[...select.options].find(o=>o.dataset.name===voiceSettings.voiceName);
+      if(match) select.value=match.value;
+    }
+    select.disabled=!voiceSupported;
+  }
+  btn.addEventListener('click',()=>{
+    const open=panel.hidden; panel.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    if(open){ paintVoices(); paintValues(); }
+  });
+  select?.addEventListener('change',()=>{
+    const opt=select.selectedOptions[0];
+    voiceSettings.voiceURI=select.value||'';
+    voiceSettings.voiceName=opt&&opt.dataset?opt.dataset.name||'':'';
+    voiceSettings.lang=opt&&opt.dataset?opt.dataset.lang||'':'';
+    cachedVoice=null; saveVoiceSettings(); pickVoice();
+  });
+  pitch?.addEventListener('input',()=>{
+    voiceSettings.pitch=Math.max(0.5,Math.min(1.5,Number(pitch.value)||1));
+    paintValues(); saveVoiceSettings();
+  });
+  rate?.addEventListener('input',()=>{
+    voiceSettings.rate=Math.max(0.6,Math.min(1.6,Number(rate.value)||1));
+    paintValues(); saveVoiceSettings();
+  });
+  document.getElementById('voicePreview')?.addEventListener('click',()=>{
+    if(!voiceSupported) return;
+    stopSpeaking();
+    try{
+      const u=applyVoiceToUtterance(new SpeechSynthesisUtterance(
+        'Say it straight. Honest, not polite — that is the deal.'));
+      window.speechSynthesis.speak(u);
+    }catch(e){}
+  });
+  document.getElementById('voiceReset')?.addEventListener('click',()=>{
+    voiceSettings={voiceURI:'',voiceName:'',lang:'',pitch:1,rate:1.02};
+    cachedVoice=null; saveVoiceSettings(); paintVoices(); paintValues(); pickVoice();
+  });
+  if(voiceSupported){
+    paintVoices();
+    try{
+      if(window.speechSynthesis.addEventListener)
+        window.speechSynthesis.addEventListener('voiceschanged',paintVoices);
+    }catch(e){}
+  }
+  paintValues();
+}
+try{ initVoiceStudio(); }catch(e){ /* voice studio must never break chat */ }
+
 window.addEventListener('pagehide', stopSpeaking);
 
 // ---- rating + reply feedback ----
@@ -2548,6 +3253,10 @@ function addOrbit(r, stream){
     const card=buildDocCard(r.document);
     if(card) d.appendChild(card);
   }catch(e){ /* a bad document must never break the reply */ }
+  try{
+    const widgetCard=buildWidgetCard(r.widget, r);
+    if(widgetCard) d.appendChild(widgetCard);
+  }catch(e){ /* a bad widget must never break the reply */ }
   wrap.appendChild(d);
   try{ refreshLastActions(); }catch(e){}
   scrollDown();
@@ -3502,10 +4211,12 @@ let pendingImage = null; // {mimeType, data, dataUrl} — dataUrl display-only, 
 let pendingPdf = null;   // {name, pages, text, truncated} — text sent once, never stored in history
 let pendingVideo = null; // {name,duration,frames:[{mimeType,data,dataUrl,at}]} — frames sent once, never stored
 let liveActive = false;
+let pendingDeps = null; // {name,text} dependency file — audited locally, never sent to server
+let pendingVoiceTone = null; // Live pacing metadata for the next send only
 const SEND_ICON = sendBtn.innerHTML;
 const SEND_SPINNER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
 function updateSendState(sending){
-  const ready = !!(input.value.trim() || pendingImage || pendingPdf || pendingVideo);
+  const ready = !!(input.value.trim() || pendingImage || pendingPdf || pendingVideo || pendingDeps);
   sendBtn.classList.toggle('ready', ready && !sending);
   sendBtn.classList.toggle('sending', !!sending);
   sendBtn.innerHTML = sending ? SEND_SPINNER : SEND_ICON;
@@ -3526,7 +4237,30 @@ async function send(text){
   const img = pendingImage;
   const pdf = pendingPdf;
   const video = pendingVideo;
-  if(!text && !img && !pdf && !video) return;
+  const depsFile = pendingDeps;
+  const voiceTone = liveActive ? pendingVoiceTone : null;
+  pendingVoiceTone = null;
+  if(!text && !img && !pdf && !video && !depsFile) return;
+  if(depsFile && !img && !pdf && !video){
+    // Dependency file: audit locally in the browser, no server/quota.
+    document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
+    const label=text||('Audit my dependencies ('+depsFile.name+')');
+    addUser(label,null,'Dependency file: '+depsFile.name+' · checked locally');
+    history.push({role:'user',text:label}); save(); renderChatList();
+    input.value=''; clearPendingImage(); sendBtn.disabled=true; updateSendState(true); blurInputOnTouch();
+    try{
+      const msg=await auditAndShow(depsFile.text,depsFile.name,null);
+      if(!msg){
+        const err={id:makeMessageId(),reply:'I could not read that as package.json or requirements.txt. Attach the actual file, or paste its full contents and say "audit my dependencies".',badge:'CHECKS OUT',suspicion:0};
+        addOrbit(err,true); history.push({role:'orbit',text:err.reply,...err}); save(); renderChatList();
+      }
+    }catch(e){
+      const err={id:makeMessageId(),reply:'Dependency audit failed — check your connection and try again. Your file never left this device.',badge:'CHECKS OUT',suspicion:0};
+      addOrbit(err,true); history.push({role:'orbit',text:err.reply,...err}); save(); renderChatList();
+    }
+    sendBtn.disabled=false; updateSendState(false); refocusInput();
+    return window.__vexLastReply || null;
+  }
   if(!text) text = video ? 'Review this video honestly — what happens, what is good, what needs fixing?' : pdf ? 'Summarise this PDF and teach me the key points' : 'what do you see? be honest';
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
   const sendChatId = activeId;
@@ -3580,6 +4314,34 @@ async function send(text){
     sendBtn.disabled=false; updateSendState(false); refocusInput();
     return localMsg;
   }
+  // Pasted package.json/requirements, or audit ask with no file:
+  // handle locally (registries checked from browser, no quota).
+  if(!img && !pdf && !video && wantsDependencyAudit(text)
+      && !(/\b(explain|what does|what is|how does|teach)\b/i.test(text)
+           && !/\b(audit|outdated|vulnerab)/i.test(text))){
+    const parsedDeps=parseDependencies(text,'');
+    if(!parsedDeps.error){
+      // Don't store/send the pasted file itself in later turns.
+      if(history.length&&history[history.length-1].role==='user')
+        history[history.length-1].text='[dependency file pasted — audited locally]';
+      sendBtn.disabled=true; updateSendState(true);
+      try{ await auditAndShow(text,'',null); }
+      catch(e){
+        const err={id:makeMessageId(),reply:'Dependency audit failed — check your connection and try again.',badge:'CHECKS OUT',suspicion:0};
+        addOrbit(err,true); history.push({role:'orbit',text:err.reply,...err}); save(); renderChatList();
+      }
+      sendBtn.disabled=false; updateSendState(false); refocusInput();
+      return window.__vexLastReply || null;
+    }
+    if(/\b(audit|check|scan|outdated|vulnerab)/i.test(text) && text.length<300){
+      const reply='Attach your package.json or requirements.txt with the + button, paste the full file here, or use Dependency audit in the sidebar. I check npm/PyPI from your browser — the file never goes to my server.';
+      const localMsg={id:makeMessageId(),reply,badge:'CHECKS OUT',suspicion:0};
+      addOrbit(localMsg,true); history.push({role:'orbit',text:reply,...localMsg});
+      save(); renderChatList();
+      sendBtn.disabled=false; updateSendState(false); refocusInput();
+      return localMsg;
+    }
+  }
   const creating=/\b(draw|sketch|paint|illustrate|generate|create|make|design)\b[^.]{0,60}\b(image|picture|photo|drawing|art|illustration|painting|poster|wallpaper|logo|avatar|meme)\b/i.test(text)
     || /^\s*(draw|sketch|paint|illustrate)\s+/i.test(text);
   const writing=/\b(write|create|draft|make|compose|prepare|generate)\b[^.]{0,60}\b(document|essay|letter|cover letter|notes?|report|speech|cv|resume|plan|proposal|article|story|poem|script|application|spreadsheet|excel|workbook|budget|tracker|table)\b/i.test(text);
@@ -3611,7 +4373,7 @@ async function send(text){
       if(rb){ if(rb.error || rb.notFound) robloxError = true; else robloxContext = rb.context; }
     }
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:m.text, document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget)})), now:new Date().toString(), memory, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:pdf.text, truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error(data.error||'Something broke');
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -3626,6 +4388,7 @@ async function send(text){
     // Documents persist in history (local + synced) so the card and its
     // downloads survive reloads; cap size so storage can't blow up.
     stored.document=cleanDoc(data.document);
+    stored.widget=data.widget||null; // same object the card renders: checklist ticks persist
     history.push({role:'orbit', text:data.reply, ...stored});
     if(Array.isArray(data.remember)){
       for(const f of data.remember){
@@ -3740,7 +4503,7 @@ document.getElementById('shareBtn').addEventListener('click',async()=>{
 // ---- Phase 2: image upload (resize/compress client-side to save quota) ----
 const fileInput=document.getElementById('fileInput');
 function clearPendingImage(){
-  pendingImage=null; pendingPdf=null; pendingVideo=null;
+  pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null;
   document.getElementById('imgPreview').classList.remove('show');
   const thumb=document.getElementById('imgThumb'); if(thumb) thumb.style.display='';
   const label=document.getElementById('attachLabel'); if(label) label.textContent='Image attached';
@@ -3875,7 +4638,23 @@ fileInput.addEventListener('change',()=>{
   if(!file) return;
   if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){ handlePdfFile(file); return; }
   if(file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name||'')){ handleVideoFile(file); return; }
-  if(!file.type.startsWith('image/')){ alert('Attach an image, video or PDF.'); clearPendingImage(); return; }
+  if(/^(package\.json|requirements.*\.txt)$/i.test(file.name||'') || /\.(json|txt)$/i.test(file.name||'')){
+    if(file.size>512*1024){ alert('That file is too big — package.json / requirements.txt should be small.'); clearPendingImage(); return; }
+    pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null;
+    const label=document.getElementById('attachLabel');
+    const thumb=document.getElementById('imgThumb'); if(thumb) thumb.style.display='none';
+    if(label) label.textContent='Reading dependency file…';
+    document.getElementById('imgPreview').classList.add('show');
+    file.text().then(text=>{
+      const parsed=parseDependencies(text,file.name);
+      if(parsed.error){ alert(parsed.error); clearPendingImage(); return; }
+      pendingDeps={name:String(file.name||'dependencies').slice(0,120),text:text.slice(0,200000)};
+      if(label) label.textContent='Dependency file attached: '+pendingDeps.name+' · '+parsed.deps.length+' packages · checked locally';
+      updateSendState(false); refocusInput();
+    }).catch(()=>{ alert('Could not read that file.'); clearPendingImage(); });
+    return;
+  }
+  if(!file.type.startsWith('image/')){ alert('Attach an image, video, PDF, package.json or requirements.txt.'); clearPendingImage(); return; }
   pendingPdf=null; pendingVideo=null;
   const url=URL.createObjectURL(file);
   const im=new Image();
@@ -3950,9 +4729,7 @@ if(!SpeechRec){
       const chunks=speechChunks(clean); let i=0;
       const next=()=>{
         if(session!==liveSession || i>=chunks.length){ resolve(); return; }
-        const u=new SpeechSynthesisUtterance(chunks[i++]);
-        const v=pickVoice(); if(v) u.voice=v;
-        u.rate=1.02; u.pitch=0.96;
+        const u=applyVoiceToUtterance(new SpeechSynthesisUtterance(chunks[i++]));
         u.onend=next; u.onerror=next;
         try{ window.speechSynthesis.speak(u); }catch(e){ resolve(); }
       };
@@ -3968,9 +4745,16 @@ if(!SpeechRec){
     rec.lang=navigator.language||'en-US';
     rec.interimResults=true; rec.continuous=false; rec.maxAlternatives=1;
     let finalText='';
+    // Pacing metadata only (transcript timing/words — no audio analysis).
+    const paceStart=Date.now();
+    let firstSpeechAt=0,lastUpdateAt=0,pauseCount=0,updateCount=0;
     rec.onresult=e=>{
       let interim='';
       for(const r of e.results){ if(r.isFinal) finalText+=r[0].transcript; else interim+=r[0].transcript; }
+      const now=Date.now();
+      if(!firstSpeechAt) firstSpeechAt=now;
+      if(lastUpdateAt&&now-lastUpdateAt>900) pauseCount++;
+      lastUpdateAt=now; updateCount++;
       transcriptEl.textContent=(finalText||interim||'Listening…').trim();
     };
     rec.onerror=e=>{
@@ -3989,6 +4773,19 @@ if(!SpeechRec){
       }
       busy=true; setState('thinking','Vex Live · thinking');
       replyEl.textContent='';
+      // Build weak pacing hint for this turn (never emotion detection).
+      try{
+        const words=text.split(/\s+/).filter(Boolean);
+        const durationSec=Math.max(0.5,((lastUpdateAt||Date.now())-(firstSpeechAt||paceStart))/1000);
+        const wpm=Math.round(words.length/durationSec*60);
+        const fillerCount=(text.match(/\b(um+|uh+|erm|like|you know)\b/gi)||[]).length;
+        const pace=(words.length>=6&&durationSec>=2&&wpm>=175)?'fast':((words.length>=6&&durationSec>=3&&wpm<=95)?'slow':'steady');
+        const energy=pace==='fast'||/!/.test(text)?'high':(pace==='slow'||pauseCount>=3?'low':'normal');
+        pendingVoiceTone={pace,energy,wpm,durationSec:Math.round(durationSec*10)/10,
+          wordCount:words.length,pauseCount,fillerCount};
+        const paceEl=document.getElementById('livePace');
+        if(paceEl) paceEl.textContent='Pacing hint: '+pace+' (~'+wpm+' wpm) — transcript timing only, not emotion detection.';
+      }catch(e){ pendingVoiceTone=null; }
       let data=null;
       try{ data=await send(text); }catch(e){}
       busy=false;
@@ -4013,6 +4810,7 @@ if(!SpeechRec){
     overlay.classList.add('show'); overlay.setAttribute('aria-hidden','false');
     document.body.style.overflow='hidden'; closeSidebar();
     replyEl.textContent='';
+    const paceEl=document.getElementById('livePace'); if(paceEl) paceEl.textContent='';
     // Prime speech inside the tap so mobile browsers allow playback.
     try{ const u=new SpeechSynthesisUtterance(''); window.speechSynthesis.speak(u); }catch(e){}
     listen(liveSession);
@@ -4121,7 +4919,7 @@ window.addEventListener('appinstalled', () => {
   if (installBtn) installBtn.hidden = true;
 });
 
-render(); save(); renderChatList(); renderMemory();
+render(); save(); renderChatList(); renderMemory(); try{ renderSyncStatus(); }catch(e){}
 try{ renderApps(); }catch(e){}
 try{ handleSpotifyCallback(); }catch(e){}
 
@@ -4131,18 +4929,27 @@ try{ handleSpotifyCallback(); }catch(e){}
 const authConfigured = () => /^https:\/\/.+\.supabase\.co$/.test(SUPABASE_URL)
   && SUPABASE_ANON_KEY && !SUPABASE_ANON_KEY.startsWith('REPLACE_');
 function scheduleCloudSync(){
-  if(!sb || !currentUser || cloudSyncing) return;
+  if(!sb || !currentUser || cloudSyncing) { try{ renderSyncStatus(); }catch(e){} return; }
+  setSyncState('syncing');
   clearTimeout(syncTimer);
   syncTimer = setTimeout(pushCloud, 1500);
 }
 async function pushCloud(){
-  if(!sb || !currentUser) return;
+  if(!sb || !currentUser) { renderSyncStatus(); return; }
+  if(!navigator.onLine){ setSyncState('error'); return; }
+  setSyncState('syncing');
   try{
-    await sb.from('astra_memory').upsert(
+    const memRes=await sb.from('astra_memory').upsert(
       {user_id: currentUser.id, facts: memory.slice(0,40), updated_at: new Date().toISOString()});
-    await sb.from('astra_chats').upsert(
+    if(memRes&&memRes.error) throw memRes.error;
+    const chatRes=await sb.from('astra_chats').upsert(
       {user_id: currentUser.id, chats: chats.slice(0,60), updated_at: new Date().toISOString()});
-  }catch(e){ /* offline/blocked: local copy still safe, next save retries */ }
+    if(chatRes&&chatRes.error) throw chatRes.error;
+    setSyncState('synced');
+  }catch(e){
+    // Offline/blocked: local copy still safe, next save/online retries.
+    setSyncState('error');
+  }
 }
 function mergeFacts(cloudFacts){
   if(!Array.isArray(cloudFacts)) return;
@@ -4166,8 +4973,12 @@ function mergeChats(cloudChats){
   history = active() ? active().messages : history;
 }
 async function pullCloud(){
-  if(!sb || !currentUser) return;
+  if(!sb || !currentUser) { renderSyncStatus(); return; }
+  if(cloudSyncing) return;
+  lastPullAt=Date.now();
   cloudSyncing = true;
+  setSyncState('syncing');
+  const beforeHistory=JSON.stringify(history);
   try{
     const {data: memRow} = await sb.from('astra_memory')
       .select('facts').eq('user_id', currentUser.id).maybeSingle();
@@ -4180,10 +4991,20 @@ async function pullCloud(){
     localStorage.setItem('astra-active', activeId);
     localStorage.setItem('astra-memory', JSON.stringify(memory.slice(0,40)));
     renderChatList(); renderMemory();
-  }catch(e){ /* keep guest/local state on any failure */ }
+    // Other-device changes: re-render open chat if it changed and
+    // the user is not mid-typing.
+    if(JSON.stringify(history)!==beforeHistory&&!input.value.trim()) render();
+  }catch(e){ setSyncState('error'); /* keep guest/local state on any failure */ }
   cloudSyncing = false;
   pushCloud();
 }
+// Returning to the app: pull other-device changes (throttled).
+document.addEventListener('visibilitychange',()=>{
+  if(!document.hidden&&sb&&currentUser&&Date.now()-lastPullAt>30000) pullCloud();
+});
+window.addEventListener('focus',()=>{
+  if(sb&&currentUser&&Date.now()-lastPullAt>30000) pullCloud();
+});
 function renderAuth(){
   const box = document.getElementById('authBox');
   if(!box) return;
@@ -4220,14 +5041,14 @@ function renderAuth(){
     const email = document.createElement('div'); email.className='auth-email';
     email.textContent = currentUser.email || '';
     const sync = document.createElement('div'); sync.className='auth-sync';
-    sync.textContent = 'Memory + chats synced';
+    sync.textContent = syncStatusText();
     metaBox.append(name, email, sync);
     const out = document.createElement('button');
     out.className='signout-btn'; out.type='button'; out.textContent='Sign out';
     out.addEventListener('click', async ()=>{
       clearGoogleApps();
       try{ await sb.auth.signOut(); }catch(e){}
-      currentUser = null; renderAuth();
+      currentUser = null; setSyncState('local'); renderAuth(); renderSyncStatus();
     });
     row.append(img, metaBox, out);
     box.appendChild(row);
@@ -4271,7 +5092,7 @@ function renderAuth(){
     const {data} = await sb.auth.getSession();
     captureGoogleAppsToken(data && data.session);
     currentUser = (data && data.session && data.session.user) || null;
-    renderAuth();
+    renderAuth(); renderSyncStatus();
     if(currentUser) pullCloud();
     sb.auth.onAuthStateChange((event, session)=>{
       if(event === 'SIGNED_OUT') clearGoogleApps();
@@ -4279,7 +5100,8 @@ function renderAuth(){
       const user = (session && session.user) || null;
       const changed = (user && user.id) !== (currentUser && currentUser.id);
       currentUser = user;
-      renderAuth();
+      if(!user) setSyncState('local');
+      renderAuth(); renderSyncStatus();
       if(user && changed) pullCloud();
     });
   }catch(e){ sb = null; currentUser = null; renderAuth(); }
