@@ -3,7 +3,7 @@
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v10';
+const CACHE_VERSION = 'vex-v11';
 const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html','/luna.png','/ezra.png'];
 
 self.addEventListener('install', (event) => {
