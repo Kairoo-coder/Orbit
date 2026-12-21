@@ -1218,6 +1218,19 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
 .duo-row .who{font-weight:800}.duo-row.luna .who{color:#f0abfc}.duo-row.ezra .who{color:#93c5fd}
 .unique-actions{display:flex;gap:8px;flex-wrap:wrap}.unique-actions button{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
 .unique-actions button:hover{border-color:var(--accent)}
+
+.fun-panel{padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:0 2px 10px;font-size:13px;line-height:1.5}
+.fun-panel .fun-head{display:flex;justify-content:space-between;font-weight:700}
+.fun-quest{display:flex;gap:8px;align-items:flex-start;margin:7px 0}
+.fun-quest button{flex:none}
+.fun-quest.done{opacity:.62}.fun-quest.done .fun-qtext{text-decoration:line-through}
+.fun-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.reaction-row{display:flex;gap:4px;margin-top:6px}
+.reaction-btn{background:transparent;border:1px solid var(--line);border-radius:999px;padding:2px 8px;cursor:pointer;font-size:14px;line-height:1.5}
+.reaction-btn[aria-pressed="true"]{background:var(--accent,#7c3aed);border-color:transparent;transform:scale(1.12)}
+.confetti-bit{position:fixed;top:-12px;width:8px;height:13px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
+@keyframes confettiFall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
+@media (prefers-reduced-motion:reduce){.confetti-bit{display:none}}
 .court-evidence{margin:0;padding-left:18px}.aura-chip{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
 .aura-chip.pos{color:#6ee7b7}.aura-chip.neg{color:#fca5a5}
 .aura-panel{padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:0 2px 10px;font-size:13px;line-height:1.55}
@@ -1354,6 +1367,10 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
 <div class="best-panel"><label for="projectFilter">Projects / folders</label><select id="projectFilter" aria-label="Filter chats by project"></select><div id="currentProject">Current chat: No project</div><input id="projectName" placeholder="New project name" aria-label="New project name"><div class="best-row"><button type="button" class="widget-btn" id="projectCreate">Create + assign</button><button type="button" class="widget-btn" id="projectAssign">Assign selected</button></div><div class="best-row" style="margin-top:6px"><button type="button" class="widget-btn" id="shareChatLink">Share chat link</button><button type="button" class="widget-btn" id="exportChatMd">Export MD</button><button type="button" class="widget-btn" id="exportChatJson">Export JSON</button></div><button type="button" class="widget-btn" id="shortcutsBtn" style="width:100%;margin-top:6px">Keyboard shortcuts (?)</button></div>
 <div class="side-label compact">Unique</div>
     <div class="aura-panel" id="auraPanel" aria-label="Aura points"></div>
+    <div class="fun-panel" id="funPanel" aria-label="Daily fun, streak and quests"></div>
+    <button class="side-btn" id="funSoundBtn" aria-pressed="false"><span class="btn-label">Fun sounds</span><span class="btn-meta" id="funSoundMeta">Off</span></button>
+    <button class="side-btn" id="funGameBtn"><span class="btn-label">Mini game</span><span class="btn-meta">Surprise me</span></button>
+
     <button class="side-btn" id="uniqueGroupBtn"><span class="btn-label">Group chat · Luna + Ezra</span><span class="btn-meta">Both reply</span></button>
     <button class="side-btn" id="uniqueDuoBtn"><span class="btn-label">Duo mode here</span><span class="btn-meta">One answer, both voices</span></button>
     <button class="side-btn" id="uniqueLieBtn"><span class="btn-label">Lie Detector game</span><span class="btn-meta">Interrogation</span></button>
@@ -1411,7 +1428,7 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
     <button class="side-btn" id="installBtn" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Luna</span></button>
     <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Luna</span></button>
     <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Luna</span></button>
-    <div class="about" id="aboutBox">Luna chats about anything — homework, games, life. The difference: she notices when your story doesn't add up, and she says so. Ezra, her alternate character, is one switch away in Preferences.<br><br>Built by Naqaash</div>
+    <div class="about" id="aboutBox">Luna chats about anything — homework, games, life. The difference: she notices when your story doesn't add up, and she says so. Ezra, her alternate character, is one switch away in Preferences.</div>
     <a class="side-btn privacy-link" href="/privacy.html" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span class="btn-label">Privacy policy</span></a>
     <button class="side-btn danger" id="clearBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg><span class="btn-label">Delete this chat</span></button>
   </div>
@@ -3638,7 +3655,7 @@ function initRating(){
     submitBtn.disabled = false;
     thanksEl.textContent = sent
       ? 'Thanks — rating sent. Heard you.'
-      : 'Thanks — saved on this device. Copy or email it below to share it with Naqaash.';
+      : 'Thanks — saved on this device. Copy or email it below to share it with the developer.';
   });
   copyBtn?.addEventListener('click', async ()=>{
     const feedback = feedbackEl ? feedbackEl.value.trim().slice(0, 1000) : '';
@@ -3712,7 +3729,7 @@ function applyCharacter(c,save){
   const about=document.getElementById('aboutBox');
   if(about)about.innerHTML=(vexCharacter==='group'
     ? 'Group chat: you, Luna and Ezra together — both reply every turn. Group chats, memory, goals, reminders and projects are separate from Luna-only and Ezra-only.'
-    : info.name+' chats about anything — homework, games, life. The difference: '+(vexCharacter==='ezra'?'he notices':'she notices')+" when your story doesn't add up, and "+(vexCharacter==='ezra'?'he says':'she says')+' so. Switch character or group chat anytime in Preferences — chats, memory, goals, reminders and projects are separate for each workspace.')+'<br><br>Built by Naqaash';
+    : info.name+' chats about anything — homework, games, life. The difference: '+(vexCharacter==='ezra'?'he notices':'she notices')+" when your story doesn't add up, and "+(vexCharacter==='ezra'?'he says':'she says')+' so. Switch character or group chat anytime in Preferences — chats, memory, goals, reminders and projects are separate for each workspace.')+'';
   try{ cachedVoice=null; if(typeof pickVoice==='function')pickVoice(); }catch(e){}
 }
 async function switchCharacter(c){
@@ -3808,13 +3825,14 @@ function renderAura(){
 function applyAura(aura){
   const clean=cleanUniqueClient({aura}).aura;
   if(!clean||!clean.delta){ renderAura(); return clean; }
-  const a=readAura(); a.points+=clean.delta;
+  const a=readAura(); const _oldRank=auraRank(a.points); a.points+=clean.delta;
   a.history.push({delta:clean.delta,reason:clean.reason,at:Date.now()});
   a.history=a.history.slice(-20);
   try{localStorage.setItem(auraKey(),JSON.stringify(a))}catch(e){}
-  clean.totalAfter=a.points; renderAura();
+  clean.totalAfter=a.points; renderAura(); try{ if(auraRank(a.points)!==_oldRank&&clean.delta>0){ funConfetti(); funSound('level'); } else if(clean.delta>0) funSound('aura'); }catch(e){}
   try{agentToast('Aura '+(clean.delta>0?'+':'')+clean.delta+' · '+auraRank(a.points),
     (clean.reason||'Aura updated')+' — total '+(a.points>0?'+':'')+a.points+' with '+characterName()+'.');}catch(e){}
+  try{ if(clean.delta>0) funCompleteQuest('honest'); }catch(e){}
   return clean;
 }
 function duoRow(who,text){
@@ -3933,6 +3951,136 @@ function openMemoryTimeline(){
   renderAura();
   try{window.__lunaUniqueTest={cleanUniqueClient,detectUniqueClient,readAura,auraRank,buildUniqueCard};}catch(e){}
 })();
+
+
+// ---- Overnight fun: streaks, quests, daily challenge, reactions, sounds, eggs ----
+const FUN_CHALLENGES=[
+ 'Tell me one honest thing you have been avoiding. No dressing it up.',
+ 'Two-minute tidy: clear your desk or your downloads folder, then report back.',
+ 'Teach me something you learned this week in exactly three sentences.',
+ 'No-scroll sprint: 10 minutes phone face-down. Tell me if you survived.',
+ 'Write tomorrow\u2019s top task on paper. One task. No list of twelve.',
+ 'Drink a full glass of water before your next message. Hydration arc.',
+ 'Send a kind message to someone. Then tell me you did it (no names needed).',
+ '25-minute focus session with the study timer. Aura is watching.',
+ 'Name one excuse you used this week and what you will do instead.',
+ 'Learn five words in another language and use one in a sentence to me.',
+ 'Walk for five minutes. Outside counts double in spirit, not in maths.',
+ 'Fix one tiny thing you keep ignoring: a file name, a tab, a charger cable.',
+ 'Plan tonight\u2019s wind-down time and actually pick a time, not \u201clater\u201d.',
+ 'Ask me a question you have always wanted answered. The weird one.'];
+const FUN_QUESTS=[
+ {id:'chat',text:'Chat with your AI today',hint:'Send any message'},
+ {id:'honest',text:'Earn positive aura',hint:'Honesty/study/help'},
+ {id:'game',text:'Play a mini game or unique mode',hint:'Sidebar \u2192 Mini game'},
+ {id:'react',text:'React to a reply',hint:'Tap an emoji under a message'},
+ {id:'goal',text:'Touch a goal or reminder',hint:'Set one or check progress'},
+ {id:'challenge',text:'Do today\u2019s challenge',hint:'Tap Done when real'}];
+const FUN_GAMES=[
+ 'Mini game: Would You Rather — give me one brutal choice, then judge my pick.',
+ 'Mini game: Two Truths and a Lie — you go first, I guess.',
+ 'Mini game: Emoji Story — tell a 4-emoji story, I decode it, then my turn.',
+ 'Mini game: Speed Quiz — 5 rapid questions, keep score, roast my misses gently.',
+ 'Mini game: Word Association duel — one word each, no repeats, loser explains themselves.',
+ 'Mini game: Guess the Number — pick 1-50, I get 6 guesses, hot/cold only.'];
+function funKey(){ return 'luna-fun-'+vexCharacter; }
+function funToday(){ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function readFun(){ try{const f=JSON.parse(localStorage.getItem(funKey())||'null');
+  if(f&&typeof f==='object') return {days:Array.isArray(f.days)?f.days.slice(-60):[],
+    quests:(f.quests&&typeof f.quests==='object')?f.quests:{},sound:!!f.sound,
+    reactions:(f.reactions&&typeof f.reactions==='object')?f.reactions:{},
+    eggs:Array.isArray(f.eggs)?f.eggs.slice(-20):[]};}catch(e){}
+  return {days:[],quests:{},sound:false,reactions:{},eggs:[]}; }
+function saveFun(f){ try{localStorage.setItem(funKey(),JSON.stringify(f));}catch(e){} }
+function funStreak(days){ const set=new Set(days||[]); let n=0; const c=new Date();
+  const key=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  if(!set.has(key(c))) c.setDate(c.getDate()-1);
+  while(set.has(key(c))){n++;c.setDate(c.getDate()-1);} return n; }
+function funDailyIndex(){ const t=funToday(); let h=0;
+  for(const ch of t+vexCharacter) h=(h*31+ch.charCodeAt(0))>>>0; return h%FUN_CHALLENGES.length; }
+function funQuestsToday(){ const i=funDailyIndex();
+  return [FUN_QUESTS[0],FUN_QUESTS[1+(i%4)],FUN_QUESTS[5]]; }
+function funCompleteQuest(id){ const f=readFun(); const t=funToday();
+  f.quests[t]=Array.isArray(f.quests[t])?f.quests[t]:[];
+  if(!f.quests[t].includes(id)){ f.quests[t].push(id); saveFun(f); renderFun();
+    if(f.quests[t].length>=3){ funConfetti(); funSound('level');
+      try{agentToast('All quests done \u2726','Daily quests complete with '+characterName()+'. Aura respects it.');}catch(e){} }
+    else funSound('quest'); } }
+function funSound(kind){ try{ const f=readFun(); if(!f.sound) return;
+  const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
+  const ctx=funSound._ctx||(funSound._ctx=new AC()); if(ctx.state==='suspended') ctx.resume();
+  const notes=kind==='level'?[523,659,784,1047]:kind==='egg'?[880,1175]:kind==='quest'?[659,880]:[740];
+  notes.forEach((freq,i)=>{ const o=ctx.createOscillator(),g=ctx.createGain();
+    o.type='sine'; o.frequency.value=freq; g.gain.setValueAtTime(.0001,ctx.currentTime+i*.09);
+    g.gain.exponentialRampToValueAtTime(.12,ctx.currentTime+i*.09+.02);
+    g.gain.exponentialRampToValueAtTime(.0001,ctx.currentTime+i*.09+.22);
+    o.connect(g); g.connect(ctx.destination); o.start(ctx.currentTime+i*.09); o.stop(ctx.currentTime+i*.09+.25); });
+ }catch(e){} }
+function funConfetti(){ try{
+  if(window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors=['#a78bfa','#f472b6','#38bdf8','#6ee7b7','#fbbf24'];
+  for(let i=0;i<42;i++){ const b=document.createElement('i'); b.className='confetti-bit';
+    b.style.left=(Math.random()*100)+'vw'; b.style.background=colors[i%colors.length];
+    b.style.animationDuration=(1.4+Math.random()*1.4)+'s'; b.style.animationDelay=(Math.random()*.35)+'s';
+    document.body.appendChild(b); setTimeout(()=>b.remove(),3400); } }catch(e){} }
+function funTypingLine(){ const lines=vexCharacter==='ezra'
+  ?['Ezra is judging silently','Ezra is locking in','Ezra saw that excuse already']
+  :vexCharacter==='group'?['Luna + Ezra are conferring','Both of them saw that']
+  :['Luna is reading the vibe','Luna is checking that story','Luna is side-eyeing your excuse'];
+  return lines[Math.floor(Math.random()*lines.length)]; }
+function makeReactionRow(r){ if(!r||!r.id) return null;
+  const row=document.createElement('div'); row.className='reaction-row';
+  row.setAttribute('aria-label','React to this reply');
+  for(const emoji of ['\u2764\uFE0F','\uD83D\uDE2D','\uD83D\uDD25','\uD83D\uDC80','\u2728']){
+    const b=document.createElement('button'); b.type='button'; b.className='reaction-btn';
+    b.textContent=emoji; b.title='React '+emoji;
+    const paint=()=>b.setAttribute('aria-pressed',readFun().reactions[r.id]===emoji?'true':'false');
+    paint();
+    b.addEventListener('click',e=>{ e.stopPropagation(); const f=readFun();
+      if(f.reactions[r.id]===emoji) delete f.reactions[r.id]; else f.reactions[r.id]=emoji;
+      saveFun(f); row.querySelectorAll('.reaction-btn').forEach(x=>x.setAttribute('aria-pressed','false'));
+      paint(); funSound('quest'); funCompleteQuest('react'); });
+    row.appendChild(b); }
+  return row; }
+function funOnSend(text){ const f=readFun(); const t=funToday();
+  if(!f.days.includes(t)){ f.days.push(t); f.days=f.days.slice(-60); saveFun(f); }
+  renderFun(); funCompleteQuest('chat');
+  const low=String(text||'').toLowerCase();
+  const eggs=[[/\bkonami\b|up up down down/,'konami'],[/\bbanana\b/,'banana'],
+    [/\b42\b/,'answer'],[/\bopen sesame\b/,'sesame'],[/\bmeow\b/,'cat']];
+  for(const [re,id] of eggs){ if(re.test(low)&&!f.eggs.includes(id)){
+    const g=readFun(); g.eggs.push(id); saveFun(g); funConfetti(); funSound('egg');
+    try{agentToast('Easter egg found \u2728','+2 aura. '+characterName()+' pretends not to be impressed.');}catch(e){}
+    try{applyAura({delta:2,reason:'found an easter egg'});}catch(e){} } }
+  if(/\b(mini game|would you rather|two truths|emoji story|speed quiz|word association|guess the number|lie detector|excuse court|roast battle|duo mode)\b/.test(low))
+    funCompleteQuest('game');
+  if(/\b(my goal is|remind me|daily brief|plan my day)\b/.test(low)) funCompleteQuest('goal'); }
+function renderFun(){ const box=document.getElementById('funPanel'); if(!box) return;
+  const f=readFun(); const t=funToday(); const done=Array.isArray(f.quests[t])?f.quests[t]:[];
+  box.innerHTML='';
+  const head=document.createElement('div'); head.className='fun-head';
+  const a=document.createElement('span'); a.textContent='\u2726 Daily fun \u00B7 '+characterName();
+  const b=document.createElement('span'); const st=funStreak(f.days);
+  b.textContent=st?('\uD83D\uDD25 '+st+'-day streak'):'No streak yet'; head.append(a,b); box.appendChild(head);
+  const ch=document.createElement('div');
+  ch.textContent='Today: '+FUN_CHALLENGES[funDailyIndex()]; box.appendChild(ch);
+  for(const q of funQuestsToday()){ const row=document.createElement('div');
+    row.className='fun-quest'+(done.includes(q.id)?' done':'');
+    const btn=document.createElement('button'); btn.type='button'; btn.className='widget-btn';
+    btn.textContent=done.includes(q.id)?'\u2713 Done':'Done';
+    btn.disabled=done.includes(q.id)||q.id!=='challenge';
+    btn.title=q.id==='challenge'?'Mark challenge done (be honest)':'Completes automatically: '+q.hint;
+    btn.addEventListener('click',()=>funCompleteQuest(q.id));
+    const tx=document.createElement('span'); tx.className='fun-qtext';
+    tx.textContent=q.text+' \u2014 '+q.hint; row.append(btn,tx); box.appendChild(row); }
+  const meta=document.getElementById('funSoundMeta'); if(meta) meta.textContent=f.sound?'On':'Off';
+  const sb=document.getElementById('funSoundBtn'); if(sb) sb.setAttribute('aria-pressed',f.sound?'true':'false'); }
+(function initFun(){ const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
+  on('funSoundBtn',()=>{ const f=readFun(); f.sound=!f.sound; saveFun(f); renderFun(); if(f.sound) funSound('quest'); });
+  on('funGameBtn',()=>{ closeSidebar(); funCompleteQuest('game');
+    send(FUN_GAMES[Math.floor(Math.random()*FUN_GAMES.length)]); });
+  renderFun();
+  try{window.__lunaFunTest={readFun,funStreak,funDailyIndex,funQuestsToday,funTypingLine,makeReactionRow};}catch(e){} })();
 
 // ---- roadmap: persona modes, semantic recall, JS sandbox, tests ----
 let vexPersona = 'chill';
@@ -4884,6 +5032,7 @@ function addOrbit(r, stream){
   try{ actionsRow.appendChild(makeThumbButtons(r)); }catch(e){ /* thumbs must never break a reply */ }
   try{ actionsRow.appendChild(makeCopyButton(fullText)); }catch(e){}
   try{ actionsRow.appendChild(makeRegenButton()); }catch(e){}
+  try{ const rr=makeReactionRow(r); if(rr) d.appendChild(rr); }catch(e){}
   d.appendChild(actionsRow);
   // Document card (if Luna made one). Stored in history, so it
   // re-renders with copy/download/print on every visit.
@@ -5437,7 +5586,7 @@ function randomToken(len){
 }
 async function spotifyConnect(btn){
   if(!spotifyConfigured()){
-    alert('Spotify is not set up yet. Naqaash needs to create a free Spotify developer app and put its public Client ID in the app (SETUP.md). The Client Secret must never be pasted into Luna.');
+    alert('Spotify is not set up yet. The developer needs to create a free Spotify developer app and put its public Client ID in the app (SETUP.md). The Client Secret must never be pasted into Luna.');
     return;
   }
   if(btn) btn.disabled = true;
@@ -5914,6 +6063,7 @@ async function send(text){
   const voiceTone = liveActive ? pendingVoiceTone : null;
   pendingVoiceTone = null;
   if(!text && !img && !pdf && !video && !depsFile && !fileCtx) return;
+  try{ funOnSend(text); }catch(e){}
   if(text && !img && !pdf && !video && !depsFile && !fileCtx){
     try{ if(!uniqueMode||uniqueMode==='duo'){ const localAgent=handleLocalAgentIntent(text); if(localAgent) return localAgent; } }catch(e){}
   }
@@ -6033,7 +6183,7 @@ async function send(text){
   const checkingApps = [askGmail && 'Gmail', askCalendar && 'calendar', askSpotify && 'Spotify', askYouTube && 'YouTube', askRoblox && 'Roblox'].filter(Boolean);
   const checking = checkingApps.length ? 'Luna is checking your ' + checkingApps.join(' + ') : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
-  t.innerHTML=(checking ? checking : uniqueMode==='duo' ? 'Luna + Ezra are replying' : uniqueMode==='roast-battle' ? 'Luna vs Ezra…' : uniqueMode==='excuse-court' ? 'Court is in session' : uniqueMode==='lie-detector' ? 'Lie detector running' : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : 'Thinking')+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  t.innerHTML=(checking ? checking : uniqueMode==='duo' ? 'Luna + Ezra are replying' : uniqueMode==='roast-battle' ? 'Luna vs Ezra…' : uniqueMode==='excuse-court' ? 'Court is in session' : uniqueMode==='lie-detector' ? 'Lie detector running' : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : (typeof funTypingLine==='function'?funTypingLine():characterName()+' is thinking'))+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   const typingAvatar=document.createElement('img'); typingAvatar.className='vex-avatar typing-avatar';
   typingAvatar.src=characterAvatar(); typingAvatar.alt=''; typingAvatar.setAttribute('aria-hidden','true');
   t.prepend(typingAvatar);
