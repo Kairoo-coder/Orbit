@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luna — Honest, not polite.</title>
-<meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but she will call out your excuses.">
+<meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
 <meta name="theme-color" content="#050506">
 <link rel="manifest" href="/manifest.webmanifest?v=luna3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
@@ -1581,6 +1581,32 @@ html[data-theme="dark"] .all-toast{background:#101012;
   html[data-theme="dark"] .msg.orbit{max-width:96%}
 }
 </style>
+
+<style id="luna-explode-css">
+/* Explode plan: core-only UI. Removed features stay in code fail-safe but unreachable. */
+.clean-accordion[data-clean-section="apps"],#appsBox,#pushSetupBtn,#pushPanel,#pushTestBtn,
+#feedbackDashBtn,#feedbackPanel,#auditBtn,#auditPanel,
+label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectCreate,#projectAssign,
+.widget-card,.canvas-modal,button[aria-label="Preview HTML in Luna Canvas"],.project-tag{display:none!important}
+.explode-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.explode-btn{border:1px solid var(--line,#333);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
+.explode-btn[aria-pressed="true"]{background:#7c3aed;color:#fff;border-color:#7c3aed}
+.explode-note{color:var(--mut,#aaa);font-size:12.5px;line-height:1.5;margin:6px 0}
+.explode-modal{position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+.explode-modal[hidden]{display:none}
+.explode-card{width:min(520px,100%);max-height:92vh;overflow:auto;background:#0a0a0c;color:#f5f3ff;border:1px solid #2a2a33;border-radius:20px;padding:20px}
+.explode-card h3{margin:0 0 8px;font-size:20px}.explode-card label{display:block;margin:12px 0 5px;font-size:13px;color:#c9c2e0}
+.explode-card select,.explode-card textarea,.explode-card input[type="email"]{width:100%;box-sizing:border-box;background:#101012;color:#fff;border:1px solid #333;border-radius:12px;padding:10px;font:inherit}
+.explode-card textarea{min-height:84px;resize:vertical}
+.explode-check{display:flex!important;gap:9px;align-items:flex-start;color:#eee!important}
+.explode-status{min-height:20px;color:#c4b5fd;font-size:13px;margin-top:10px}
+.lie-share-prompt{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:10px 0 2px;padding:10px 12px;border:1px solid rgba(236,72,153,.45);border-radius:14px;background:rgba(236,72,153,.08);font-size:13.5px}
+.lie-share-prompt button{border:0;border-radius:999px;padding:8px 12px;background:linear-gradient(100deg,#ec4899,#8b5cf6);color:#fff;font-weight:700;cursor:pointer}
+.lie-share-prompt .dismiss{background:transparent;color:var(--mut,#aaa);font-weight:500}
+.onboard-q{margin-top:18px;text-align:left}.onboard-q p{color:#c9c2e0;margin:0 0 9px;font-size:14px}
+.onboard-q .explode-btn{color:#fff;border-color:#444;margin:0 6px 8px 0}
+.report-btn{opacity:.82}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Luna">
@@ -2427,7 +2453,7 @@ function renderAgent(){
   });
   box.append(remInput, remWhen, remBtn);
   const note=document.createElement('div'); note.className='agent-sub';
-  note.textContent=characterName()+' goals/reminders are separate per workspace (Luna / Ezra / Group). Daily brief uses Gmail/Calendar only if you connected them.';
+  note.textContent=characterName()+' goals/reminders are separate per workspace (Luna / Ezra / Group).';
   box.appendChild(note);
 }
 function proactiveSuggestions(){
@@ -2439,7 +2465,7 @@ function proactiveSuggestions(){
   out.push({label:step.label, prompt:step.prompt});
   const goal=agentState.goals.find(g=>g.status!=='done');
   if(goal) out.push({label:'Check my progress', prompt:'Check my progress on my goal: '+goal.title+'. Be honest, then give me today\'s step.'});
-  else out.push({label:'Plan my day', prompt:'Plan my day with a checklist widget. Ask me only what you truly need.'});
+  else out.push({label:'Plan my day', prompt:'Plan my day. Ask me only what you truly need.'});
   const seen=new Set();
   return out.filter(o=>{ const k=o.label.toLowerCase(); if(seen.has(k))return false; seen.add(k); return true; }).slice(0,3);
 }
@@ -3185,6 +3211,7 @@ function formatWidgetNumber(n){
   return rounded.toLocaleString(undefined,{maximumFractionDigits:2});
 }
 function buildWidgetCard(rawWidget, ownerMsg){
+  return null; // Explode: widgets removed
   const w=cleanWidgetClient(rawWidget);
   if(!w) return null;
   // Keep the live object in sync so checklist ticks persist in history.
@@ -6285,6 +6312,7 @@ async function fetchRobloxContext(username){
 
 // ---- Apps sidebar (Spotify + Roblox; YouTube is in Account) ----
 function renderApps(){
+  return; // Explode: app connections removed
   const box = document.getElementById('appsBox');
   if(!box) return;
   box.innerHTML = '';
@@ -6415,7 +6443,7 @@ async function send(text){
   const img = pendingImage;
   const pdf = pendingPdf;
   const video = pendingVideo;
-  const depsFile = pendingDeps;
+  const depsFile = null; // Explode: dependency audit removed
   const fileCtx = pendingFile;
   const deepResearch = deepResearchEnabled || /\bdeep research\b/i.test(text);
   const uniqueMode = detectUniqueClient(text); pendingUniqueMode='';
@@ -6462,13 +6490,13 @@ async function send(text){
   // requires Gmail, and vice versa.
   const askDailyBrief = /\b(daily brief|morning brief|brief me|plan my day|my day today)\b/i.test(text);
   if(askDailyBrief){ try{ agentState.lastBriefDate=new Date().toDateString(); saveAgent(); }catch(e){} }
-  let askGmail = wantsGmail(text), askCalendar = wantsCalendar(text);
+  let askGmail = false, askCalendar = false; // Explode: connections removed
   if(askDailyBrief){
     // Brief uses connected apps if available; never blocks on connect.
     try{ if(googleServiceToken('gmail')) askGmail = true; }catch(e){}
     try{ if(googleServiceToken('calendar')) askCalendar = true; }catch(e){}
   }
-  const askSpotify = wantsSpotify(text), askYouTube = wantsYouTube(text), askRoblox = wantsRoblox(text);
+  const askSpotify = false, askYouTube = false, askRoblox = false; // Explode: connections removed
   // A username stated in chat ("my roblox username is X") is remembered.
   const statedRoblox = askRoblox ? robloxUsernameFromText(text) : '';
   if(statedRoblox) rememberRobloxUsername(statedRoblox);
@@ -6509,7 +6537,7 @@ async function send(text){
   }
   // Pasted package.json/requirements, or audit ask with no file:
   // handle locally (registries checked from browser, no quota).
-  if(!img && !pdf && !video && wantsDependencyAudit(text)
+  if(false && !img && !pdf && !video && wantsDependencyAudit(text)
       && !(/\b(explain|what does|what is|how does|teach)\b/i.test(text)
            && !/\b(audit|outdated|vulnerab)/i.test(text))){
     const parsedDeps=parseDependencies(text,'');
@@ -6576,7 +6604,7 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-14).map(m=>({role:m.role, text:String(m.text||'').slice(0,1200), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, character: vexCharacter, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-14).map(m=>({role:m.role, text:String(m.text||'').slice(0,1200), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, toneMode:(localStorage.getItem('luna-tone-mode')==='genz'?'genz':'normal'), character: vexCharacter, recallContext: recallSnippets(text), gmailContext:null, calendarContext:null, gmailError:false, calendarError:false, spotifyContext:null, youtubeContext:null, robloxContext:null, spotifyError:false, youtubeError:false, robloxError:false, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error((data.error||'Something broke')+(data.code&&!String(data.error||'').includes(data.code)?' ('+data.code+')':''));
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -6859,7 +6887,7 @@ fileInput.addEventListener('change',()=>{
   if(!file) return;
   if(file.type==='application/pdf' || /\.pdf$/i.test(file.name||'')){ handlePdfFile(file); return; }
   if(file.type.startsWith('video/') || /\.(mp4|webm|mov|m4v)$/i.test(file.name||'')){ handleVideoFile(file); return; }
-  if(/\.(csv|zip|md|js|ts|jsx|tsx|py|html|css|lua|java|c|cpp|cs|rb|go|rs|php|sh)$/i.test(file.name||'') || (/\.json$/i.test(file.name||'') && !/^package\.json$/i.test(file.name||'')) || (/\.txt$/i.test(file.name||'') && !/^requirements.*\.txt$/i.test(file.name||''))){ handleBestFile(file); return; }
+  if(/\.(csv|zip|md|js|ts|jsx|tsx|py|html|css|lua|java|c|cpp|cs|rb|go|rs|php|sh)$/i.test(file.name||'') || (/\.json$/i.test(file.name||'')) || (/\.txt$/i.test(file.name||''))){ handleBestFile(file); return; }
   if(/^(package\.json|requirements.*\.txt)$/i.test(file.name||'')){
     if(file.size>512*1024){ alert('That file is too big — package.json / requirements.txt should be small.'); clearPendingImage(); return; }
     pendingImage=null; pendingPdf=null; pendingVideo=null; pendingDeps=null;
@@ -6876,7 +6904,7 @@ fileInput.addEventListener('change',()=>{
     }).catch(()=>{ alert('Could not read that file.'); clearPendingImage(); });
     return;
   }
-  if(!file.type.startsWith('image/')){ alert('Attach an image, video, PDF, CSV, JSON, code, ZIP, package.json or requirements.txt.'); clearPendingImage(); return; }
+  if(!file.type.startsWith('image/')){ alert('Attach an image, video, PDF, CSV, JSON, code or ZIP.'); clearPendingImage(); return; }
   pendingPdf=null; pendingVideo=null;
   const url=URL.createObjectURL(file);
   const im=new Image();
@@ -7264,7 +7292,7 @@ function renderAuth(){
       }catch(e){ btn.disabled = false; alert('Google sign-in failed. Try again in a bit.'); }
     });
     const note = document.createElement('div'); note.className='auth-note';
-    note.textContent = 'Sync Luna and Ezra separately across your devices (their chats/memory/goals/projects stay apart), then optionally connect Calendar, Gmail or YouTube separately (read-only; Gmail is test/unverified). Spotify and Roblox are in Apps below. Guest mode still works without it.';
+    note.textContent = 'Sync Luna and Ezra separately across your devices. Their chats and memory stay apart. Guest mode still works without signing in.';
     box.append(btn, note);
   } else {
     const meta = currentUser.user_metadata || {};
@@ -7292,7 +7320,7 @@ function renderAuth(){
     box.appendChild(row);
     // Calendar and Gmail connect separately, each with its own
     // button, status, and disconnect.
-    for(const serviceId of ['calendar', 'gmail', 'youtube']){
+    for(const serviceId of []){ // Explode: app connections removed
       const cfg = GOOGLE_SERVICES[serviceId];
       const section = document.createElement('div'); section.className='apps-service';
       if(isGoogleServiceConnected(serviceId)){
@@ -7380,7 +7408,7 @@ document.addEventListener('click',e=>{
 });
 setInterval(paintBestToggles,700);paintBestToggles();
 // Canvas preview for HTML code blocks (sandboxed, no same-origin)
-function openCanvas(code){
+function openCanvas(code){ return; // Explode: canvas removed
  const modal=document.createElement('div');modal.className='canvas-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Canvas preview');
  modal.innerHTML='<div class="canvas-card"><div class="canvas-head"><strong>Luna Canvas</strong><button class="best-chip" data-a="dl">Download HTML</button><button class="best-chip" data-a="close">Close</button></div><iframe title="Canvas preview" sandbox="allow-scripts allow-modals"></iframe></div>';
  const frame=modal.querySelector('iframe');
@@ -8905,6 +8933,247 @@ document.addEventListener('keydown',e=>{
     }
     try{ window.__lunaCleanerTest={sections:['play','tools','apps','settings']}; }catch(e){}
   }catch(e){ /* layout polish must never break chat */ }
+})();
+</script>
+
+
+<script id="luna-explode-js">
+/* Luna Explode: core-only surface, safety/report/delete, onboarding,
+   lie-share prompt, aggregate analytics. Every piece fail-safe. */
+(function(){
+  'use strict';
+  var $=function(id){return document.getElementById(id)};
+  function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+  function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+
+  /* ---- aggregate analytics: counts only, no IDs/content/fingerprint ---- */
+  var ANALYTICS_KEY='luna-analytics-counts-v1';
+  function readCounts(){try{var o=JSON.parse(lsGet(ANALYTICS_KEY)||'{}');return o&&typeof o==='object'?o:{}}catch(e){return{}}}
+  function track(event){
+    try{
+      if(!/^[a-z_]{3,40}$/.test(event))return;
+      var counts=readCounts(); counts[event]=(Number(counts[event])||0)+1;
+      lsSet(ANALYTICS_KEY,JSON.stringify(counts));
+      var payload=JSON.stringify({action:'analytics',event:event});
+      if(navigator.sendBeacon){
+        navigator.sendBeacon('/api/safety',new Blob([payload],{type:'application/json'}));
+      }else if(window.fetch){
+        fetch('/api/safety',{method:'POST',headers:{'Content-Type':'application/json'},body:payload,keepalive:true}).catch(function(){});
+      }
+    }catch(e){}
+  }
+  window.__lunaTrack=track;
+  window.__lunaAnalyticsTest={readCounts:readCounts,track:track};
+
+  /* ---- purge legacy connection tokens (features removed) ---- */
+  try{
+    [localStorage,sessionStorage].forEach(function(store){
+      var keys=[]; for(var i=0;i<store.length;i++)keys.push(store.key(i));
+      keys.forEach(function(k){
+        if(k&&/(gmail|calendar|youtube|spotify|roblox)/i.test(k))store.removeItem(k);
+      });
+    });
+  }catch(e){}
+
+  /* ---- Gen Z tone toggle in Settings (default normal) ---- */
+  function toneMode(){return lsGet('luna-tone-mode')==='genz'?'genz':'normal'}
+  function paintTone(){
+    var b=$('genzToneBtn'); if(!b)return;
+    var on=toneMode()==='genz';
+    b.setAttribute('aria-pressed',on?'true':'false');
+    var meta=b.querySelector('.btn-meta'); if(meta)meta.textContent=on?'On':'Off';
+  }
+  function addSettingsControls(){
+    var settings=document.querySelector('.clean-accordion[data-clean-section="settings"] .clean-body');
+    if(!settings||$('genzToneBtn'))return;
+    var label=document.createElement('div');label.className='clean-sublabel';label.textContent='Talk style';
+    var btn=document.createElement('button');btn.type='button';btn.className='side-btn';btn.id='genzToneBtn';
+    btn.setAttribute('aria-pressed','false');
+    btn.innerHTML='<span class="btn-label">Gen Z mode</span><span class="btn-meta">Off</span>';
+    btn.title='Off: normal funny human, light slang. On: full Gen Z friend energy.';
+    btn.addEventListener('click',function(){
+      lsSet('luna-tone-mode',toneMode()==='genz'?'normal':'genz');paintTone();track('tone_toggled');
+    });
+    var note=document.createElement('div');note.className='explode-note';
+    note.textContent='Default is normal and funny with light slang. Gen Z mode turns the full slang energy back on.';
+    var persona=settings.querySelector('.persona-switch');
+    if(persona&&persona.after){persona.after(label,btn,note)}else{settings.prepend(note);settings.prepend(btn);settings.prepend(label)}
+    paintTone();
+
+    var safetyLabel=document.createElement('div');safetyLabel.className='clean-sublabel';safetyLabel.textContent='Safety & account';
+    var reportBtn=document.createElement('button');reportBtn.type='button';reportBtn.className='side-btn';reportBtn.id='reportSafetyBtn';
+    reportBtn.innerHTML='<span class="btn-label">Report a reply</span><span class="btn-meta">Safety</span>';
+    reportBtn.addEventListener('click',function(){openReport(lastReplyText())});
+    var deleteBtn=document.createElement('button');deleteBtn.type='button';deleteBtn.className='side-btn danger';deleteBtn.id='deleteAccountBtn';
+    deleteBtn.innerHTML='<span class="btn-label">Delete account & data</span><span class="btn-meta">Request</span>';
+    deleteBtn.addEventListener('click',openDelete);
+    var privacy=settings.querySelector('.privacy-link');
+    if(privacy&&privacy.before){privacy.before(safetyLabel,reportBtn,deleteBtn)}
+    else settings.append(safetyLabel,reportBtn,deleteBtn);
+  }
+
+  /* ---- report reply ---- */
+  var reportTarget='';
+  function lastReplyText(){
+    try{if(window.__vexLastReply)return String(window.__vexLastReply.reply||window.__vexLastReply.text||'')}catch(e){}
+    var nodes=document.querySelectorAll('.msg.orbit');var last=nodes[nodes.length-1];
+    return last?String(last.innerText||last.textContent||'').slice(0,500):'';
+  }
+  function ensureModals(){
+    if($('explodeReportModal'))return;
+    var wrap=document.createElement('div');
+    wrap.innerHTML=
+    '<div class="explode-modal" id="explodeReportModal" hidden role="dialog" aria-modal="true" aria-labelledby="explodeReportTitle"><div class="explode-card">'+
+      '<h3 id="explodeReportTitle">Report this reply</h3><p class="explode-note">Tell us what was wrong. Reports help make Luna safer. Nothing is sent until you tap Send report.</p>'+
+      '<label for="reportCategory">Reason</label><select id="reportCategory"><option value="offensive">Offensive or harmful</option><option value="unsafe">Unsafe advice</option><option value="sexual">Sexual content</option><option value="hate">Hate or harassment</option><option value="inaccurate">Wrong or misleading</option><option value="other">Other</option></select>'+
+      '<label for="reportDetails">Details (optional)</label><textarea id="reportDetails" maxlength="600" placeholder="What happened?"></textarea>'+
+      '<label class="explode-check"><input type="checkbox" id="reportInclude" checked><span>Include the reported reply text (max 500 characters) so it can be reviewed.</span></label>'+
+      '<div class="explode-row"><button type="button" class="explode-btn" id="reportSend">Send report</button><button type="button" class="explode-btn" id="reportCancel">Cancel</button></div>'+
+      '<div class="explode-status" id="reportStatus" role="status" aria-live="polite"></div></div></div>'+
+    '<div class="explode-modal" id="explodeDeleteModal" hidden role="dialog" aria-modal="true" aria-labelledby="explodeDeleteTitle"><div class="explode-card">'+
+      '<h3 id="explodeDeleteTitle">Delete account & data</h3><p class="explode-note">This clears Luna data on this device, deletes your synced chats/memory rows if you are signed in, signs you out, and sends an account-deletion request for the login itself. This cannot be undone.</p>'+
+      '<label for="deleteEmail">Account email (optional, helps find the login)</label><input type="email" id="deleteEmail" autocomplete="email" placeholder="you@example.com">'+
+      '<label class="explode-check"><input type="checkbox" id="deleteConfirm"><span>I understand this deletes my Luna chats, memory and account request.</span></label>'+
+      '<div class="explode-row"><button type="button" class="explode-btn" id="deleteSend">Delete my data</button><button type="button" class="explode-btn" id="deleteCancel">Cancel</button></div>'+
+      '<div class="explode-status" id="deleteStatus" role="status" aria-live="polite"></div></div></div>';
+    document.body.appendChild(wrap);
+    $('reportCancel').addEventListener('click',function(){$('explodeReportModal').hidden=true});
+    $('deleteCancel').addEventListener('click',function(){$('explodeDeleteModal').hidden=true});
+    [$('explodeReportModal'),$('explodeDeleteModal')].forEach(function(m){
+      m.addEventListener('click',function(e){if(e.target===m)m.hidden=true});
+    });
+    $('reportSend').addEventListener('click',sendReport);
+    $('deleteSend').addEventListener('click',sendDelete);
+  }
+  function openReport(text){
+    ensureModals();reportTarget=String(text||'').slice(0,500);
+    $('reportStatus').textContent=reportTarget?'':'No reply selected yet — you can still describe the problem.';
+    $('explodeReportModal').hidden=false;track('report_opened');
+  }
+  async function postSafety(payload){
+    var res=await fetch('/api/safety',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)});
+    if(!res.ok)throw new Error('request failed');
+    return res.json().catch(function(){return{ok:true}});
+  }
+  async function sendReport(){
+    var status=$('reportStatus');status.textContent='Sending…';
+    var payload={action:'report',category:$('reportCategory').value,
+      details:$('reportDetails').value.slice(0,600),
+      reply:$('reportInclude').checked?reportTarget:''};
+    try{
+      await postSafety(payload);
+      try{var log=JSON.parse(lsGet('luna-reports-v1')||'[]');log.push({at:new Date().toISOString(),category:payload.category});lsSet('luna-reports-v1',JSON.stringify(log.slice(-30)))}catch(e){}
+      status.textContent='Report sent. Thank you — this helps keep Luna safe.';
+      track('report_sent');
+      setTimeout(function(){$('explodeReportModal').hidden=true},900);
+    }catch(e){status.textContent='Could not send right now. Check your connection and try again.'}
+  }
+  function openDelete(){ensureModals();$('deleteStatus').textContent='';$('explodeDeleteModal').hidden=false;track('delete_opened')}
+  async function sendDelete(){
+    var status=$('deleteStatus');
+    if(!$('deleteConfirm').checked){status.textContent='Tick the confirmation box first.';return}
+    status.textContent='Deleting…';
+    var email=$('deleteEmail').value.trim().slice(0,160);
+    var cloudNote='';
+    try{
+      if(typeof sb!=='undefined'&&sb&&typeof currentUser!=='undefined'&&currentUser){
+        if(!email)email=String(currentUser.email||'');
+        try{await sb.from('astra_chats').delete().eq('user_id',currentUser.id)}catch(e){}
+        try{await sb.from('astra_memory').delete().eq('user_id',currentUser.id)}catch(e){}
+        cloudNote=' Synced chats/memory deleted.';
+        try{await sb.auth.signOut()}catch(e){}
+      }
+    }catch(e){}
+    try{await postSafety({action:'account_deletion',email:email})}catch(e){}
+    try{
+      var keep={'luna-tone-mode':lsGet('luna-tone-mode')};
+      var keys=[];for(var i=0;i<localStorage.length;i++)keys.push(localStorage.key(i));
+      keys.forEach(function(k){if(k&&!/^luna-tone-mode$/.test(k))localStorage.removeItem(k)});
+      if(keep['luna-tone-mode'])lsSet('luna-tone-mode',keep['luna-tone-mode']);
+      sessionStorage.clear();
+    }catch(e){}
+    track('delete_completed');
+    status.textContent='Done.'+cloudNote+' Local data cleared and deletion requested. Reloading…';
+    setTimeout(function(){location.reload()},1200);
+  }
+
+  /* ---- report button + lie-share prompt on replies (DOM observer) ---- */
+  function enhanceReply(msg){
+    if(!msg||msg.dataset.explodeEnhanced)return;msg.dataset.explodeEnhanced='1';
+    try{
+      var row=msg.querySelector('.speak-row');
+      if(row&&!row.querySelector('.report-btn')){
+        var b=document.createElement('button');b.type='button';b.className='msg-action-btn report-btn';
+        b.textContent='Report';b.setAttribute('aria-label','Report this reply');
+        b.addEventListener('click',function(e){e.stopPropagation();openReport(String(msg.innerText||msg.textContent||'').slice(0,500))});
+        row.appendChild(b);
+      }
+      var badge=msg.querySelector('.badge');
+      var badgeText=badge?badge.textContent:'';
+      if(/NOT BUYING IT|CAUGHT YOU/.test(badgeText)&&!msg.querySelector('.lie-share-prompt')){
+        var prompt=document.createElement('div');prompt.className='lie-share-prompt';
+        var span=document.createElement('span');span.textContent='Caught. Want the share card?';
+        var share=document.createElement('button');share.type='button';share.textContent='Make share card';
+        share.addEventListener('click',function(e){e.stopPropagation();track('lie_share_clicked');var s=$('shareCardBtn');if(s)s.click()});
+        var dismiss=document.createElement('button');dismiss.type='button';dismiss.className='dismiss';dismiss.textContent='No thanks';
+        dismiss.addEventListener('click',function(e){e.stopPropagation();prompt.remove()});
+        prompt.append(span,share,dismiss);msg.appendChild(prompt);track('lie_share_shown');
+      }
+    }catch(e){}
+  }
+  function scanReplies(){document.querySelectorAll('.msg.orbit:not(.typing)').forEach(enhanceReply)}
+  try{
+    var wrapEl=$('wrap');
+    if(wrapEl&&window.MutationObserver){
+      new MutationObserver(function(){scanReplies()}).observe(wrapEl,{childList:true,subtree:true});
+    }
+  }catch(e){}
+
+  /* ---- 10-second onboarding: pick + one funny question ---- */
+  function initOnboarding(){
+    var chooser=$('characterChooser');if(!chooser)return;
+    var card=chooser.querySelector('.chooser-card');if(!card||$('onboardQuestion'))return;
+    var title=$('chooserTitle');if(title)title.textContent='Pick your honest friend';
+    var sub=card.querySelector('.chooser-sub');
+    if(sub)sub.textContent='Luna is the main character. Ezra is the alternate. Group means both reply. Pick one, then answer one question — ten seconds, no setup wall.';
+    var q=document.createElement('div');q.className='onboard-q';q.id='onboardQuestion';
+    q.innerHTML='<p>First question — be honest:</p>';
+    [['I studied all day (definitely)','I studied all day, definitely. No gaming at all.'],
+     ['I will start tomorrow','I will definitely start studying tomorrow.'],
+     ['Quiz me instead','Quiz me on something I should know.']
+    ].forEach(function(pair){
+      var b=document.createElement('button');b.type='button';b.className='explode-btn';b.textContent=pair[0];
+      b.addEventListener('click',function(){
+        lsSet('luna-onboarding-prompt',pair[1]);track('onboarding_question');
+        q.querySelectorAll('button').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false')});
+        var p=q.querySelector('p');if(p)p.textContent='Locked in. Now pick Luna, Ezra, or Group above.';
+      });
+      q.appendChild(b);
+    });
+    card.appendChild(q);
+    chooser.querySelectorAll('[data-choose]').forEach(function(b){
+      b.addEventListener('click',function(){track('onboarding_character')});
+    });
+  }
+  function maybeSendOnboarding(){
+    try{
+      var prompt=lsGet('luna-onboarding-prompt');
+      var chosen=lsGet('luna-ezra-character');
+      var chooser=$('characterChooser');
+      if(!prompt||!chosen||(chooser&&!chooser.hidden))return;
+      lsDel('luna-onboarding-prompt');
+      setTimeout(function(){try{if(typeof send==='function')send(prompt)}catch(e){}},700);
+    }catch(e){}
+  }
+
+  function init(){
+    ensureModals();addSettingsControls();initOnboarding();scanReplies();maybeSendOnboarding();
+    if(!lsGet('luna-explode-seen')){lsSet('luna-explode-seen','1');track('app_opened')}
+    /* Settings controls may be moved by the cleaner script after us. */
+    setTimeout(addSettingsControls,300);setTimeout(scanReplies,600);
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',init);else init();
 })();
 </script>
 
