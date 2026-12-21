@@ -1607,6 +1607,15 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
 .onboard-q .explode-btn{color:#fff;border-color:#444;margin:0 6px 8px 0}
 .report-btn{opacity:.82}
 </style>
+<style id="luna-simple-css">
+/* Simple: chats + Features + Settings only. No games/quests/reactions. */
+#funPanel,#funSoundBtn,#funGameBtn,#uniqueDuoBtn,#uniqueLieBtn,#uniqueCourtBtn,#uniqueRoastBtn,
+#memoryTimelineBtn,#shareCardBtn,#offlineBtn,#offlinePanel,#rateBtn,#ratingPanel,.persona-switch,
+.agent-details,#proactiveCard,.reaction-row,.lie-share-prompt,.today-details{display:none!important}
+#sidebar .brand p{display:none}
+.composer{border-radius:28px}
+.greet p{border:none;background:transparent}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Luna">
@@ -1689,12 +1698,6 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
     <button class="side-btn" id="memoryBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l2.5 2"/></svg><span class="btn-label">Luna's memory</span></button>
     <div class="memory-box" id="memoryBox"></div>
   </div>
-  <div class="side-section">
-    <details class="agent-details" open>
-      <summary class="side-label compact" style="cursor:pointer">Agent · goals &amp; reminders</summary>
-      <div class="agent-panel" id="agentPanel" aria-label="Goals, reminders and daily brief"></div>
-    </details>
-  </div>
   <div class="side-footer">
     <div class="side-label compact">Account</div>
     <div class="auth-box" id="authBox" hidden></div>
@@ -1706,11 +1709,6 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
       <button type="button" class="character-btn" data-character="luna" aria-pressed="true"><img src="/luna.png" alt=""><span>Luna</span><small>main · she/her</small></button>
       <button type="button" class="character-btn" data-character="ezra" aria-pressed="false"><img src="/ezra.png" alt=""><span>Ezra</span><small>alternate · he/him</small></button>
       <button type="button" class="character-btn" data-character="group" aria-pressed="false"><span class="duo-imgs"><img src="/luna.png" alt=""><img src="/ezra.png" alt=""></span><span>Group</span><small>Luna + Ezra · both reply</small></button>
-    </div>
-    <div class="persona-switch" role="group" aria-label="Persona mode">
-      <button type="button" class="persona-btn" data-persona="build" aria-pressed="false">Build</button>
-      <button type="button" class="persona-btn" data-persona="study" aria-pressed="false">Study</button>
-      <button type="button" class="persona-btn" data-persona="chill" aria-pressed="true">Chill</button>
     </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
@@ -1731,31 +1729,14 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
       </div>
       <div class="phase2-note">Saved on this device. Used by Listen, auto-speak and Luna Live. Voices come from your device/browser, so the list differs per phone.</div>
     </div>
-    <div class="side-label compact">Best AI</div>
 <button class="side-btn" id="deepResearchSide" aria-pressed="false"><span class="btn-label">Deep research</span><span class="btn-meta">Off</span></button>
 <div class="best-panel"><label for="projectFilter">Projects / folders</label><select id="projectFilter" aria-label="Filter chats by project"></select><div id="currentProject">Current chat: No project</div><input id="projectName" placeholder="New project name" aria-label="New project name"><div class="best-row"><button type="button" class="widget-btn" id="projectCreate">Create + assign</button><button type="button" class="widget-btn" id="projectAssign">Assign selected</button></div><div class="best-row" style="margin-top:6px"><button type="button" class="widget-btn" id="shareChatLink">Share chat link</button><button type="button" class="widget-btn" id="exportChatMd">Export MD</button><button type="button" class="widget-btn" id="exportChatJson">Export JSON</button></div><button type="button" class="widget-btn" id="shortcutsBtn" style="width:100%;margin-top:6px">Keyboard shortcuts (?)</button></div>
-<div class="side-label compact">Unique</div>
-    <div class="fun-panel" id="funPanel" aria-label="Daily fun, streak and quests"></div>
-    <button class="side-btn" id="funSoundBtn" aria-pressed="false"><span class="btn-label">Fun sounds</span><span class="btn-meta" id="funSoundMeta">Off</span></button>
-    <button class="side-btn" id="funGameBtn"><span class="btn-label">Mini game</span><span class="btn-meta">Surprise me</span></button>
-
-    <button class="side-btn" id="uniqueGroupBtn"><span class="btn-label">Group chat · Luna + Ezra</span><span class="btn-meta">Both reply</span></button>
-    <button class="side-btn" id="uniqueDuoBtn"><span class="btn-label">Duo mode here</span><span class="btn-meta">One answer, both voices</span></button>
-    <button class="side-btn" id="uniqueLieBtn"><span class="btn-label">Lie Detector game</span><span class="btn-meta">Interrogation</span></button>
-    <button class="side-btn" id="uniqueCourtBtn"><span class="btn-label">Excuse Court</span><span class="btn-meta">Verdict + sentence</span></button>
-    <button class="side-btn" id="uniqueRoastBtn"><span class="btn-label">Roast Battle · Luna vs Ezra</span><span class="btn-meta">You vote</span></button>
-    <button class="side-btn" id="memoryTimelineBtn"><span class="btn-label">Memory timeline</span><span class="btn-meta">Your story so far</span></button>
-<div class="side-label compact">More tools</div>
     <button class="side-btn" id="pushSetupBtn" aria-expanded="false" aria-controls="pushPanel"><span class="btn-label">Push notifications setup</span><span class="btn-meta" id="pushSetupMeta">Check status</span></button>
     <div class="all-panel" id="pushPanel" hidden aria-label="Push notifications setup and status"></div>
     <button class="side-btn" id="feedbackDashBtn" aria-expanded="false" aria-controls="feedbackPanel"><span class="btn-label">Feedback dashboard</span><span class="btn-meta">Ratings · thumbs</span></button>
     <div class="all-panel" id="feedbackPanel" hidden aria-label="Feedback dashboard"></div>
     <button class="side-btn" id="flashcardsBtn"><span class="btn-label">Flashcards</span><span class="btn-meta">From notes or chat</span></button>
-    <button class="side-btn" id="shareCardBtn"><span class="btn-label">Share card image</span><span class="btn-meta">Last reply · PNG</span></button>
-    <button class="side-btn" id="offlineBtn" aria-expanded="false" aria-controls="offlinePanel"><span class="btn-label">Offline mode</span><span class="btn-meta" id="offlineMeta">Queue</span></button>
     <div class="all-panel" id="offlinePanel" hidden aria-label="Offline mode and queued messages"></div>
-
-<div class="side-label compact">Tools</div>
     <button class="side-btn" id="liveBtnSide"><span class="live-dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none"></span><span class="btn-label">Luna Live</span><span class="btn-meta">Voice</span></button>
 
     <button class="side-btn" id="auditBtn" aria-expanded="false" aria-controls="auditPanel"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9Z"/><path d="m4 7.5 8 4.5 8-4.5M12 12v9"/></svg><span class="btn-label">Dependency audit</span><span class="btn-meta">npm · PyPI</span></button>
@@ -1832,10 +1813,10 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
       <p>Ask anything. Get a clear, honest answer — no filler, no hedging.</p>
     </div>
     <div class="chips" id="chips">
-      <button class="chip">Catch me if I'm lying</button>
-      <button class="chip">Daily brief</button>
-      <button class="chip">Lie detector game — interrogate me</button>
+      <button class="chip">Help me study this topic</button>
+      <button class="chip">Make flashcards from my notes</button>
       <button class="chip">Draw me a galaxy shard</button>
+      <button class="chip">Write a document for me</button>
     </div>
     <div class="proactive-card" id="proactiveCard" hidden aria-label="Luna suggestions"></div>
   </div></div>
@@ -2288,7 +2269,7 @@ function localAgentReply(userText, reply, followUps){
   input.value=''; save(); renderChatList(); updateSendState(false);
   return msg;
 }
-function handleLocalAgentIntent(text){
+function handleLocalAgentIntent(text){ return null;
   const goal = parseGoalText(text);
   if(goal){
     addGoal(goal.title);
@@ -2469,7 +2450,7 @@ function proactiveSuggestions(){
   const seen=new Set();
   return out.filter(o=>{ const k=o.label.toLowerCase(); if(seen.has(k))return false; seen.add(k); return true; }).slice(0,3);
 }
-function renderProactiveCard(){
+function renderProactiveCard(){ return;
   const card=document.getElementById('proactiveCard'); if(!card) return;
   const today=new Date().toDateString();
   if(agentState.proactive===false || agentState.dismissedDate===today ||
@@ -4198,19 +4179,12 @@ function cleanUniqueClient(m){
   if(m.roast&&(t(m.roast.luna,900)||t(m.roast.ezra,900))) out.roast={luna:t(m.roast.luna,900),ezra:t(m.roast.ezra,900),
     winner:/ezra/i.test(String(m.roast.winner||''))?'Ezra':'Luna',score:t(m.roast.score,20),
     vote:(m.roast.vote==='Luna'||m.roast.vote==='Ezra')?m.roast.vote:''};
-  out.uniqueMode=['duo','lie-detector','excuse-court','roast-battle'].includes(m.uniqueMode)?m.uniqueMode:
-    out.duo?'duo':out.game?'lie-detector':out.court?'excuse-court':out.roast?'roast-battle':'';
+  out.game=null; out.court=null; out.roast=null;
+  out.uniqueMode=out.duo?'duo':'';
   return out;
 }
 function detectUniqueClient(text){
-  if(pendingUniqueMode) return pendingUniqueMode;
-  if(vexCharacter==='group') return 'duo';
-  const t=String(text||'');
-  if(/\b(roast battle|luna vs\.? ezra|ezra vs\.? luna|roast each other)\b/i.test(t)) return 'roast-battle';
-  if(/\b(excuse court|put (my|this) excuse on trial|judge my excuse)\b/i.test(t)) return 'excuse-court';
-  if(/\b(lie detector|interrogate me|catch me lying game)\b/i.test(t)) return 'lie-detector';
-  if(/\b(duo mode|group chat|both (of you )?(answer|reply|talk)|luna and ezra both)\b/i.test(t)) return 'duo';
-  return '';
+  return vexCharacter==='group' ? 'duo' : '';
 }
 function duoRow(who,text){
   const row=document.createElement('div'); row.className='duo-row '+(who==='Luna'?'luna':'ezra');
@@ -4307,11 +4281,6 @@ function openMemoryTimeline(){
 }
 (function initUniqueTools(){
   const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
-  on('uniqueGroupBtn',()=>switchCharacter('group'));
-  on('uniqueDuoBtn',()=>{pendingUniqueMode='duo';input.value='Duo mode: both of you answer — ';closeSidebar();input.focus();});
-  on('uniqueLieBtn',()=>{closeSidebar();sendUnique('lie-detector','Lie detector game — interrogate me');});
-  on('uniqueCourtBtn',()=>{pendingUniqueMode='excuse-court';input.value='Excuse court: ';closeSidebar();input.focus();});
-  on('uniqueRoastBtn',()=>{closeSidebar();sendUnique('roast-battle','Roast battle: Luna vs Ezra — who is the better AI?');});
   on('memoryTimelineBtn',()=>{closeSidebar();openMemoryTimeline();});
   on('timelineClose',()=>{document.getElementById('memoryTimeline').hidden=true;});
   const modal=document.getElementById('memoryTimeline');
@@ -4368,7 +4337,7 @@ function funDailyIndex(){ const t=funToday(); let h=0;
   for(const ch of t+vexCharacter) h=(h*31+ch.charCodeAt(0))>>>0; return h%FUN_CHALLENGES.length; }
 function funQuestsToday(){ const i=funDailyIndex();
   return [FUN_QUESTS[0],FUN_QUESTS[1+(i%4)],FUN_QUESTS[5]]; }
-function funCompleteQuest(id){ const f=readFun(); const t=funToday();
+function funCompleteQuest(id){ return; const f=readFun(); const t=funToday();
   f.quests[t]=Array.isArray(f.quests[t])?f.quests[t]:[];
   if(!f.quests[t].includes(id)){ f.quests[t].push(id); saveFun(f); renderFun();
     if(f.quests[t].length>=3){ funConfetti(); funSound('level');
@@ -4396,7 +4365,7 @@ function funTypingLine(){ const lines=vexCharacter==='ezra'
   :vexCharacter==='group'?['Luna + Ezra are conferring','Both of them saw that']
   :['Luna is reading the vibe','Luna is checking that story','Luna is side-eyeing your excuse'];
   return lines[Math.floor(Math.random()*lines.length)]; }
-function makeReactionRow(r){ if(!r||!r.id) return null;
+function makeReactionRow(r){ return null; if(!r||!r.id) return null;
   const row=document.createElement('div'); row.className='reaction-row';
   row.setAttribute('aria-label','React to this reply');
   for(const emoji of ['\u2764\uFE0F','\uD83D\uDE2D','\uD83D\uDD25','\uD83D\uDC80','\u2728']){
@@ -4410,7 +4379,7 @@ function makeReactionRow(r){ if(!r||!r.id) return null;
       paint(); funSound('quest'); funCompleteQuest('react'); });
     row.appendChild(b); }
   return row; }
-function funOnSend(text){ const f=readFun(); const t=funToday();
+function funOnSend(text){ return; const f=readFun(); const t=funToday();
   if(!f.days.includes(t)){ f.days.push(t); f.days=f.days.slice(-60); saveFun(f); }
   renderFun(); funCompleteQuest('chat');
   const low=String(text||'').toLowerCase();
@@ -4423,7 +4392,7 @@ function funOnSend(text){ const f=readFun(); const t=funToday();
     funCompleteQuest('game');
   if(/\b(my goal is|remind me|daily brief|plan my day)\b/.test(low)) funCompleteQuest('goal');
   if(/\b(honestly|to be honest|i (did|studied|finished|helped|skipped|avoided|lied|forgot|messed up)|i'?m avoiding|my excuse)\b/.test(low)) funCompleteQuest('honest'); }
-function renderFun(){ const box=document.getElementById('funPanel'); if(!box) return;
+function renderFun(){ return; const box=document.getElementById('funPanel'); if(!box) return;
   const wasOpen=!!box.querySelector('.today-details[open]');
   const f=readFun(); const t=funToday(); const done=Array.isArray(f.quests[t])?f.quests[t]:[];
   const quests=funQuestsToday();
@@ -4463,15 +4432,11 @@ function renderFun(){ const box=document.getElementById('funPanel'); if(!box) re
   const meta=document.getElementById('funSoundMeta'); if(meta) meta.textContent=f.sound?'On':'Off';
   const sb=document.getElementById('funSoundBtn'); if(sb) sb.setAttribute('aria-pressed',f.sound?'true':'false'); }
 (function initFun(){ const on=(id,fn)=>{const el=document.getElementById(id);if(el)el.addEventListener('click',fn);};
-  on('funSoundBtn',()=>{ const f=readFun(); f.sound=!f.sound; saveFun(f); renderFun(); if(f.sound) funSound('quest'); });
-  on('funGameBtn',()=>{ closeSidebar(); funCompleteQuest('game');
-    send(FUN_GAMES[Math.floor(Math.random()*FUN_GAMES.length)]); });
-  renderFun();
   try{window.__lunaFunTest={readFun,funStreak,funDailyIndex,funQuestsToday,funTypingLine,makeReactionRow};}catch(e){} })();
 
 // ---- roadmap: persona modes, semantic recall, JS sandbox, tests ----
 let vexPersona = 'chill';
-try{ const p=localStorage.getItem('vex-persona'); if(['build','study','chill'].includes(p)) vexPersona=p; }catch(e){}
+try{ localStorage.removeItem('vex-persona'); }catch(e){} vexPersona='chill';
 function renderPersona(){
   document.querySelectorAll('.persona-btn').forEach(b=>{
     b.setAttribute('aria-pressed', b.dataset.persona===vexPersona ? 'true' : 'false');
@@ -6479,7 +6444,7 @@ async function send(text){
   document.getElementById('greet')?.remove(); document.getElementById('chips')?.remove();
   const sendChatId = activeId;
   const isFirstExchange = !history.length;
-  if(isFirstExchange && !active().titled) active().title = uniqueMode==='duo'&&vexCharacter==='group' ? 'Group Chat' : uniqueMode==='lie-detector' ? 'Lie Detector Game' : uniqueMode==='excuse-court' ? 'Excuse Court' : uniqueMode==='roast-battle' ? 'Roast Battle' : fileCtx ? 'File Analysis' : video ? 'Video Review' : pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
+  if(isFirstExchange && !active().titled) active().title = uniqueMode==='duo'&&vexCharacter==='group' ? 'Group Chat' : fileCtx ? 'File Analysis' : video ? 'Video Review' : pdf ? 'PDF Summary' : (img ? '📷 ' : '') + topicTitleFromText(text);
   addUser(text, img ? img.dataUrl : (video && video.frames[0] ? video.frames[0].dataUrl : null), video ? 'Video attached: '+video.name+' · '+Math.round(video.duration)+'s · '+video.frames.length+' frames reviewed' : pdf ? 'PDF attached: '+pdf.name+' · '+pdf.pages+' page'+(pdf.pages===1?'':'s') : fileCtx ? 'File attached: '+fileCtx.name+' · '+fileCtx.kind : null);
   // History stores a placeholder, never full base64 (localStorage would blow up).
   history.push({role:'user', text: fileCtx ? '[file] ' + text : video ? '[video] ' + text : pdf ? '[pdf] ' + text : img ? '[image] ' + text : text}); save(); renderChatList();
@@ -6571,7 +6536,7 @@ async function send(text){
   const checkingApps = [askGmail && 'Gmail', askCalendar && 'calendar', askSpotify && 'Spotify', askYouTube && 'YouTube', askRoblox && 'Roblox'].filter(Boolean);
   const checking = checkingApps.length ? 'Luna is checking your ' + checkingApps.join(' + ') : null;
   t.setAttribute('aria-label', checking || t.getAttribute('aria-label'));
-  t.innerHTML=(checking ? checking : uniqueMode==='duo' ? 'Luna + Ezra are replying' : uniqueMode==='roast-battle' ? 'Luna vs Ezra…' : uniqueMode==='excuse-court' ? 'Court is in session' : uniqueMode==='lie-detector' ? 'Lie detector running' : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : (typeof funTypingLine==='function'?funTypingLine():characterName()+' is thinking'))+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+  t.innerHTML=(checking ? checking : uniqueMode==='duo' ? 'Luna + Ezra are replying' : video ? 'Reviewing video' : pdf ? 'Reading PDF' : deepResearch ? 'Deep researching' : fileCtx ? 'Analysing file' : creating ? 'Creating image' : writing ? 'Writing' : (typeof funTypingLine==='function'?funTypingLine():characterName()+' is thinking'))+'<span class="typing-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
   const typingAvatar=document.createElement('img'); typingAvatar.className='vex-avatar typing-avatar';
   typingAvatar.src=characterAvatar(); typingAvatar.alt=''; typingAvatar.setAttribute('aria-hidden','true');
   t.prepend(typingAvatar);
@@ -8848,31 +8813,14 @@ document.addEventListener('keydown',e=>{
       body.appendChild(el);
     }
 
-    var play=accordion('play','Play');
-    var tools=accordion('tools','Tools');
-    var apps=accordion('apps','Apps');
+    var tools=accordion('tools','Features');
     var settings=accordion('settings','Settings');
 
-    moveIds(play.body,['funGameBtn','uniqueDuoBtn','uniqueLieBtn','uniqueCourtBtn','uniqueRoastBtn','uniqueGroupBtn']);
-
     moveIds(tools.body,['memoryBtn','memoryBox']);
-    var agent=sidebar.querySelector('.agent-details');
-    if(agent){ agent.open=false;
-      var agentSum=agent.querySelector('summary');
-      if(agentSum) agentSum.textContent='Goals & reminders';
-      move(tools.body,agent); }
     moveIds(tools.body,['deepResearchSide']);
-    move(tools.body,sidebar.querySelector('.best-panel'));
-    moveIds(tools.body,['memoryTimelineBtn','flashcardsBtn','shareCardBtn',
-      'feedbackDashBtn','feedbackPanel','offlineBtn','offlinePanel','liveBtnSide',
-      'auditBtn','auditPanel','studyBtn','studyPanel','rateBtn','ratingPanel']);
+    moveIds(tools.body,['flashcardsBtn','liveBtnSide','studyBtn','studyPanel']);
 
-    move(apps.body,$('appsBox'));
-
-    sublabel(settings.body,'Mode');
-    move(settings.body,sidebar.querySelector('.persona-switch'));
-    moveIds(settings.body,['themeBtn','autoSpeakBtn','idleFollowBtn','notificationsBtn',
-      'pushTestBtn','voiceStudioBtn','voiceStudioPanel','pushSetupBtn','pushPanel','funSoundBtn']);
+    moveIds(settings.body,['themeBtn','autoSpeakBtn','notificationsBtn','voiceStudioBtn','voiceStudioPanel']);
     sublabel(settings.body,'Luna');
     var privacy=sidebar.querySelector('.privacy-link');
     moveIds(settings.body,['shareBtn','aboutBtn','aboutBox']);
@@ -8883,7 +8831,7 @@ document.addEventListener('keydown',e=>{
     var leftovers=[];
     sidebar.querySelectorAll('.side-footer > *, .side-section > *').forEach(function(el){
       if(el.classList.contains('side-label')) return;
-      if(el.id==='authBox'||el.id==='installBtn'||el.id==='funPanel') return;
+      if(el.id==='authBox'||el.id==='installBtn') return;
       if(el.classList.contains('character-switch')) return;
       leftovers.push(el);
     });
@@ -8909,11 +8857,9 @@ document.addEventListener('keydown',e=>{
     var search=sidebar.querySelector('.chat-search');
     if(character && search) search.after(character);
     if(recentLabel && character) character.after(recentLabel);
-    var funPanel=$('funPanel');
-    if(funPanel && chatList) chatList.after(funPanel);
 
     /* Accordions, then Account + Install at the bottom. */
-    [play,tools,apps,settings].forEach(function(a){ sidebar.appendChild(a.details); });
+    [tools,settings].forEach(function(a){ sidebar.appendChild(a.details); });
     var account=document.createElement('div'); account.className='clean-account';
     var accountLabel=document.createElement('div');
     accountLabel.className='side-label compact'; accountLabel.textContent='Account';
@@ -8931,7 +8877,7 @@ document.addEventListener('keydown',e=>{
       var target=sidebar.querySelector('.clean-accordion[data-clean-section="'+remembered+'"]');
       if(target) target.open=true;
     }
-    try{ window.__lunaCleanerTest={sections:['play','tools','apps','settings']}; }catch(e){}
+    try{ window.__lunaCleanerTest={sections:['tools','settings']}; }catch(e){}
   }catch(e){ /* layout polish must never break chat */ }
 })();
 </script>
@@ -9108,17 +9054,6 @@ document.addEventListener('keydown',e=>{
         b.textContent='Report';b.setAttribute('aria-label','Report this reply');
         b.addEventListener('click',function(e){e.stopPropagation();openReport(String(msg.innerText||msg.textContent||'').slice(0,500))});
         row.appendChild(b);
-      }
-      var badge=msg.querySelector('.badge');
-      var badgeText=badge?badge.textContent:'';
-      if(/NOT BUYING IT|CAUGHT YOU/.test(badgeText)&&!msg.querySelector('.lie-share-prompt')){
-        var prompt=document.createElement('div');prompt.className='lie-share-prompt';
-        var span=document.createElement('span');span.textContent='Caught. Want the share card?';
-        var share=document.createElement('button');share.type='button';share.textContent='Make share card';
-        share.addEventListener('click',function(e){e.stopPropagation();track('lie_share_clicked');var s=$('shareCardBtn');if(s)s.click()});
-        var dismiss=document.createElement('button');dismiss.type='button';dismiss.className='dismiss';dismiss.textContent='No thanks';
-        dismiss.addEventListener('click',function(e){e.stopPropagation();prompt.remove()});
-        prompt.append(span,share,dismiss);msg.appendChild(prompt);track('lie_share_shown');
       }
     }catch(e){}
   }
