@@ -3,8 +3,8 @@
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v9';
-const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html'];
+const CACHE_VERSION = 'vex-v10';
+const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html','/luna.png','/ezra.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -34,7 +34,27 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return; // cross-origin: network
   if (url.pathname.startsWith('/api/')) { event.respondWith(fetch(request)); return; }
 
-  // Network-first for navigations AND shell assets; stale cache only offline.
+  // Static shell assets (icons, avatars, manifest): cache-first with a
+  // background refresh, so Luna opens instantly and fully offline.
+  // Navigations stay network-first below so deploys land immediately.
+  if (request.mode !== 'navigate' &&
+      /\.(?:png|jpe?g|webp|svg|ico|webmanifest|css|js)$/.test(url.pathname)) {
+    event.respondWith(
+      caches.match(request, { ignoreSearch: true }).then((cached) => {
+        const refresh = fetch(request).then((response) => {
+          if (response && response.ok) {
+            const copy = response.clone();
+            caches.open(CACHE_VERSION).then((cache) => cache.put(request, copy)).catch(() => {});
+          }
+          return response;
+        }).catch(() => cached);
+        return cached || refresh;
+      })
+    );
+    return;
+  }
+
+  // Network-first for navigations; cached shell is the offline fallback.
   event.respondWith(
     fetch(request)
       .then((response) => {

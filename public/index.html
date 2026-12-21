@@ -1236,6 +1236,57 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
 .timeline-modal[hidden]{display:none}.timeline-card{max-width:620px;width:100%;max-height:86dvh;overflow:auto;background:var(--panel,#171126);color:inherit;border:1px solid var(--line);border-radius:20px;padding:18px}
 .timeline-item{border-left:2px solid var(--accent);padding:6px 0 6px 14px;margin-left:6px}.timeline-item small{color:var(--mut)}
 </style>
+<style id="luna-all">
+/* ---- Luna All: push setup, feedback, flashcards, voice notes, share card, offline ---- */
+.all-panel{padding:12px;border:1px solid var(--line);border-radius:14px;margin:0 2px 10px;font-size:13px;line-height:1.55;background:var(--glass,var(--panel))}
+.all-panel[hidden]{display:none}
+.all-panel h3{margin:0 0 6px;font-size:14px}
+.all-panel .all-note{color:var(--mut);font-size:12px;line-height:1.5}
+.all-panel code{font-size:11.5px;word-break:break-all}
+.all-check{list-style:none;margin:8px 0;padding:0;display:grid;gap:5px}
+.all-check li{display:flex;gap:8px;align-items:flex-start}
+.all-check .ok{color:#4ade80}.all-check .bad{color:#f87171}.all-check .wait{color:#fbbf24}
+.all-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:9px}
+.all-btn{border:1px solid var(--line);background:var(--panel);color:inherit;border-radius:999px;padding:7px 12px;cursor:pointer;font:inherit;font-size:13px}
+.all-btn:hover:not(:disabled){border-color:var(--accent)}
+.all-btn:disabled{opacity:.45;cursor:not-allowed}
+.all-btn.primary{background:var(--accent,#7c3aed);color:#fff;border-color:transparent}
+.all-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:8px 0}
+.all-stat{border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center}
+.all-stat b{display:block;font-size:18px}
+.all-stat span{color:var(--mut);font-size:11px}
+.all-bars{display:grid;gap:3px;margin:6px 0}
+.all-bar{display:flex;align-items:center;gap:7px;font-size:12px}
+.all-bar .track{flex:1;height:8px;border-radius:99px;background:var(--line);overflow:hidden}
+.all-bar .fill{height:100%;background:linear-gradient(90deg,#ec4899,#8b5cf6)}
+.all-recent{display:grid;gap:6px;margin-top:8px;max-height:220px;overflow:auto}
+.all-recent-item{border-left:2px solid var(--accent);padding:4px 0 4px 10px}
+.all-recent-item small{color:var(--mut)}
+.all-modal{position:fixed;inset:0;z-index:220;display:grid;place-items:center;padding:14px;background:rgba(5,3,15,.74)}
+.all-modal[hidden]{display:none}
+.all-card{max-width:640px;width:100%;max-height:88dvh;overflow:auto;background:var(--panel,#171126);color:inherit;border:1px solid var(--line);border-radius:20px;padding:18px;box-sizing:border-box}
+.all-card h3{margin:0;font-size:17px}
+.all-card textarea{width:100%;box-sizing:border-box;min-height:110px;resize:vertical;border:1px solid var(--line);border-radius:12px;background:transparent;color:inherit;padding:10px;font:inherit;margin-top:8px}
+.flash-stage{margin-top:12px;border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line));border-radius:18px;padding:22px 18px;min-height:170px;display:grid;place-items:center;text-align:center;cursor:pointer;background:linear-gradient(160deg,rgba(219,39,119,.13),rgba(37,99,235,.13))}
+.flash-stage .flash-side{font-size:11px;letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.flash-stage .flash-text{font-size:19px;font-weight:650;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.flash-stage .flash-hint{color:var(--mut);font-size:12px}
+#shareCardPreview{width:100%;max-width:380px;display:block;margin:12px auto;border-radius:16px;border:1px solid var(--line)}
+#voiceNoteBar{max-width:760px;margin:0 auto 8px;padding:10px 12px;border:1px solid var(--accent);border-radius:16px;background:var(--glass,var(--panel));display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:13px}
+#voiceNoteBar[hidden]{display:none}
+#voiceNoteBar audio{max-width:100%;flex:1 1 220px}
+#voiceNoteBtn.recording{background:#7f1d1d;color:#fff;animation:pulse 1.2s ease-in-out infinite}
+.voice-note-player{margin-top:8px;display:grid;gap:4px}
+.voice-note-player audio{width:min(320px,100%)}
+.voice-note-player small{opacity:.75}
+#offlineBar{max-width:760px;margin:0 auto 8px;padding:9px 12px;border:1px solid #f59e0b;border-radius:16px;background:rgba(245,158,11,.14);font-size:13px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#offlineBar[hidden]{display:none}
+#offlineBar .all-row{margin-top:0;margin-left:auto}
+.msg.user.queued{opacity:.72;border:1px dashed #f59e0b}
+.queued-note{display:block;font-size:11.5px;opacity:.85;margin-top:4px}
+.all-toast{position:fixed;left:50%;transform:translateX(-50%);bottom:104px;z-index:300;max-width:min(520px,92vw);background:var(--panel);color:var(--ink);border:1px solid var(--accent);border-radius:14px;padding:11px 14px;box-shadow:0 16px 40px rgba(0,0,0,.3);font-size:14px}
+@media(prefers-reduced-motion:reduce){#voiceNoteBtn.recording{animation:none}}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Luna">
@@ -1374,6 +1425,16 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
     <button class="side-btn" id="uniqueCourtBtn"><span class="btn-label">Excuse Court</span><span class="btn-meta">Verdict + sentence</span></button>
     <button class="side-btn" id="uniqueRoastBtn"><span class="btn-label">Roast Battle · Luna vs Ezra</span><span class="btn-meta">You vote</span></button>
     <button class="side-btn" id="memoryTimelineBtn"><span class="btn-label">Memory timeline</span><span class="btn-meta">Your story so far</span></button>
+<div class="side-label compact">More tools</div>
+    <button class="side-btn" id="pushSetupBtn" aria-expanded="false" aria-controls="pushPanel"><span class="btn-label">Push notifications setup</span><span class="btn-meta" id="pushSetupMeta">Check status</span></button>
+    <div class="all-panel" id="pushPanel" hidden aria-label="Push notifications setup and status"></div>
+    <button class="side-btn" id="feedbackDashBtn" aria-expanded="false" aria-controls="feedbackPanel"><span class="btn-label">Feedback dashboard</span><span class="btn-meta">Ratings · thumbs</span></button>
+    <div class="all-panel" id="feedbackPanel" hidden aria-label="Feedback dashboard"></div>
+    <button class="side-btn" id="flashcardsBtn"><span class="btn-label">Flashcards</span><span class="btn-meta">From notes or chat</span></button>
+    <button class="side-btn" id="shareCardBtn"><span class="btn-label">Share card image</span><span class="btn-meta">Last reply · PNG</span></button>
+    <button class="side-btn" id="offlineBtn" aria-expanded="false" aria-controls="offlinePanel"><span class="btn-label">Offline mode</span><span class="btn-meta" id="offlineMeta">Queue</span></button>
+    <div class="all-panel" id="offlinePanel" hidden aria-label="Offline mode and queued messages"></div>
+
 <div class="side-label compact">Tools</div>
     <button class="side-btn" id="liveBtnSide"><span class="live-dot" aria-hidden="true" style="width:8px;height:8px;border-radius:50%;background:#ef4444;flex:none"></span><span class="btn-label">Luna Live</span><span class="btn-meta">Voice</span></button>
 
@@ -1472,12 +1533,15 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
     <span>Latest</span><span id="jumpLatestBadge" hidden aria-hidden="true"></span>
   </button>
 
-  <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div class="composer-wrap">
+  <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div id="offlineBar" hidden role="status" aria-live="polite"><span id="offlineBarText">You are offline.</span><span class="all-row"><button type="button" class="all-btn primary" id="offlineSendNow">Send queued</button><button type="button" class="all-btn" id="offlineClear">Clear queue</button></span></div>
+    <div id="voiceNoteBar" hidden role="status" aria-live="polite"><span id="voiceNoteStatus">Voice note</span><span class="all-row"><button type="button" class="all-btn primary" id="voiceNoteSend" disabled>Send voice note</button><button type="button" class="all-btn" id="voiceNoteDiscard">Discard</button></span></div>
+    <div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span id="attachLabel">Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
     <div class="best-toolbar"><button type="button" class="best-chip" id="deepResearchBtn" aria-pressed="false">Deep research</button><button type="button" class="best-chip" id="imageEditBtn" aria-pressed="false" hidden>Edit image</button></div><div class="composer">
     <button type="button" class="tool-btn" id="plusBtn" title="Add image, video, PDF, CSV, JSON, code or ZIP" aria-label="Add image, video, PDF, CSV, JSON, code or ZIP"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button>
     <input type="file" id="fileInput" accept="image/*,video/*,application/pdf,.pdf,.json,.txt,.csv,.zip,.md,.js,.ts,.jsx,.tsx,.py,.html,.css,.lua,.java,.c,.cpp,.cs,.rb,.go,.rs,.php,.sh,text/csv,application/zip" hidden>
     <input id="input" placeholder="Message Luna…" autocomplete="off">
+    <button type="button" class="tool-btn" id="voiceNoteBtn" title="Record a voice note" aria-label="Record a voice note"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
@@ -1524,6 +1588,50 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
     </div>
     <div id="livePace" style="font-size:12px;color:#b8b3cc" aria-live="polite"></div>
     <div style="font-size:12px;color:#b8b3cc">Voice stays in this chat. Each turn uses one normal Luna reply. Luna only gets transcript pacing (speed/pauses), not your actual voice or emotions.</div>
+  </div>
+</div>
+<div class="all-modal" id="flashcardsModal" hidden role="dialog" aria-modal="true" aria-labelledby="flashcardsTitle">
+  <div class="all-card">
+    <div class="unique-title"><h3 id="flashcardsTitle">Flashcards</h3><button type="button" class="all-btn" id="flashcardsClose">Close</button></div>
+    <p class="all-note">Paste notes, or pull them from this chat. Cards are made on this device — no quota spent. Formats that work best: <code>term: definition</code>, <code>Q: … / A: …</code>, headings with a line under them, or plain sentences. Decks stay separate for Luna, Ezra and Group.</p>
+    <textarea id="flashNotes" placeholder="Paste your notes here…&#10;&#10;Photosynthesis: how plants turn light into food&#10;Q: What do plants release?&#10;A: Oxygen" aria-label="Notes to turn into flashcards"></textarea>
+    <div class="all-row">
+      <button type="button" class="all-btn primary" id="flashMake">Make cards from notes</button>
+      <button type="button" class="all-btn" id="flashFromChat">From this chat</button>
+      <button type="button" class="all-btn" id="flashAskLuna">Ask Luna to write notes first</button>
+    </div>
+    <div id="flashStatus" class="all-note" role="status" aria-live="polite" style="margin-top:8px"></div>
+    <div class="flash-stage" id="flashStage" role="button" tabindex="0" aria-label="Flashcard. Tap or press Enter to flip.">
+      <div>
+        <div class="flash-side" id="flashSide">No deck yet</div>
+        <div class="flash-text" id="flashText">Make a deck and it shows up here.</div>
+        <div class="flash-hint" id="flashHint">Tap card to flip</div>
+      </div>
+    </div>
+    <div class="all-row">
+      <button type="button" class="all-btn" id="flashPrev">← Prev</button>
+      <button type="button" class="all-btn" id="flashFlip">Flip</button>
+      <button type="button" class="all-btn" id="flashNext">Next →</button>
+      <button type="button" class="all-btn" id="flashShuffle">Shuffle</button>
+      <button type="button" class="all-btn" id="flashKnow">I know this ✓</button>
+      <button type="button" class="all-btn" id="flashExport">Export TSV</button>
+      <button type="button" class="all-btn" id="flashClear">Delete deck</button>
+    </div>
+    <div id="flashProgress" class="all-note" style="margin-top:8px"></div>
+  </div>
+</div>
+<div class="all-modal" id="shareCardModal" hidden role="dialog" aria-modal="true" aria-labelledby="shareCardTitle">
+  <div class="all-card">
+    <div class="unique-title"><h3 id="shareCardTitle">Share card</h3><button type="button" class="all-btn" id="shareCardClose">Close</button></div>
+    <p class="all-note">A status-ready PNG of your last exchange. Check it before sharing — it shows exactly what is on the card, nothing else from your chats.</p>
+    <img id="shareCardPreview" alt="Preview of your Luna share card">
+    <div id="shareCardStatus" class="all-note" role="status" aria-live="polite"></div>
+    <div class="all-row">
+      <button type="button" class="all-btn primary" id="shareCardShare">Share image</button>
+      <button type="button" class="all-btn" id="shareCardDownload">Download PNG</button>
+      <button type="button" class="all-btn" id="shareCardCopy">Copy image</button>
+      <button type="button" class="all-btn" id="shareCardRegen">Remake card</button>
+    </div>
   </div>
 </div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -7143,6 +7251,1229 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Escape'){document.querySelector('.canvas-modal')?.remove();closeSidebar()}
 });
 document.addEventListener('click',e=>{if(e.target.id==='shortcutsBtn')alert('Luna shortcuts\n\nCtrl/Cmd+K — search chats\nCtrl/Cmd+Shift+O — new chat\n/ — message box\n? — this help\nEsc — close / cancel edit')});
+})();
+</script>
+
+<script id="luna-all-js">
+/* Luna All (2026-12-21): push setup UI, feedback dashboard, flashcards,
+   voice notes, shareable chat card, offline queue. Everything here is
+   fail-safe: if any piece throws, normal chat is untouched. No feature
+   here spends Gemini/Tavily quota by itself; "Ask Luna" buttons use one
+   normal reply, exactly like typing the message. Creator name is never
+   added by this module. */
+(function(){
+'use strict';
+/* ---------- pure helpers (unit-tested in Node) ---------- */
+function allCleanText(v,max){ return String(v==null?'':v).replace(/\s+/g,' ').trim().slice(0,max||500); }
+function allTruncateWords(text,max){
+  const t=String(text||'').replace(/\s+/g,' ').trim();
+  if(t.length<=max) return t;
+  const cut=t.slice(0,max);
+  const at=cut.lastIndexOf(' ');
+  return (at>max*0.5?cut.slice(0,at):cut).trim()+'…';
+}
+function allWrapWords(text,maxChars,maxLines){
+  const words=String(text||'').replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  const lines=[]; let line='';
+  for(const w of words){
+    if(!line){ line=w; continue; }
+    if((line+' '+w).length<=maxChars){ line+=' '+w; continue; }
+    lines.push(line); line=w;
+    if(maxLines&&lines.length>=maxLines) break;
+  }
+  if(line&&(!maxLines||lines.length<maxLines)) lines.push(line);
+  if(maxLines&&lines.length>maxLines) lines.length=maxLines;
+  return lines;
+}
+function feedbackStats(rows){
+  const clean=(Array.isArray(rows)?rows:[])
+    .map(r=>({rating:Math.round(Number(r&&r.rating)||0),
+      feedback:allCleanText(r&&r.feedback,1000),
+      at:(r&&(r.created_at||r.at))||null,
+      source:allCleanText(r&&r.source,40)}))
+    .filter(r=>r.rating>=1&&r.rating<=5);
+  const dist={1:0,2:0,3:0,4:0,5:0};
+  let sum=0;
+  for(const r of clean){ dist[r.rating]++; sum+=r.rating; }
+  return {count:clean.length,
+    average:clean.length?Math.round((sum/clean.length)*100)/100:0,
+    dist,
+    withText:clean.filter(r=>r.feedback).length,
+    recent:clean.slice().sort((a,b)=>String(b.at||'').localeCompare(String(a.at||''))).slice(0,20)};
+}
+function parseFlashcards(rawText){
+  const text=String(rawText||'').replace(/\r\n?/g,'\n').slice(0,60000);
+  const lines=text.split('\n');
+  const cards=[]; const seen=new Set();
+  function add(front,back){
+    front=allCleanText(String(front||'').replace(/^[#>*\-\s]+/,'').replace(/\*\*/g,''),220);
+    back=String(back||'').replace(/\*\*/g,'').trim().slice(0,700);
+    if(front.length<2||back.length<2) return;
+    const key=front.toLowerCase();
+    if(seen.has(key)) return;
+    seen.add(key);
+    if(cards.length<60) cards.push({front,back});
+  }
+  let pendingQ='', heading='';
+  for(let i=0;i<lines.length;i++){
+    let line=lines[i].trim();
+    if(!line) continue;
+    line=line.replace(/^[-*•]\s+/,'');
+    let m=line.match(/^(?:q|question)\s*[:.)-]\s*(.+)$/i);
+    if(m){ pendingQ=m[1]; continue; }
+    m=line.match(/^(?:a|answer)\s*[:.)-]\s*(.+)$/i);
+    if(m&&pendingQ){ add(pendingQ,m[1]); pendingQ=''; continue; }
+    m=line.match(/^#{1,4}\s+(.+)$/);
+    if(m){ heading=m[1].trim(); continue; }
+    m=line.match(/^\*\*([^*]{2,80})\*\*\s*[:\-—]?\s*(.{2,})$/);
+    if(m){ add(m[1],m[2]); heading=''; continue; }
+    m=line.match(/^([^:]{2,70})\s*::\s*(.{2,})$/);
+    if(m){ add(m[1],m[2]); heading=''; continue; }
+    m=line.match(/^([^:]{2,70}):\s+(.{2,})$/);
+    if(m&&!/^(https?|note|example|warning)$/i.test(m[1].trim())
+       &&!/[.!?]$/.test(m[1].trim())){ add(m[1],m[2]); heading=''; continue; }
+    m=line.match(/^([^-—]{2,60})\s+(?:—|–|-)\s+(.{2,})$/);
+    if(m&&!/[.!?]$/.test(m[1].trim())&&m[1].trim().split(/\s+/).length<=7){
+      add(m[1],m[2]); heading=''; continue;
+    }
+    if(heading&&line.length>=12){
+      add('Explain: '+heading,line); heading=''; continue;
+    }
+    /* Sentence fallback: "Photosynthesis is how plants…" -> Q/A. */
+    const sentences=line.match(/[^.!?]+[.!?]/g)||[];
+    for(const s of sentences){
+      const sm=s.trim().match(/^([A-Z][\w'’\- ]{1,48}?)\s+(is|are|means|was|were)\s+(.{8,})$/);
+      if(sm&&sm[1].trim().split(/\s+/).length<=6)
+        add('What '+(sm[2]==='are'||sm[2]==='were'?'are ':'is ')+sm[1].trim()+'?',s.trim());
+      if(cards.length>=60) break;
+    }
+  }
+  if(pendingQ) add(pendingQ,'(no answer in the notes — fill this in yourself)');
+  return cards;
+}
+function cleanOfflineQueue(raw){
+  const out=[]; const seen=new Set();
+  for(const q of (Array.isArray(raw)?raw:[])){
+    if(!q||typeof q!=='object') continue;
+    const text=String(q.text||'').trim().slice(0,2000);
+    const id=String(q.id||'').slice(0,60);
+    if(!text||!id||seen.has(id)) continue;
+    seen.add(id);
+    out.push({id,text,
+      character:['luna','ezra','group'].includes(q.character)?q.character:'luna',
+      chatId:String(q.chatId||'').slice(0,80),
+      queuedAt:Number(q.queuedAt)||Date.now()});
+    if(out.length>=20) break;
+  }
+  return out;
+}
+function pushStatusLines(s){
+  s=s||{};
+  const lines=[];
+  lines.push({state:s.supported?'ok':'bad',
+    text:s.supported?'This browser supports Web Push (service worker + PushManager).'
+      :'This browser does not support Web Push here.'});
+  if(s.needsInstall) lines.push({state:'bad',
+    text:'On iPhone/iPad, install Luna to the Home Screen first, then enable notifications inside the installed app.'});
+  lines.push({state:s.permission==='granted'?'ok':s.permission==='denied'?'bad':'wait',
+    text:'Notification permission: '+(s.permission||'unknown')+'.'});
+  lines.push({state:s.serverKnown?(s.serverConfigured?'ok':'bad'):'wait',
+    text:!s.serverKnown?'Server push status: could not check (offline?).'
+      :s.serverConfigured?'Server: VAPID keys are set — true push is configured.'
+      :'Server: VAPID keys are NOT set yet, so only local notifications work. This is the one remaining setup step (below).'});
+  if(s.serverKnown) lines.push({state:s.storeConfigured?'ok':'wait',
+    text:s.storeConfigured?'Server subscription store: configured.'
+      :'Server subscription store: optional, not configured — push still works via the subscription sent with each chat.'});
+  lines.push({state:s.subscribed?'ok':'wait',
+    text:s.subscribed?'This device has a push subscription.'
+      :'This device is not subscribed yet — enable notifications once VAPID is set.'});
+  return lines;
+}
+const ALL_TEST={parseFlashcards,feedbackStats,cleanOfflineQueue,pushStatusLines,allWrapWords,allTruncateWords};
+try{ window.__lunaAllTest=ALL_TEST; }catch(e){}
+if(typeof document==='undefined'||!document.getElementById) return;
+
+/* ---------- DOM helpers ---------- */
+const $=id=>document.getElementById(id);
+function el(tag,cls,text){
+  const n=document.createElement(tag);
+  if(cls)n.className=cls;
+  if(text!=null)n.textContent=text;
+  return n;
+}
+function allToast(text){
+  try{
+    document.querySelectorAll('.all-toast').forEach(t=>t.remove());
+    const t=el('div','all-toast',text);
+    t.setAttribute('role','status');
+    document.body.appendChild(t);
+    setTimeout(()=>{ try{t.remove();}catch(e){} },5200);
+  }catch(e){}
+}
+function downloadBlob(blob,name){
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+}
+async function copyText(text){
+  try{ await navigator.clipboard.writeText(text); return true; }catch(e){}
+  try{
+    const ta=document.createElement('textarea');
+    ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+    document.body.appendChild(ta); ta.select();
+    const ok=document.execCommand('copy'); ta.remove(); return !!ok;
+  }catch(e){ return false; }
+}
+function currentCharacter(){
+  try{ return vexCharacter; }catch(e){ return 'luna'; }
+}
+function closeSidebarSafe(){ try{ closeSidebar(); }catch(e){} }
+
+/* ---------- 1. Push setup UI / status ---------- */
+let pushStateCache=null;
+async function refreshPushPanel(){
+  const panel=$('pushPanel'); if(!panel) return;
+  panel.innerHTML='';
+  panel.appendChild(el('h3',null,'Push notifications'));
+  panel.appendChild(el('p','all-note','Checking…'));
+  let serverKnown=false,serverConfigured=false,storeConfigured=false;
+  try{
+    const ctl=('AbortController' in window)?new AbortController():null;
+    const timer=ctl?setTimeout(()=>ctl.abort(),6000):null;
+    const res=await fetch('/api/push',{headers:{'Accept':'application/json'},
+      signal:ctl?ctl.signal:undefined});
+    if(timer)clearTimeout(timer);
+    const data=await res.json();
+    serverKnown=true;
+    serverConfigured=!!(data&&data.configured);
+    storeConfigured=!!(data&&data.storeConfigured);
+  }catch(e){ /* offline: status stays "could not check" */ }
+  let subscribed=false;
+  try{
+    if('serviceWorker' in navigator){
+      const reg=await Promise.race([navigator.serviceWorker.ready,
+        new Promise(r=>setTimeout(()=>r(null),2500))]);
+      if(reg&&reg.pushManager)
+        subscribed=!!(await reg.pushManager.getSubscription());
+    }
+  }catch(e){}
+  let supported=false,needsInstall=false,permission='unsupported';
+  try{ supported=typeof pushSupported==='function'?pushSupported()
+      :('serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window); }catch(e){}
+  try{ needsInstall=typeof notificationNeedsInstall==='function'&&notificationNeedsInstall(); }catch(e){}
+  try{ permission=('Notification' in window)?Notification.permission:'unsupported'; }catch(e){}
+  const state={supported,needsInstall,permission,serverKnown,serverConfigured,storeConfigured,subscribed};
+  pushStateCache=state;
+  const meta=$('pushSetupMeta');
+  if(meta) meta.textContent=serverConfigured?(subscribed?'Push on':'Ready to enable')
+    :serverKnown?'VAPID setup needed':'Check status';
+  panel.innerHTML='';
+  panel.appendChild(el('h3',null,'Push notifications'));
+  const ul=el('ul','all-check');
+  for(const line of pushStatusLines(state)){
+    const li=el('li');
+    li.appendChild(el('span',line.state,line.state==='ok'?'✓':line.state==='bad'?'✕':'…'));
+    li.appendChild(el('span',null,line.text));
+    ul.appendChild(li);
+  }
+  panel.appendChild(ul);
+  if(serverKnown&&!serverConfigured){
+    const steps=el('div');
+    steps.appendChild(el('p','all-note',
+      'One-time setup (the app owner does this — keys never go in chat or code):'));
+    const ol=el('ol','all-note');
+    ol.style.paddingLeft='18px';
+    for(const step of [
+      'Generate a VAPID key pair once (generate-vapid.js in the project, or any VAPID generator).',
+      'In Vercel → project → Settings → Environment Variables (Production), add VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (secret, env only) and VAPID_SUBJECT = https://askvex.vercel.app.',
+      'Redeploy, then come back here: status should flip to configured.',
+      'Tap Enable notifications below, then Test push and background/close Luna within 5 seconds.'
+    ]){ const li=el('li',null,step); ol.appendChild(li); }
+    steps.appendChild(ol);
+    panel.appendChild(steps);
+  }
+  const row=el('div','all-row');
+  const refresh=el('button','all-btn','Refresh status'); refresh.type='button';
+  refresh.addEventListener('click',()=>refreshPushPanel());
+  const enable=el('button','all-btn primary','Enable notifications'); enable.type='button';
+  enable.addEventListener('click',async()=>{
+    try{
+      let enabled=true;
+      try{ enabled=notificationsEnabled; }catch(e){}
+      if(permission!=='granted'||!enabled){
+        const b=$('notificationsBtn'); if(b)b.click();
+      }else if(typeof ensurePushSubscription==='function'){
+        await ensurePushSubscription();
+      }
+    }catch(e){}
+    setTimeout(()=>refreshPushPanel(),900);
+  });
+  const test=el('button','all-btn','Test push (5s)'); test.type='button';
+  test.disabled=!subscribed;
+  test.title=subscribed?'Sends a real Web Push in 5 seconds — background or close Luna.'
+    :'Enable notifications first (and VAPID must be set on the server).';
+  test.addEventListener('click',()=>{
+    const b=$('pushTestBtn');
+    if(b&&!b.hidden){ b.click(); allToast('Test push sent — background or close Luna now.'); }
+    else allToast('No push subscription yet — enable notifications first.');
+  });
+  const copyBtn=el('button','all-btn','Copy setup checklist'); copyBtn.type='button';
+  copyBtn.addEventListener('click',async()=>{
+    const text=['Luna push setup checklist',
+      '1. Generate VAPID keys once (generate-vapid.js).',
+      '2. Vercel → Settings → Environment Variables (Production):',
+      '   VAPID_PUBLIC_KEY = <public key>',
+      '   VAPID_PRIVATE_KEY = <private key — secret, env only, never chat/code>',
+      '   VAPID_SUBJECT = https://askvex.vercel.app',
+      '3. Redeploy.',
+      '4. In Luna: sidebar → Push notifications setup → Refresh (should say configured).',
+      '5. Enable notifications → Test push → background/close Luna within 5s.'].join('\n');
+    allToast(await copyText(text)?'Checklist copied.':'Copy failed.');
+  });
+  row.append(refresh,enable,test,copyBtn);
+  panel.appendChild(row);
+  panel.appendChild(el('p','all-note',
+    'Local notifications (reply ready, study timer) already work without VAPID while Luna is open or recently backgrounded. True push is what reaches a fully closed app.'));
+}
+function initPushPanel(){
+  const btn=$('pushSetupBtn'),panel=$('pushPanel');
+  if(!btn||!panel)return;
+  btn.addEventListener('click',()=>{
+    const open=panel.hidden;
+    panel.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    if(open)refreshPushPanel();
+  });
+}
+
+/* ---------- 2. Feedback dashboard (local + Supabase, fail-safe) ---------- */
+const FEEDBACK_LOG_KEY='luna-feedback-log-v1';
+function loadFeedbackLog(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(FEEDBACK_LOG_KEY)||'[]');
+    return Array.isArray(raw)?raw.slice(-200):[];
+  }catch(e){ return []; }
+}
+function localFeedbackRows(){
+  const rows=loadFeedbackLog().map(r=>({rating:r.rating,feedback:r.feedback,
+    at:r.at,source:r.source||'this device'}));
+  if(!rows.length){
+    try{
+      const legacy=JSON.parse(localStorage.getItem('vex-rating')||'null');
+      if(legacy&&legacy.rating)rows.push({rating:legacy.rating,
+        feedback:legacy.feedback||'',at:legacy.updatedAt||null,source:'this device'});
+    }catch(e){}
+  }
+  return rows;
+}
+function hookRatingLog(){
+  const submit=$('ratingSubmit');
+  if(!submit)return;
+  submit.addEventListener('click',()=>{
+    try{
+      const filled=document.querySelectorAll('#ratingStars .rating-star.filled').length;
+      if(!filled)return;
+      const feedback=($('ratingFeedback')?$('ratingFeedback').value:'').trim().slice(0,1000);
+      const log=loadFeedbackLog();
+      const last=log[log.length-1];
+      if(last&&last.rating===filled&&last.feedback===feedback
+         &&Date.now()-new Date(last.at||0).getTime()<60000)return;
+      log.push({rating:filled,feedback,at:new Date().toISOString(),source:'this device'});
+      localStorage.setItem(FEEDBACK_LOG_KEY,JSON.stringify(log.slice(-200)));
+    }catch(e){}
+  });
+}
+function statsBlock(title,stats,extraNote){
+  const box=el('div');
+  box.appendChild(el('h3',null,title));
+  if(!stats.count){
+    box.appendChild(el('p','all-note','No ratings here yet.'));
+  }else{
+    const grid=el('div','all-stats');
+    for(const [value,label] of [[stats.average.toFixed(2)+'★','average'],
+        [String(stats.count),'ratings'],[String(stats.withText),'with comments']]){
+      const s=el('div','all-stat');
+      s.appendChild(el('b',null,value));
+      s.appendChild(el('span',null,label));
+      grid.appendChild(s);
+    }
+    box.appendChild(grid);
+    const bars=el('div','all-bars');
+    for(let star=5;star>=1;star--){
+      const row=el('div','all-bar');
+      row.appendChild(el('span',null,star+'★'));
+      const track=el('div','track');
+      const fill=el('div','fill');
+      fill.style.width=(stats.count?Math.round(stats.dist[star]/stats.count*100):0)+'%';
+      track.appendChild(fill);
+      row.appendChild(track);
+      row.appendChild(el('span',null,String(stats.dist[star])));
+      bars.appendChild(row);
+    }
+    box.appendChild(bars);
+    const recent=el('div','all-recent');
+    for(const r of stats.recent){
+      const item=el('div','all-recent-item');
+      item.appendChild(el('div',null,'★'.repeat(r.rating)+'☆'.repeat(5-r.rating)
+        +(r.feedback?' — '+r.feedback:' — (no comment)')));
+      item.appendChild(el('small',null,
+        [r.at?new Date(r.at).toLocaleString():'',r.source].filter(Boolean).join(' · ')));
+      recent.appendChild(item);
+    }
+    box.appendChild(recent);
+  }
+  if(extraNote)box.appendChild(el('p','all-note',extraNote));
+  return box;
+}
+async function refreshFeedbackPanel(){
+  const panel=$('feedbackPanel'); if(!panel)return;
+  panel.innerHTML='';
+  panel.appendChild(el('h3',null,'Feedback dashboard'));
+  const localRows=localFeedbackRows();
+  panel.appendChild(statsBlock('This device',feedbackStats(localRows)));
+  let up=0,down=0;
+  try{
+    const thumbs=JSON.parse(localStorage.getItem('vex-reply-feedback')||'{}');
+    for(const v of Object.values(thumbs||{})){ if(v==='up')up++; else if(v==='down')down++; }
+  }catch(e){}
+  panel.appendChild(el('p','all-note',
+    'Reply thumbs on this device: 👍 '+up+' · 👎 '+down+'.'));
+  const cloudBox=el('div');
+  cloudBox.appendChild(el('h3',null,'Cloud (Supabase)'));
+  cloudBox.appendChild(el('p','all-note','Checking…'));
+  panel.appendChild(cloudBox);
+  const row=el('div','all-row');
+  const refresh=el('button','all-btn','Refresh'); refresh.type='button';
+  refresh.addEventListener('click',()=>refreshFeedbackPanel());
+  const exp=el('button','all-btn','Export local JSON'); exp.type='button';
+  exp.addEventListener('click',()=>{
+    downloadBlob(new Blob([JSON.stringify(
+      {exportedAt:new Date().toISOString(),ratings:localRows,thumbs:{up,down}},
+      null,2)],{type:'application/json'}),'luna-feedback.json');
+  });
+  const copyBtn=el('button','all-btn','Copy summary'); copyBtn.type='button';
+  copyBtn.addEventListener('click',async()=>{
+    const s=feedbackStats(localRows);
+    const text='Luna feedback (this device): '+s.count+' rating(s), average '
+      +(s.count?s.average.toFixed(2):'—')+'/5, thumbs 👍 '+up+' 👎 '+down
+      +'\nTry Luna ✨ the AI that knows when you\'re lying — https://askvex.vercel.app';
+    allToast(await copyText(text)?'Summary copied.':'Copy failed.');
+  });
+  row.append(refresh,exp,copyBtn);
+  panel.appendChild(row);
+  /* Cloud read: fail-safe. RLS means a signed-in user reads only their
+     own rows; seeing every friend's feedback needs the Supabase
+     dashboard (Table Editor) or SQL — never a weaker public policy. */
+  try{
+    let client=null,user=null;
+    try{ client=sb; user=currentUser; }catch(e){}
+    if(!client||!user||!user.id){
+      cloudBox.innerHTML='';
+      cloudBox.appendChild(el('h3',null,'Cloud (Supabase)'));
+      cloudBox.appendChild(el('p','all-note',
+        'Sign in with Google to read your cloud feedback rows here. Guest ratings stay on the device (copy/email in Rate Luna).'));
+      return;
+    }
+    const {data,error}=await client.from('vex_feedback')
+      .select('rating,feedback,source,created_at')
+      .order('created_at',{ascending:false}).limit(100);
+    cloudBox.innerHTML='';
+    if(error)throw error;
+    cloudBox.appendChild(statsBlock('Cloud — your rows',feedbackStats(data||[]),
+      'Row Level Security: you only see your own rows here. To see every friend\'s feedback, open Supabase → Table Editor → vex_feedback (or run the summary SQL in vex_feedback.sql).'));
+  }catch(e){
+    cloudBox.innerHTML='';
+    cloudBox.appendChild(el('h3',null,'Cloud (Supabase)'));
+    cloudBox.appendChild(el('p','all-note',
+      'Could not read cloud feedback — the vex_feedback table may not be set up yet. Run vex_feedback.sql once in Supabase → SQL Editor, then refresh. Local feedback above is unaffected.'));
+  }
+}
+function initFeedbackPanel(){
+  const btn=$('feedbackDashBtn'),panel=$('feedbackPanel');
+  if(!btn||!panel)return;
+  hookRatingLog();
+  btn.addEventListener('click',()=>{
+    const open=panel.hidden;
+    panel.hidden=!open;
+    btn.setAttribute('aria-expanded',open?'true':'false');
+    if(open)refreshFeedbackPanel();
+  });
+}
+
+
+/* ---------- 3. Flashcards from notes / chat ---------- */
+function flashKey(){ return 'luna-flashcards-'+currentCharacter(); }
+let flashDeck={cards:[],index:0,flipped:false,known:[]};
+function loadFlashDeck(){
+  try{
+    const raw=JSON.parse(localStorage.getItem(flashKey())||'null');
+    if(raw&&Array.isArray(raw.cards)){
+      flashDeck={cards:raw.cards.filter(c=>c&&c.front&&c.back).slice(0,60),
+        index:Math.max(0,Math.min(Number(raw.index)||0,Math.max(0,raw.cards.length-1))),
+        flipped:false,
+        known:Array.isArray(raw.known)?raw.known.filter(Number.isInteger):[]};
+      return;
+    }
+  }catch(e){}
+  flashDeck={cards:[],index:0,flipped:false,known:[]};
+}
+function saveFlashDeck(){
+  try{ localStorage.setItem(flashKey(),JSON.stringify(
+    {cards:flashDeck.cards,index:flashDeck.index,known:flashDeck.known})); }catch(e){}
+}
+function paintFlash(){
+  const side=$('flashSide'),text=$('flashText'),hint=$('flashHint'),prog=$('flashProgress');
+  if(!side||!text)return;
+  const card=flashDeck.cards[flashDeck.index];
+  if(!card){
+    side.textContent='No deck yet';
+    text.textContent='Make a deck and it shows up here.';
+    if(hint)hint.textContent='Paste notes above, or pull them from this chat.';
+    if(prog)prog.textContent='';
+    return;
+  }
+  side.textContent=(flashDeck.flipped?'Answer':'Question')
+    +' · card '+(flashDeck.index+1)+' of '+flashDeck.cards.length
+    +(flashDeck.known.includes(flashDeck.index)?' · known ✓':'');
+  text.textContent=flashDeck.flipped?card.back:card.front;
+  if(hint)hint.textContent=flashDeck.flipped?'Tap to see the question again':'Tap card to flip';
+  if(prog)prog.textContent=flashDeck.known.length+' of '+flashDeck.cards.length
+    +' marked known · deck saved for '+currentCharacter()+' only';
+}
+function setFlashDeck(cards,sourceLabel){
+  const status=$('flashStatus');
+  if(!cards.length){
+    if(status)status.textContent='No cards found in that. Try “term: definition” lines, Q:/A: pairs, or fuller sentences — or ask Luna to write study notes first.';
+    return false;
+  }
+  flashDeck={cards,index:0,flipped:false,known:[]};
+  saveFlashDeck(); paintFlash();
+  if(status)status.textContent='Made '+cards.length+' card(s) from '+sourceLabel+'. Tap the card to flip.';
+  return true;
+}
+function chatNotesText(){
+  try{
+    const parts=[];
+    for(const m of (history||[])){
+      if(!m)continue;
+      if(m.document&&m.document.markdown)parts.push(m.document.markdown);
+      else if(m.role==='orbit'&&m.text)parts.push(String(m.text));
+    }
+    return parts.join('\n\n').slice(0,60000);
+  }catch(e){ return ''; }
+}
+function initFlashcards(){
+  const btn=$('flashcardsBtn'),modal=$('flashcardsModal');
+  if(!btn||!modal)return;
+  loadFlashDeck();
+  btn.addEventListener('click',()=>{
+    loadFlashDeck(); paintFlash();
+    modal.hidden=false; closeSidebarSafe();
+    const notes=$('flashNotes'); if(notes&&window.innerWidth>760)notes.focus();
+  });
+  $('flashcardsClose')?.addEventListener('click',()=>{ modal.hidden=true; });
+  modal.addEventListener('click',e=>{ if(e.target===modal)modal.hidden=true; });
+  $('flashMake')?.addEventListener('click',()=>{
+    const notes=$('flashNotes')?$('flashNotes').value:'';
+    if(!notes.trim()){
+      const s=$('flashStatus');
+      if(s)s.textContent='Paste some notes first — or use “From this chat”.';
+      return;
+    }
+    setFlashDeck(parseFlashcards(notes),'your notes');
+  });
+  $('flashFromChat')?.addEventListener('click',()=>{
+    const notes=chatNotesText();
+    if(!notes.trim()){
+      const s=$('flashStatus');
+      if(s)s.textContent='This chat has nothing to turn into cards yet. Ask Luna to teach you a topic first, then come back.';
+      return;
+    }
+    const notesEl=$('flashNotes'); if(notesEl)notesEl.value=notes.slice(0,8000);
+    setFlashDeck(parseFlashcards(notes),'this chat');
+  });
+  $('flashAskLuna')?.addEventListener('click',()=>{
+    const notes=$('flashNotes')?$('flashNotes').value.trim():'';
+    modal.hidden=true;
+    const prompt=notes
+      ?'Turn these notes into clean study notes I can revise from — headings, then “term: definition” lines. Teach me, do not just hand me finished homework answers. Notes:\n\n'+notes.slice(0,4000)
+      :'Write me clean study notes on a topic I choose next — ask me the topic first, then use headings and “term: definition” lines so I can turn them into flashcards.';
+    try{ send(prompt); }catch(e){}
+  });
+  const flip=()=>{ if(flashDeck.cards.length){ flashDeck.flipped=!flashDeck.flipped; paintFlash(); } };
+  $('flashStage')?.addEventListener('click',flip);
+  $('flashStage')?.addEventListener('keydown',e=>{
+    if(e.key==='Enter'||e.key===' '){ e.preventDefault(); flip(); }
+  });
+  $('flashFlip')?.addEventListener('click',flip);
+  $('flashNext')?.addEventListener('click',()=>{
+    if(flashDeck.cards.length){
+      flashDeck.index=(flashDeck.index+1)%flashDeck.cards.length;
+      flashDeck.flipped=false; saveFlashDeck(); paintFlash();
+    }
+  });
+  $('flashPrev')?.addEventListener('click',()=>{
+    if(flashDeck.cards.length){
+      flashDeck.index=(flashDeck.index-1+flashDeck.cards.length)%flashDeck.cards.length;
+      flashDeck.flipped=false; saveFlashDeck(); paintFlash();
+    }
+  });
+  $('flashShuffle')?.addEventListener('click',()=>{
+    for(let i=flashDeck.cards.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [flashDeck.cards[i],flashDeck.cards[j]]=[flashDeck.cards[j],flashDeck.cards[i]];
+    }
+    flashDeck.index=0; flashDeck.flipped=false; flashDeck.known=[];
+    saveFlashDeck(); paintFlash();
+  });
+  $('flashKnow')?.addEventListener('click',()=>{
+    if(!flashDeck.cards.length)return;
+    if(!flashDeck.known.includes(flashDeck.index))flashDeck.known.push(flashDeck.index);
+    saveFlashDeck();
+    const next=flashDeck.cards.findIndex((_,i)=>!flashDeck.known.includes(i));
+    if(next>=0){ flashDeck.index=next; flashDeck.flipped=false; }
+    paintFlash();
+    if(flashDeck.known.length>=flashDeck.cards.length)
+      allToast('Deck cleared. Honestly earned. 🔥');
+  });
+  $('flashExport')?.addEventListener('click',()=>{
+    if(!flashDeck.cards.length){ allToast('No deck to export yet.'); return; }
+    const tsv=flashDeck.cards.map(c=>
+      c.front.replace(/[\t\n]+/g,' ')+'\t'+c.back.replace(/[\t\n]+/g,' ')).join('\n');
+    downloadBlob(new Blob([tsv],{type:'text/tab-separated-values;charset=utf-8'}),
+      'luna-flashcards.tsv');
+  });
+  $('flashClear')?.addEventListener('click',()=>{
+    flashDeck={cards:[],index:0,flipped:false,known:[]};
+    try{ localStorage.removeItem(flashKey()); }catch(e){}
+    paintFlash();
+    const s=$('flashStatus'); if(s)s.textContent='Deck deleted for '+currentCharacter()+'.';
+  });
+}
+
+/* ---------- 5. Shareable chat card (canvas PNG) ---------- */
+let shareCardBlob=null;
+function lastExchange(){
+  try{
+    const msgs=(history||[]).filter(m=>m&&m.text);
+    let orbit=null,user=null;
+    for(let i=msgs.length-1;i>=0;i--){
+      if(!orbit&&msgs[i].role==='orbit'){ orbit=msgs[i]; continue; }
+      if(orbit&&msgs[i].role==='user'){ user=msgs[i]; break; }
+    }
+    if(!orbit&&msgs.length&&msgs[msgs.length-1].role==='user')user=msgs[msgs.length-1];
+    return {user:user?String(user.text).replace(/^\[(?:image|pdf|video|file)\]\s*/,''):'',
+      reply:orbit?String(orbit.reply||orbit.text||''):'',
+      badge:orbit?String(orbit.badge||''):'',
+      suspicion:orbit?Number(orbit.suspicion)||0:0};
+  }catch(e){ return {user:'',reply:'',badge:'',suspicion:0}; }
+}
+function loadCardImage(src){
+  return new Promise(resolve=>{
+    const img=new Image();
+    let done=false;
+    const finish=v=>{ if(!done){ done=true; resolve(v); } };
+    img.onload=()=>finish(img);
+    img.onerror=()=>finish(null);
+    setTimeout(()=>finish(null),2500); /* never hang the card on an avatar */
+    img.src=src;
+  });
+}
+function roundRectPath(ctx,x,y,w,h,r){
+  ctx.beginPath();
+  ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r); ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r); ctx.arcTo(x,y,x+w,y,r);
+  ctx.closePath();
+}
+async function makeShareCard(){
+  const status=$('shareCardStatus');
+  const preview=$('shareCardPreview');
+  const ex=lastExchange();
+  const character=currentCharacter();
+  const name=character==='ezra'?'Ezra':character==='group'?'Luna + Ezra':'Luna';
+  const userText=allTruncateWords(ex.user||'Say it straight.',240);
+  const replyText=allTruncateWords(ex.reply
+    ||'Honest, not polite. Ask me anything — I notice when your story does not add up.',560);
+  const W=1080,H=1350;
+  const canvas=document.createElement('canvas');
+  canvas.width=W; canvas.height=H;
+  const ctx=canvas.getContext('2d');
+  const grad=ctx.createLinearGradient(0,0,W,H);
+  grad.addColorStop(0,'#0b0618'); grad.addColorStop(.55,'#1b0f33'); grad.addColorStop(1,'#071426');
+  ctx.fillStyle=grad; ctx.fillRect(0,0,W,H);
+  /* deterministic starfield */
+  let seed=42;
+  const rand=()=>{ seed=(seed*1103515245+12345)%2147483648; return seed/2147483648; };
+  for(let i=0;i<170;i++){
+    ctx.globalAlpha=.25+rand()*.75;
+    ctx.fillStyle=rand()>.8?'#f0abfc':'#ffffff';
+    const r=rand()*2.4+.6;
+    ctx.beginPath(); ctx.arc(rand()*W,rand()*H,r,0,Math.PI*2); ctx.fill();
+  }
+  ctx.globalAlpha=1;
+  const glow=ctx.createRadialGradient(W*.78,H*.16,40,W*.78,H*.16,520);
+  glow.addColorStop(0,'rgba(219,39,119,.42)'); glow.addColorStop(1,'rgba(219,39,119,0)');
+  ctx.fillStyle=glow; ctx.fillRect(0,0,W,H);
+  const glow2=ctx.createRadialGradient(W*.14,H*.88,40,W*.14,H*.88,520);
+  glow2.addColorStop(0,'rgba(37,99,235,.38)'); glow2.addColorStop(1,'rgba(37,99,235,0)');
+  ctx.fillStyle=glow2; ctx.fillRect(0,0,W,H);
+  /* avatar(s) */
+  const avatarSrcs=character==='group'?['/luna.png','/ezra.png']
+    :[character==='ezra'?'/ezra.png':'/luna.png'];
+  let ax=72;
+  for(const src of avatarSrcs){
+    const img=await loadCardImage(src);
+    ctx.save();
+    ctx.beginPath(); ctx.arc(ax+62,140,62,0,Math.PI*2); ctx.closePath(); ctx.clip();
+    if(img)ctx.drawImage(img,ax,78,124,124);
+    else{ ctx.fillStyle='#7c3aed'; ctx.fillRect(ax,78,124,124); }
+    ctx.restore();
+    ctx.strokeStyle='rgba(240,171,252,.8)'; ctx.lineWidth=4;
+    ctx.beginPath(); ctx.arc(ax+62,140,62,0,Math.PI*2); ctx.stroke();
+    ax+=104;
+  }
+  ctx.fillStyle='#ffffff';
+  ctx.font='800 64px system-ui, sans-serif';
+  ctx.fillText(name,ax+24,132);
+  ctx.fillStyle='#c9c2e0';
+  ctx.font='500 34px system-ui, sans-serif';
+  ctx.fillText('Honest, not polite.',ax+26,182);
+  let y=292;
+  function bubble(label,text,fill,alignRight){
+    const maxChars=42;
+    const lines=allWrapWords(text,maxChars,7);
+    const boxH=64+lines.length*46+28;
+    const boxW=alignRight?780:880;
+    const boxX=alignRight?W-72-boxW:72;
+    ctx.fillStyle=fill;
+    roundRectPath(ctx,boxX,y,boxW,boxH,34); ctx.fill();
+    ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=2; ctx.stroke();
+    ctx.fillStyle='rgba(255,255,255,.72)';
+    ctx.font='700 26px system-ui, sans-serif';
+    ctx.fillText(label.toUpperCase(),boxX+36,y+46);
+    ctx.fillStyle='#ffffff';
+    ctx.font='500 38px system-ui, sans-serif';
+    lines.forEach((line,i)=>ctx.fillText(line,boxX+36,y+104+i*46));
+    y+=boxH+36;
+  }
+  bubble('You',userText,'rgba(255,255,255,.10)',true);
+  if(ex.badge){
+    const badgeText=ex.badge+(ex.badge!=='CHECKS OUT'?' · suspicion '+ex.suspicion+'%':'');
+    ctx.font='800 28px system-ui, sans-serif';
+    const bw=ctx.measureText(badgeText).width+56;
+    ctx.fillStyle=ex.badge==='CHECKS OUT'?'rgba(22,163,74,.85)'
+      :ex.badge==='CAUGHT YOU'?'rgba(220,38,38,.9)':'rgba(217,119,6,.9)';
+    roundRectPath(ctx,72,y,bw,54,27); ctx.fill();
+    ctx.fillStyle='#ffffff';
+    ctx.fillText(badgeText,100,y+37);
+    y+=86;
+  }
+  bubble(name,replyText,'rgba(124,58,237,.30)',false);
+  ctx.fillStyle='#ffffff';
+  ctx.font='800 44px system-ui, sans-serif';
+  const footerLines=allWrapWords('Try Luna ✨ the AI that knows when you\'re lying',34,2);
+  footerLines.forEach((line,i)=>ctx.fillText(line,72,H-168+i*54));
+  ctx.fillStyle='#f0abfc';
+  ctx.font='700 40px system-ui, sans-serif';
+  ctx.fillText('askvex.vercel.app',72,H-52);
+  shareCardBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
+  if(!shareCardBlob)throw new Error('canvas export failed');
+  if(preview){
+    if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+    const url=URL.createObjectURL(shareCardBlob);
+    preview.dataset.url=url; preview.src=url;
+  }
+  if(status)status.textContent=ex.reply
+    ?'Card ready from your last exchange.'
+    :'No reply in this chat yet, so this is a starter card. Chat first, then remake it.';
+  return shareCardBlob;
+}
+function initShareCard(){
+  const btn=$('shareCardBtn'),modal=$('shareCardModal');
+  if(!btn||!modal)return;
+  btn.addEventListener('click',async()=>{
+    modal.hidden=false; closeSidebarSafe();
+    try{ await makeShareCard(); }
+    catch(e){
+      const s=$('shareCardStatus');
+      if(s)s.textContent='Could not make the card in this browser. Screenshot the chat instead.';
+    }
+  });
+  $('shareCardClose')?.addEventListener('click',()=>{ modal.hidden=true; });
+  modal.addEventListener('click',e=>{ if(e.target===modal)modal.hidden=true; });
+  $('shareCardRegen')?.addEventListener('click',async()=>{
+    try{ await makeShareCard(); }catch(e){}
+  });
+  $('shareCardDownload')?.addEventListener('click',async()=>{
+    try{
+      const blob=shareCardBlob||await makeShareCard();
+      downloadBlob(blob,'luna-share-card.png');
+    }catch(e){ allToast('Download failed in this browser.'); }
+  });
+  $('shareCardShare')?.addEventListener('click',async()=>{
+    try{
+      const blob=shareCardBlob||await makeShareCard();
+      const file=new File([blob],'luna-share-card.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'Luna',
+          text:'Try Luna ✨ the AI that knows when you\'re lying — https://askvex.vercel.app'});
+      }else if(navigator.share){
+        await navigator.share({title:'Luna',
+          text:'Try Luna ✨ the AI that knows when you\'re lying',
+          url:'https://askvex.vercel.app'});
+        allToast('Image sharing is not supported here — download the PNG and post it.');
+      }else{
+        downloadBlob(blob,'luna-share-card.png');
+        allToast('Sharing is not supported here — PNG downloaded instead.');
+      }
+    }catch(e){ if(e&&e.name!=='AbortError')allToast('Share failed — download the PNG instead.'); }
+  });
+  $('shareCardCopy')?.addEventListener('click',async()=>{
+    try{
+      const blob=shareCardBlob||await makeShareCard();
+      if(!navigator.clipboard||typeof ClipboardItem==='undefined')
+        throw new Error('no image clipboard');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+      allToast('Card image copied.');
+    }catch(e){ allToast('Copying images is not supported here — download instead.'); }
+  });
+}
+
+
+/* ---------- 4. Voice notes (record / play / transcribe) ---------- */
+/* Audio stays on this device (IndexedDB). Luna receives the transcript
+   text only — she never hears the recording, and the UI says so.
+   Transcription uses the browser's speech recognition when available. */
+const VOICE_DB='luna-voice-notes';
+function voiceDb(){
+  return new Promise((resolve,reject)=>{
+    if(!('indexedDB' in window)){ reject(new Error('no indexedDB')); return; }
+    const req=indexedDB.open(VOICE_DB,1);
+    req.onupgradeneeded=()=>{
+      if(!req.result.objectStoreNames.contains('notes'))
+        req.result.createObjectStore('notes',{keyPath:'id'});
+    };
+    req.onsuccess=()=>resolve(req.result);
+    req.onerror=()=>reject(req.error||new Error('indexedDB failed'));
+  });
+}
+async function voiceNotePut(record){
+  const db=await voiceDb();
+  return new Promise((resolve,reject)=>{
+    const tx=db.transaction('notes','readwrite');
+    tx.objectStore('notes').put(record);
+    tx.oncomplete=()=>resolve(true);
+    tx.onerror=()=>reject(tx.error||new Error('save failed'));
+  });
+}
+async function voiceNoteGet(id){
+  const db=await voiceDb();
+  return new Promise((resolve,reject)=>{
+    const req=db.transaction('notes','readonly').objectStore('notes').get(id);
+    req.onsuccess=()=>resolve(req.result||null);
+    req.onerror=()=>reject(req.error||new Error('read failed'));
+  });
+}
+function injectVoicePlayers(){
+  try{
+    const wrapEl=$('wrap'); if(!wrapEl)return;
+    const bubbles=[...wrapEl.querySelectorAll('.msg.user:not(.queued)')];
+    const userMsgs=(history||[]).filter(m=>m&&m.role==='user');
+    bubbles.forEach((bubble,i)=>{
+      const msg=userMsgs[i];
+      if(!msg||!msg.voiceNoteId)return;
+      if(bubble.querySelector('.voice-note-player'))return;
+      const box=el('div','voice-note-player');
+      const label=el('small',null,'🎙 Voice note'
+        +(msg.voiceNoteSeconds?' · '+msg.voiceNoteSeconds+'s':'')
+        +' · audio stays on this device');
+      box.appendChild(label);
+      bubble.appendChild(box);
+      voiceNoteGet(msg.voiceNoteId).then(rec=>{
+        if(!rec||!rec.blob){
+          label.textContent='🎙 Voice note — audio is on the device it was recorded on.';
+          return;
+        }
+        const audio=document.createElement('audio');
+        audio.controls=true;
+        audio.preload='metadata';
+        audio.src=URL.createObjectURL(rec.blob);
+        box.appendChild(audio);
+      }).catch(()=>{
+        label.textContent='🎙 Voice note — audio could not be loaded on this device.';
+      });
+    });
+  }catch(e){}
+}
+function initVoiceNotes(){
+  const btn=$('voiceNoteBtn'),bar=$('voiceNoteBar');
+  if(!btn||!bar)return;
+  const status=$('voiceNoteStatus');
+  const supported=!!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia
+    &&typeof MediaRecorder!=='undefined');
+  if(!supported){
+    btn.title='Voice notes are not supported in this browser — try Chrome';
+    btn.addEventListener('click',()=>
+      allToast('Voice notes need a browser with microphone recording (try Chrome). Voice input dictation may still work.'));
+    return;
+  }
+  let recorder=null,stream=null,chunks=[],startedAt=0,timer=null,recognition=null;
+  let finalTranscript='',interimTranscript='',pendingNote=null,recording=false;
+  function setStatus(text){ if(status)status.textContent=text; }
+  function stopTracks(){
+    try{ if(stream)stream.getTracks().forEach(t=>t.stop()); }catch(e){}
+    stream=null;
+  }
+  function stopRecognition(){
+    try{ if(recognition)recognition.stop(); }catch(e){}
+    recognition=null;
+  }
+  function startRecognition(){
+    const Rec=window.SpeechRecognition||window.webkitSpeechRecognition;
+    if(!Rec)return false;
+    try{
+      recognition=new Rec();
+      recognition.lang=navigator.language||'en-US';
+      recognition.interimResults=true;
+      recognition.continuous=true;
+      recognition.onresult=e=>{
+        interimTranscript='';
+        for(let i=e.resultIndex;i<e.results.length;i++){
+          const part=e.results[i][0].transcript;
+          if(e.results[i].isFinal)finalTranscript+=part+' ';
+          else interimTranscript+=part;
+        }
+      };
+      recognition.onerror=()=>{};
+      recognition.onend=()=>{
+        /* Chrome ends recognition on pauses; restart while recording. */
+        if(recording){
+          try{ recognition.start(); }catch(e){}
+        }
+      };
+      recognition.start();
+      return true;
+    }catch(e){ recognition=null; return false; }
+  }
+  async function startRecording(){
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({audio:true});
+    }catch(e){
+      allToast('Microphone blocked — allow mic access to record a voice note.');
+      return;
+    }
+    chunks=[]; finalTranscript=''; interimTranscript=''; pendingNote=null;
+    const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4','audio/ogg']
+      .find(t=>{ try{ return MediaRecorder.isTypeSupported(t); }catch(e){ return false; } });
+    try{
+      recorder=mime?new MediaRecorder(stream,{mimeType:mime}):new MediaRecorder(stream);
+    }catch(e){
+      stopTracks();
+      allToast('Recording is not available in this browser.');
+      return;
+    }
+    recorder.ondataavailable=e=>{ if(e.data&&e.data.size)chunks.push(e.data); };
+    recorder.onstop=()=>{
+      recording=false;
+      btn.classList.remove('recording');
+      btn.setAttribute('aria-label','Record a voice note');
+      if(timer){ clearInterval(timer); timer=null; }
+      stopRecognition(); stopTracks();
+      const seconds=Math.max(1,Math.round((Date.now()-startedAt)/1000));
+      const blob=new Blob(chunks,{type:recorder.mimeType||'audio/webm'});
+      const transcript=(finalTranscript+' '+interimTranscript).replace(/\s+/g,' ').trim();
+      pendingNote={id:'vn'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+        blob,seconds,transcript,at:Date.now()};
+      bar.hidden=false;
+      setStatus('Voice note · '+seconds+'s'
+        +(transcript?' · transcript ready':' · no transcript in this browser')
+        +'. Luna reads the transcript; the audio stays on this device.');
+      const old=bar.querySelector('audio'); if(old)old.remove();
+      const audio=document.createElement('audio');
+      audio.controls=true; audio.src=URL.createObjectURL(blob);
+      bar.insertBefore(audio,bar.querySelector('.all-row'));
+      const sendBtnEl=$('voiceNoteSend');
+      if(sendBtnEl)sendBtnEl.disabled=false;
+    };
+    recording=true;
+    startedAt=Date.now();
+    btn.classList.add('recording');
+    btn.setAttribute('aria-label','Stop recording voice note');
+    bar.hidden=false;
+    const hasTranscript=startRecognition();
+    setStatus('Recording… 0s — tap the voice-note button again to stop.'
+      +(hasTranscript?' Transcribing as you speak.':' No live transcription in this browser.'));
+    timer=setInterval(()=>{
+      const s=Math.round((Date.now()-startedAt)/1000);
+      setStatus('Recording… '+s+'s — tap the voice-note button again to stop.');
+      if(s>=120&&recorder&&recorder.state!=='inactive')recorder.stop();
+    },500);
+    try{ recorder.start(); }catch(e){
+      recording=false; stopTracks(); stopRecognition();
+      allToast('Recording failed to start.');
+    }
+  }
+  btn.addEventListener('click',()=>{
+    if(recording&&recorder&&recorder.state!=='inactive'){ recorder.stop(); return; }
+    startRecording();
+  });
+  $('voiceNoteDiscard')?.addEventListener('click',()=>{
+    pendingNote=null; bar.hidden=true;
+    const audio=bar.querySelector('audio'); if(audio)audio.remove();
+  });
+  $('voiceNoteSend')?.addEventListener('click',async()=>{
+    if(!pendingNote)return;
+    const note=pendingNote; pendingNote=null;
+    bar.hidden=true;
+    const audio=bar.querySelector('audio'); if(audio)audio.remove();
+    try{ await voiceNotePut({id:note.id,blob:note.blob,seconds:note.seconds,at:note.at}); }
+    catch(e){ /* transcript still sends; player will say audio unavailable */ }
+    const text=note.transcript
+      ?'🎙 Voice note: '+note.transcript.slice(0,1800)
+      :'🎙 I sent a voice note ('+note.seconds+'s), but this browser could not transcribe it and you cannot hear the audio. Ask me to type the key point.';
+    let sent;
+    try{ sent=send(text); }catch(e){ return; }
+    /* Tag the user message send() just pushed, so the player survives
+       reloads. The id syncs; the audio itself never leaves the device. */
+    try{
+      const userMsgs=(history||[]).filter(m=>m&&m.role==='user');
+      const last=userMsgs[userMsgs.length-1];
+      if(last&&String(last.text||'').startsWith('🎙')){
+        last.voiceNoteId=note.id;
+        last.voiceNoteSeconds=note.seconds;
+        try{ save(); }catch(e){}
+      }
+    }catch(e){}
+    setTimeout(injectVoicePlayers,60);
+    if(sent&&typeof sent.then==='function')sent.then(()=>injectVoicePlayers()).catch(()=>{});
+  });
+  injectVoicePlayers();
+  try{
+    const wrapEl=$('wrap');
+    if(wrapEl&&typeof MutationObserver!=='undefined'){
+      let queued=false;
+      new MutationObserver(()=>{
+        if(queued)return; queued=true;
+        setTimeout(()=>{ queued=false; injectVoicePlayers(); },250);
+      }).observe(wrapEl,{childList:true});
+    }
+  }catch(e){}
+}
+
+/* ---------- 6. Offline mode: banner + send queue ---------- */
+/* The service worker caches the shell (see sw.js). Here: messages typed
+   while offline are queued on-device and sent, in order, when the
+   connection returns — only into the same character/chat they were
+   written in. Attachments and Live are not queued (they need the
+   network / a live mic), and local intents (goals, reminders) still
+   run offline exactly as before. */
+const OFFLINE_QUEUE_KEY='luna-offline-queue-v1';
+let offlineQueue=[];
+try{ offlineQueue=cleanOfflineQueue(JSON.parse(localStorage.getItem(OFFLINE_QUEUE_KEY)||'[]')); }
+catch(e){ offlineQueue=[]; }
+let drainingQueue=false;
+function saveOfflineQueue(){
+  try{ localStorage.setItem(OFFLINE_QUEUE_KEY,JSON.stringify(offlineQueue)); }catch(e){}
+  paintOffline();
+}
+function queueableOffline(text){
+  const t=String(text||'').trim();
+  if(!t||navigator.onLine)return false;
+  try{ if(liveActive)return false; }catch(e){}
+  try{ if(pendingImage||pendingPdf||pendingVideo||pendingDeps||pendingFile)return false; }catch(e){}
+  /* Local-only intents keep working offline; do not queue them. */
+  if(/\b(my goal is|remind me|daily brief|morning brief|brief me|plan my day|check my progress|dependency audit|audit my dependencies)\b/i.test(t))
+    return false;
+  return true;
+}
+function paintOffline(){
+  const bar=$('offlineBar'),meta=$('offlineMeta');
+  const mine=offlineQueue.filter(q=>q.character===currentCharacter());
+  if(meta)meta.textContent=navigator.onLine
+    ?(offlineQueue.length?offlineQueue.length+' queued':'Ready')
+    :'Offline'+(offlineQueue.length?' · '+offlineQueue.length+' queued':'');
+  if(bar){
+    const show=!navigator.onLine||offlineQueue.length>0;
+    bar.hidden=!show;
+    if(show){
+      const label=$('offlineBarText');
+      if(label)label.textContent=!navigator.onLine
+        ?'You are offline. Luna still opens from cache; messages you send are queued on this device.'
+          +(offlineQueue.length?' '+offlineQueue.length+' queued.':'')
+        :offlineQueue.length+' queued message(s) ready to send'
+          +(mine.length<offlineQueue.length?' (some belong to another character/chat — switch back to send those).':'.');
+      const sendNow=$('offlineSendNow');
+      if(sendNow)sendNow.disabled=!navigator.onLine||!mine.length||drainingQueue;
+    }
+  }
+  const panel=$('offlinePanel');
+  if(panel&&!panel.hidden)renderOfflinePanel();
+}
+function renderOfflinePanel(){
+  const panel=$('offlinePanel'); if(!panel)return;
+  panel.innerHTML='';
+  panel.appendChild(el('h3',null,'Offline mode'));
+  panel.appendChild(el('p','all-note',
+    'Status: '+(navigator.onLine?'online':'offline')
+    +'. The app shell (page, icons, avatars) is cached by the service worker, so Luna opens offline and your chats/memory on this device still load. Replies need the network — offline messages queue here and send in order when you are back, into the same character and chat. Attachments, Live voice and connected apps still need a connection.'));
+  if(!offlineQueue.length){
+    panel.appendChild(el('p','all-note','Queue is empty.'));
+  }else{
+    const list=el('div','all-recent');
+    for(const q of offlineQueue){
+      const item=el('div','all-recent-item');
+      item.appendChild(el('div',null,allTruncateWords(q.text,160)));
+      item.appendChild(el('small',null,q.character+' · queued '
+        +new Date(q.queuedAt).toLocaleTimeString()));
+      list.appendChild(item);
+    }
+    panel.appendChild(list);
+  }
+  const row=el('div','all-row');
+  const sendNow=el('button','all-btn primary','Send queued now'); sendNow.type='button';
+  sendNow.disabled=!navigator.onLine||drainingQueue;
+  sendNow.addEventListener('click',()=>drainOfflineQueue());
+  const clear=el('button','all-btn','Clear queue'); clear.type='button';
+  clear.disabled=!offlineQueue.length;
+  clear.addEventListener('click',()=>{
+    offlineQueue=[]; saveOfflineQueue();
+    document.querySelectorAll('.msg.user.queued').forEach(n=>n.remove());
+    allToast('Offline queue cleared.');
+  });
+  row.append(sendNow,clear);
+  panel.appendChild(row);
+}
+function queueOfflineMessage(text){
+  if(offlineQueue.length>=20){
+    allToast('Offline queue is full (20). Reconnect to send those first.');
+    return false;
+  }
+  let chatId='';
+  try{ chatId=activeId; }catch(e){}
+  const item={id:'q'+Date.now().toString(36)+Math.random().toString(36).slice(2,8),
+    text:String(text).trim().slice(0,2000),
+    character:currentCharacter(),chatId,queuedAt:Date.now()};
+  offlineQueue.push(item);
+  saveOfflineQueue();
+  try{
+    const wrapEl=$('wrap');
+    document.getElementById('greet')?.remove();
+    document.getElementById('chips')?.remove();
+    if(wrapEl){
+      const d=el('div','msg user queued');
+      d.dataset.queueId=item.id;
+      d.appendChild(el('span',null,item.text));
+      d.appendChild(el('span','queued-note','Queued · will send when you are back online'));
+      wrapEl.appendChild(d);
+      try{ scrollDown(true); }catch(e){}
+    }
+  }catch(e){}
+  allToast('Offline — message queued on this device.');
+  return true;
+}
+async function drainOfflineQueue(){
+  if(drainingQueue||!navigator.onLine)return;
+  const mine=offlineQueue.filter(q=>q.character===currentCharacter()
+    &&(!q.chatId||(()=>{ try{ return q.chatId===activeId; }catch(e){ return true; } })()));
+  if(!mine.length){ paintOffline(); return; }
+  drainingQueue=true; paintOffline();
+  try{
+    /* Cheap reachability ping (no quota): navigator.onLine can lie. */
+    try{
+      const ctl=('AbortController' in window)?new AbortController():null;
+      const timer=ctl?setTimeout(()=>ctl.abort(),5000):null;
+      const res=await fetch('/api/push',{headers:{'Accept':'application/json'},
+        signal:ctl?ctl.signal:undefined});
+      if(timer)clearTimeout(timer);
+      if(!res.ok)throw new Error('unreachable');
+    }catch(e){
+      allToast('Still cannot reach Luna — queue kept for later.');
+      return;
+    }
+    for(const item of mine){
+      if(!navigator.onLine)break;
+      offlineQueue=offlineQueue.filter(q=>q.id!==item.id);
+      saveOfflineQueue();
+      document.querySelectorAll('.msg.user.queued').forEach(n=>{
+        if(n.dataset.queueId===item.id)n.remove();
+      });
+      try{ await originalSend(item.text); }
+      catch(e){ /* send() reports its own errors in-chat */ }
+    }
+    if(!offlineQueue.length)allToast('Queued messages sent. Back online. 🔥');
+  }finally{
+    drainingQueue=false; paintOffline();
+  }
+}
+let originalSend=null;
+function initOffline(){
+  const btn=$('offlineBtn'),panel=$('offlinePanel');
+  if(btn&&panel){
+    btn.addEventListener('click',()=>{
+      const open=panel.hidden;
+      panel.hidden=!open;
+      btn.setAttribute('aria-expanded',open?'true':'false');
+      if(open)renderOfflinePanel();
+    });
+  }
+  $('offlineSendNow')?.addEventListener('click',()=>drainOfflineQueue());
+  $('offlineClear')?.addEventListener('click',()=>{
+    offlineQueue=[]; saveOfflineQueue();
+    document.querySelectorAll('.msg.user.queued').forEach(n=>n.remove());
+  });
+  /* Wrap send(): offline text messages queue instead of failing.
+     Everything else (online, attachments, Live, local intents)
+     goes through the original untouched. */
+  try{
+    if(typeof send==='function'&&!send.__lunaAllWrapped){
+      originalSend=send;
+      const wrapped=async function(text){
+        if(queueableOffline(text)){
+          queueOfflineMessage(text);
+          try{
+            const inputEl=$('input');
+            if(inputEl&&inputEl.value.trim()===String(text).trim()){
+              inputEl.value='';
+              try{ localStorage.setItem(workspaceKey('draft'),''); }catch(e){}
+              inputEl.dispatchEvent(new Event('input',{bubbles:true}));
+            }
+          }catch(e){}
+          return null;
+        }
+        return originalSend(text);
+      };
+      wrapped.__lunaAllWrapped=true;
+      send=wrapped;
+    }
+  }catch(e){ originalSend=null; }
+  if(!originalSend){
+    try{ originalSend=send; }catch(e){}
+  }
+  window.addEventListener('online',()=>{
+    paintOffline();
+    allToast('Back online.');
+    setTimeout(()=>drainOfflineQueue(),600);
+  });
+  window.addEventListener('offline',paintOffline);
+  paintOffline();
+  if(navigator.onLine&&offlineQueue.length)
+    setTimeout(()=>drainOfflineQueue(),1500);
+}
+
+/* ---------- init (each piece isolated) ---------- */
+for(const init of [initPushPanel,initFeedbackPanel,initFlashcards,
+    initShareCard,initVoiceNotes,initOffline]){
+  try{ init(); }catch(e){ /* one tool must never break chat */ }
+}
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    const f=$('flashcardsModal'); if(f)f.hidden=true;
+    const s=$('shareCardModal'); if(s)s.hidden=true;
+  }
+});
 })();
 </script>
 
