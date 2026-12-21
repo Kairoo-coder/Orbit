@@ -6,28 +6,28 @@
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
 <meta name="theme-color" content="#212121">
-<link rel="manifest" href="/manifest.webmanifest?v=orbit1">
-<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.webmanifest?v=hero1">
+<link rel="apple-touch-icon" sizes="180x180" href="/luna-hero-apple-touch.png">
 <meta name="application-name" content="Luna">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Luna">
-<link rel="icon" type="image/png" sizes="192x192" href="/luna-orbit-192.png">
-<link rel="icon" type="image/png" sizes="32x32" href="/luna-orbit-favicon-32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/luna-orbit-favicon-16.png">
+<link rel="icon" type="image/png" sizes="192x192" href="/luna-hero-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/luna-hero-favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/luna-hero-favicon-16.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Luna">
 <meta property="og:title" content="Luna — Honest, not polite.">
 <meta property="og:description" content="Try Luna ✨ the AI that knows when you're lying.">
 <meta property="og:url" content="https://askvex.vercel.app/">
-<meta property="og:image" content="https://askvex.vercel.app/og-luna-orbit.jpg?v=1">
+<meta property="og:image" content="https://askvex.vercel.app/og-luna-hero.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Luna — Honest, not polite.">
 <meta name="twitter:description" content="Try Luna ✨ the AI that knows when you're lying.">
-<meta name="twitter:image" content="https://askvex.vercel.app/og-luna-orbit.jpg?v=1">
+<meta name="twitter:image" content="https://askvex.vercel.app/og-luna-hero.jpg?v=1">
 <script>
 (function(){try{var t=localStorage.getItem('vex-theme');
 if(t!=='light'&&t!=='dark'){t='dark';}
@@ -1879,7 +1879,7 @@ html[data-theme] .splash-duo img.app-logo{width:88px;height:88px;border-radius:2
   <span class="splash-star" style="left:18%;top:38%;width:2px;height:2px;animation-delay:.7s"></span>
   <span class="splash-star" style="left:84%;top:66%;width:2px;height:2px;animation-delay:1.35s"></span>
   <div class="splash-inner">
-    <div class="duo-avatars splash-duo" aria-hidden="true"><img class="app-logo" src="/luna-logo.png" alt=""></div>
+    <div class="duo-avatars splash-duo" aria-hidden="true"><img class="app-logo" src="/luna-hero-logo.png" alt=""></div>
     <div class="splash-name duo-name" aria-hidden="true">Luna</div>
     <p class="splash-tagline">Honest answers, clearly stated.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
@@ -1933,7 +1933,7 @@ html[data-theme] .splash-duo img.app-logo{width:88px;height:88px;border-radius:2
 </script>
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
-    <div class="duo-avatars brand-duo" aria-hidden="true"><img class="app-logo" src="/luna-logo.png" alt=""></div>
+    <div class="duo-avatars brand-duo" aria-hidden="true"><img class="app-logo" src="/luna-hero-logo.png" alt=""></div>
     <div><h1>Luna</h1><p>Honest answers, clearly stated</p></div>
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
@@ -5131,8 +5131,8 @@ async function showVexNotification(title, body, tag, opts){
     if(!force && focused) return false; // bubble is already on screen
     const options = {
       body: String(body || '').replace(/\s+/g,' ').trim().slice(0,180),
-      icon: '/luna-orbit-192.png',
-      badge: '/luna-orbit-192.png',
+      icon: '/luna-hero-192.png',
+      badge: '/luna-hero-192.png',
       tag: String(tag || 'vex').slice(0,80),
       renotify: false,
       data: { url: '/' }
@@ -10016,7 +10016,7 @@ function settingsCard(){
  var body=document.querySelector('.clean-accordion[data-clean-section="settings"] .clean-body');
  if(!body||$('polishProfile'))return false;
  var card=document.createElement('div');card.className='polish-profile';card.id='polishProfile';
- card.innerHTML='<div class="polish-profile-top"><img src="/luna-logo.png" alt="">'+
+ card.innerHTML='<div class="polish-profile-top"><img src="/luna-hero-logo.png" alt="">'+
   '<div><b id="polishProfileName">Luna</b><small id="polishProfileSub">Honest, not polite</small></div>'+
   '<span class="polish-profile-sync" id="polishProfileSync">Local only</span></div>'+
   '<div class="polish-theme-label">Appearance</div><div class="polish-themes">'+
