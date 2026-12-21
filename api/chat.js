@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext, cleanUniqueMode, cleanUnique } = require("../lib/orbit");
+const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext, cleanUniqueMode, cleanUnique, cleanToneMode } = require("../lib/orbit");
 let pushLib = null;
 try { pushLib = require("../lib/push"); } catch (e) { /* push is optional; chat must never break */ }
 
@@ -131,6 +131,7 @@ function sanitizePersona(v) {
   const p = String(v || "").trim().toLowerCase();
   return ["build", "study", "chill"].includes(p) ? p : "chill";
 }
+function sanitizeToneMode(v) { return cleanToneMode(v); }
 // Past-chat recall snippets retrieved on-device; capped hard here too.
 function sanitizeRecallContext(list) {
   if (!Array.isArray(list)) return [];
@@ -182,7 +183,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, toneMode, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -202,8 +203,7 @@ module.exports = async (req, res) => {
         };
       }
       if (out.role === "orbit" && m.widget) {
-        const w = sanitizeWidget(m.widget);
-        if (w) out.widget = w;
+        out.widget = null; // Explode: widgets removed
       }
       out.extraMessages = [];
       if (out.role === "orbit") Object.assign(out, sanitizeUniqueFields(m));
@@ -253,18 +253,19 @@ module.exports = async (req, res) => {
       videoContext: safeVideo,
       live: live === true,
       persona: sanitizePersona(persona),
+      toneMode: sanitizeToneMode(toneMode),
       character: sanitizeCharacter(character),
       recallContext: sanitizeRecallContext(recallContext),
-      gmailContext: sanitizeGmailContext(gmailContext),
-      calendarContext: sanitizeCalendarContext(calendarContext),
-      gmailError: gmailError === true,
-      calendarError: calendarError === true,
-      spotifyContext: sanitizeSpotifyContext(spotifyContext),
-      youtubeContext: sanitizeYouTubeContext(youtubeContext),
-      robloxContext: sanitizeRobloxContext(robloxContext),
-      spotifyError: spotifyError === true,
-      youtubeError: youtubeError === true,
-      robloxError: robloxError === true,
+      gmailContext: null, // Explode: connections removed
+      calendarContext: null,
+      gmailError: false,
+      calendarError: false,
+      spotifyContext: null,
+      youtubeContext: null,
+      robloxContext: null,
+      spotifyError: false,
+      youtubeError: false,
+      robloxError: false,
       voiceTone: live === true ? sanitizeVoiceTone(voiceTone) : null,
       deepResearch: deepResearch === true,
       imageEdit: imageEdit === true,
@@ -296,6 +297,7 @@ module.exports = async (req, res) => {
       } catch (e) { /* push failure never breaks chat */ }
     }
     result.extraMessages = [];
+    result.widget = null; // Explode: widgets removed
     result.followUps = live === true ? [] : cleanFollowUps(result.followUps);
     { const u = cleanUnique(result, result.uniqueMode || sanitizeUniqueMode(uniqueMode) ||
         (sanitizeCharacter(character) === "group" ? "duo" : ""));
@@ -328,6 +330,7 @@ module.exports = async (req, res) => {
 module.exports.sanitizeGmailContext = sanitizeGmailContext;
 module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
 module.exports.sanitizePersona = sanitizePersona;
+module.exports.sanitizeToneMode = sanitizeToneMode;
 module.exports.sanitizeCharacter = sanitizeCharacter;
 module.exports.sanitizeRecallContext = sanitizeRecallContext;
 module.exports.sanitizeSpotifyContext = sanitizeSpotifyContext;
