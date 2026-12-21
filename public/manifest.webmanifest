@@ -2,13 +2,13 @@
   "id": "/",
   "name": "Luna",
   "short_name": "Luna",
-  "description": "Try Luna ✨ the AI that knows when you're lying",
+  "description": "Try Luna \u2728 the AI that knows when you're lying",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#050506",
-  "theme_color": "#050506",
+  "background_color": "#212121",
+  "theme_color": "#212121",
   "icons": [
     {
       "src": "/luna-icon-192.png",

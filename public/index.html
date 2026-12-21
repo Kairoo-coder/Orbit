@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
-<meta name="theme-color" content="#050506">
+<meta name="theme-color" content="#212121">
 <link rel="manifest" href="/manifest.webmanifest?v=luna3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="application-name" content="Luna">
@@ -32,7 +32,7 @@
 (function(){try{var t=localStorage.getItem('vex-theme');
 if(t!=='light'&&t!=='dark'){t='dark';}
 document.documentElement.dataset.theme=t;
-var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#050506':'#fafafa');
+var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#212121':'#ffffff');
 }catch(e){document.documentElement.dataset.theme='dark';}})();
 </script>
 <style>
@@ -1616,6 +1616,249 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
 .composer{border-radius:28px}
 .greet p{border:none;background:transparent}
 </style>
+
+<style id="luna-pro">
+/* Luna Professional Option A Monochrome: pure black & white, no gradients/glow/colour. Assistant plain text, user soft bubble, muted badge. */
+html[data-theme="dark"],html[data-theme="dark"][data-character="luna"],html[data-theme="dark"][data-character="ezra"],html[data-theme="dark"][data-character="group"]{
+  --bg:#212121;--panel:#2a2a2a;--panel2:#2f2f2f;--ink:#f5f5f5;--mut:#a3a3a3;
+  --line:#3a3a3a;--hover:#2a2a2a;--glass:#2a2a2a;--glass-line:#3a3a3a;--shadow:none;
+  --accent:#f5f5f5;--accent2:#a3a3a3;--violet:#f5f5f5;--pink:#f5f5f5;--sky:#a3a3a3;
+  --red:#f5f5f5;--red2:#a3a3a3;--user-bg:#303030;--user-ink:#f5f5f5;
+  --pro-side:#171717;--pro-card:#2a2a2a;--pro-invert:#f5f5f5;--pro-invert-ink:#0a0a0a;
+}
+html[data-theme="light"],html[data-theme="light"][data-character="luna"],html[data-theme="light"][data-character="ezra"],html[data-theme="light"][data-character="group"]{
+  --bg:#ffffff;--panel:#f7f7f7;--panel2:#f0f0f0;--ink:#0d0d0d;--mut:#6b6b6b;
+  --line:#e5e5e5;--hover:#f0f0f0;--glass:#f7f7f7;--glass-line:#e5e5e5;--shadow:none;
+  --accent:#0d0d0d;--accent2:#6b6b6b;--violet:#0d0d0d;--pink:#0d0d0d;--sky:#6b6b6b;
+  --red:#0d0d0d;--red2:#6b6b6b;--user-bg:#f0f0f0;--user-ink:#0d0d0d;
+  --pro-side:#f9f9f9;--pro-card:#f7f7f7;--pro-invert:#0d0d0d;--pro-invert-ink:#ffffff;
+}
+html[data-theme] body{background:var(--bg);color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.65;letter-spacing:0;-webkit-font-smoothing:antialiased}
+html[data-theme] main{background:var(--bg)}
+html[data-theme] main::before{display:none}
+html[data-theme] #chat{background:transparent}
+html[data-theme] ::selection{background:var(--pro-invert);color:var(--pro-invert-ink)}
+html[data-theme] a{color:var(--ink);text-decoration:underline;text-underline-offset:3px}
+html[data-theme] :focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+html[data-theme] .ui-icon{color:inherit}
+html[data-theme] #sidebar{width:280px;padding:16px 12px 12px;background:var(--pro-side);
+  border-right:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  overflow-y:auto;overflow-x:hidden;scrollbar-width:thin}
+html[data-theme] #sidebar .brand{display:flex;align-items:center;gap:10px;margin:2px 6px 18px}
+html[data-theme] #sidebar .brand h1{font-size:17px;font-weight:600;letter-spacing:-.01em;line-height:1.2}
+html[data-theme] #sidebar .brand p{display:block;font-size:12px;color:var(--mut);margin:1px 0 0}
+html[data-theme] #sidebar .brand-duo img,html[data-theme] .brand .logo{width:32px;height:32px;border-radius:50%;box-shadow:none;filter:none}
+html[data-theme] #sidebarCloseBtn{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:50%}
+html[data-theme] #newChat{width:100%;min-height:44px;border:0;border-radius:10px;cursor:pointer;font:inherit;
+  font-weight:500;font-size:14.5px;color:var(--pro-invert-ink);background:var(--pro-invert);
+  display:flex;align-items:center;gap:10px;padding:0 14px;box-shadow:none;margin-bottom:14px}
+html[data-theme] #newChat:hover{filter:none;opacity:.88}
+html[data-theme] #sidebar .chat-search{border:1px solid var(--line);background:var(--pro-card);border-radius:10px;
+  min-height:42px;margin:0 0 14px;box-shadow:none}
+html[data-theme] #sidebar .chat-search input{background:transparent;color:var(--ink);font:inherit;font-size:14px}
+html[data-theme] #sidebar .chat-search input::placeholder{color:var(--mut)}
+html[data-theme] #sidebar .character-switch{display:flex;gap:2px;margin:0 0 16px;padding:3px;
+  border:1px solid var(--line);border-radius:10px;background:var(--pro-card)}
+html[data-theme] #sidebar .character-btn{flex:1;display:flex;align-items:center;justify-content:center;gap:6px;
+  min-height:38px;padding:5px 4px;border:0;border-radius:8px;background:transparent;
+  box-shadow:none;color:var(--mut);font:inherit;cursor:pointer}
+html[data-theme] #sidebar .character-btn img{width:20px;height:20px;border-radius:50%}
+html[data-theme] #sidebar .character-btn .duo-imgs img{width:18px;height:18px;margin:0 -3px}
+html[data-theme] #sidebar .character-btn span{font-size:13.5px;font-weight:500}
+html[data-theme] #sidebar .character-btn small{display:none}
+html[data-theme] #sidebar .character-btn[aria-pressed="true"]{background:var(--pro-invert);color:var(--pro-invert-ink);box-shadow:none}
+html[data-theme] #sidebar .side-label{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);
+  font-weight:600;margin:14px 8px 6px}
+html[data-theme] #sidebar .chat-meta{font-size:12px;color:var(--mut);margin:0 8px 4px}
+html[data-theme] #sidebar .show-chats{color:var(--mut);background:none;border:0;font:inherit;font-size:12px;cursor:pointer}
+html[data-theme] #sidebar .show-chats:hover{color:var(--ink)}
+html[data-theme] #sidebar .chat-item{display:flex;align-items:center;gap:8px;min-height:42px;margin:1px 0;
+  padding:8px 10px;border-radius:10px;border:0;background:transparent;box-shadow:none;color:var(--ink)}
+html[data-theme] #sidebar .chat-item:hover{background:var(--hover);transform:none}
+html[data-theme] #sidebar .chat-item.active{background:var(--pro-card);box-shadow:none}
+html[data-theme] #sidebar .chat-item .title{font-size:14px;font-weight:400}
+html[data-theme] #sidebar .chat-item.active .title{font-weight:500}
+html[data-theme] #sidebar .chat-item .chat-date{font-size:11.5px;color:var(--mut)}
+html[data-theme] #sidebar .chat-item .del{color:var(--mut);background:none;border:0;cursor:pointer}
+html[data-theme] .clean-accordion{border-top:1px solid var(--line)}
+html[data-theme] .clean-accordion>summary{min-height:46px;font-size:14px;font-weight:500;color:var(--ink);padding:0 8px;gap:10px}
+html[data-theme] .clean-accordion>summary .ui-icon{width:18px;height:18px;color:var(--mut)}
+html[data-theme] .clean-accordion>summary .clean-chev{color:var(--mut);font-size:17px}
+html[data-theme] .clean-body{padding:2px 0 12px}
+html[data-theme] .clean-body .side-btn,html[data-theme] #sidebar .side-btn{width:100%;min-height:40px;border-radius:10px;background:transparent;
+  border:0;display:flex;align-items:center;gap:10px;padding:8px 10px;color:var(--ink);
+  font:inherit;font-size:14px;cursor:pointer;text-align:left;box-shadow:none}
+html[data-theme] .clean-body .side-btn:hover,html[data-theme] #sidebar .side-btn:hover{background:var(--hover)}
+html[data-theme] #sidebar .side-btn .ui-icon{width:18px;height:18px;color:var(--mut);flex:none}
+html[data-theme] #sidebar .btn-meta{color:var(--mut);font-size:12px}
+html[data-theme] .clean-sublabel{font-size:11px;color:var(--mut);font-weight:600;letter-spacing:.08em;text-transform:uppercase;margin:12px 10px 4px}
+html[data-theme] .clean-account{border-top:1px solid var(--line);padding-top:10px}
+html[data-theme] #sidebar #installBtn{color:var(--ink);font-weight:500}
+html[data-theme] #sidebar .auth-box,html[data-theme] #sidebar .memory-box,html[data-theme] #sidebar .rating-panel,html[data-theme] #sidebar .study-panel,html[data-theme] #sidebar .all-panel,html[data-theme] #sidebar .phase2-panel,html[data-theme] #sidebar .best-panel{background:var(--pro-card);
+  border:1px solid var(--line);border-radius:12px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] #sidebar .persona-btn[aria-pressed="true"]{background:var(--pro-invert);color:var(--pro-invert-ink);box-shadow:none}
+html[data-theme] .live-dot{background:var(--ink)!important}
+html[data-theme] header{min-height:56px;padding:8px 18px;gap:10px;background:var(--bg);
+  border-bottom:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] header .head-avatar{width:30px;height:30px;border-radius:50%;box-shadow:none}
+html[data-theme] header .head-name{font-size:15px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] header .head-sub{display:block;font-size:12px;color:var(--mut);line-height:1.3}
+html[data-theme] .icon-btn,html[data-theme] .live-btn,html[data-theme] .sync-pill{background:transparent;border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;font:inherit}
+html[data-theme] .icon-btn{border-radius:10px}
+html[data-theme] .live-btn{min-height:36px;padding:0 14px;font-size:13.5px;font-weight:500;cursor:pointer}
+html[data-theme] .sync-pill{padding:5px 10px;font-size:11.5px;color:var(--mut)}
+html[data-theme] .sync-dot{background:var(--mut)!important;box-shadow:none!important}
+html[data-theme] .wrap{max-width:760px;gap:28px;padding:0 20px}
+html[data-theme] .greet{max-width:680px;margin:9vh auto 0;text-align:left}
+html[data-theme] .greet-avatar{width:44px;height:44px;border-radius:50%;margin:0 0 16px;box-shadow:none;
+  border:1px solid var(--line);animation:none}
+html[data-theme] .greet-eyebrow{display:block;font-size:12px;font-weight:600;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--mut);margin:0 0 8px}
+html[data-theme] .greet h2{font-family:inherit;font-size:clamp(30px,5vw,40px);font-weight:600;letter-spacing:-.025em;
+  line-height:1.15;margin:0 0 12px;color:var(--ink);background:none;-webkit-text-fill-color:var(--ink);animation:none}
+html[data-theme] .greet h2 em{font-style:normal}
+html[data-theme] .greet p{font-size:15.5px;color:var(--mut);line-height:1.6;margin:0;padding:0;border:0;background:transparent;max-width:520px}
+html[data-theme] .chips{display:flex;flex-wrap:wrap;gap:8px;max-width:680px;margin:22px auto 0}
+html[data-theme] .chip{min-height:40px;padding:9px 16px;border-radius:999px;border:1px solid var(--line);
+  background:transparent;color:var(--ink);font:inherit;font-size:13.5px;cursor:pointer;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;text-align:left}
+html[data-theme] .chip:hover{background:var(--hover);border-color:var(--line);box-shadow:none;transform:none}
+html[data-theme] .chip::after{display:none}
+html[data-theme] .msg{font-size:16px;line-height:1.7;color:var(--ink)}
+html[data-theme] .msg.user{align-self:flex-end;background:var(--user-bg);color:var(--user-ink);border:0;
+  border-radius:22px;padding:10px 18px;max-width:78%;box-shadow:none}
+html[data-theme] .msg.orbit{align-self:flex-start;background:transparent;border:0;border-radius:0;
+  padding:0;max-width:100%;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] .msg.orbit.typing{background:transparent;border:0;border-radius:0;padding:0;color:var(--mut)}
+html[data-theme] .vex-msg-head{display:flex;align-items:center;gap:9px;margin-bottom:8px}
+html[data-theme] .vex-msg-avatar{width:26px;height:26px;border-radius:50%}
+html[data-theme] .badge{display:inline-flex;align-items:center;gap:6px;background:transparent;border:0;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;clip-path:none;
+  font-size:11px;font-weight:600;letter-spacing:.09em;text-transform:uppercase;padding:0;margin:0}
+html[data-theme] .badge::before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+html[data-theme] .b-ok,html[data-theme] .b-sus,html[data-theme] .b-caught{color:var(--mut);background:transparent;border:0}
+html[data-theme] .typing-dots span{background:var(--mut)}
+html[data-theme] .msg-actions,html[data-theme] .speak-row{opacity:1}
+html[data-theme] .msg-action-btn,html[data-theme] .speak-btn,html[data-theme] .thumb-btn,html[data-theme] .doc-btn,html[data-theme] .code-copy,html[data-theme] .code-run,html[data-theme] .code-tests,html[data-theme] .gen-download,html[data-theme] .followup-btn,html[data-theme] .unique-actions button,html[data-theme] .all-btn,html[data-theme] .best-chip,html[data-theme] .explode-btn,html[data-theme] .widget-btn,html[data-theme] .study-btn,html[data-theme] .rating-share-btn{background:transparent;border:1px solid var(--line);
+  color:var(--ink);border-radius:999px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;
+  font:inherit;font-size:13px;cursor:pointer}
+html[data-theme] .msg-action-btn,html[data-theme] .speak-btn,html[data-theme] .thumb-btn{border:0;color:var(--mut);padding:5px 8px}
+html[data-theme] .msg-action-btn:hover,html[data-theme] .speak-btn:hover,html[data-theme] .thumb-btn:hover{color:var(--ink);background:var(--hover)}
+html[data-theme] .all-btn.primary,html[data-theme] .explode-btn[aria-pressed="true"],html[data-theme] .study-btn.primary,html[data-theme] .best-chip[aria-pressed="true"]{
+  background:var(--pro-invert);color:var(--pro-invert-ink);border-color:var(--pro-invert)}
+html[data-theme] .attach-note{color:var(--mut);font-size:12px}
+html[data-theme] .doc-card,html[data-theme] .code-block,html[data-theme] .widget-card,html[data-theme] .unique-card,html[data-theme] .flash-stage,html[data-theme] .proactive-card,html[data-theme] .all-panel,html[data-theme] .phase2-panel{background:var(--pro-card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] .doc-head{background:transparent;border-bottom:1px solid var(--line)}
+html[data-theme] .doc-body a{color:var(--ink)}
+html[data-theme] .doc-body pre,html[data-theme] .doc-body code{background:var(--panel2);color:var(--ink);border-color:var(--line)}
+html[data-theme] .gen-img{border:1px solid var(--line);border-radius:14px;box-shadow:none}
+html[data-theme] .study-bar,html[data-theme] .today-progress{background:var(--line)}
+html[data-theme] .study-bar i,html[data-theme] .today-progress i{background:var(--ink)}
+html[data-theme] .flash-card{background:var(--bg);border:1px solid var(--line);color:var(--ink);box-shadow:none}
+html[data-theme] .composer-wrap{max-width:760px}
+html[data-theme] .composer{max-width:760px;min-height:56px;padding:6px;border-radius:28px;background:var(--pro-card);
+  border:1px solid var(--line);box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] .composer:focus-within{border-color:var(--mut);box-shadow:none;transform:none}
+html[data-theme] #input{background:transparent;color:var(--ink);font:inherit;font-size:16px}
+html[data-theme] #input::placeholder{color:var(--mut)}
+html[data-theme] .composer .tool-btn{width:40px;height:40px;border-radius:50%;background:transparent;border:0;
+  color:var(--mut);cursor:pointer;display:grid;place-items:center}
+html[data-theme] .composer .tool-btn:hover{background:var(--hover);color:var(--ink)}
+html[data-theme] #plusBtn{background:transparent;border:0}
+html[data-theme] button.send{width:40px;height:40px;border-radius:50%;flex:none;border:0;cursor:pointer;
+  background:var(--pro-invert);color:var(--pro-invert-ink);box-shadow:none;display:grid;place-items:center}
+html[data-theme] button.send:hover:not(:disabled){box-shadow:none;transform:none;opacity:.88;filter:none}
+html[data-theme] button.send:disabled{opacity:.35}
+html[data-theme] #jumpLatest{background:var(--pro-card);border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme] #jumpLatestBadge{background:var(--pro-invert);color:var(--pro-invert-ink);box-shadow:none}
+html[data-theme] #voiceNoteBar,html[data-theme] #offlineBar,html[data-theme] #imgPreview{background:var(--pro-card);border:1px solid var(--line);
+  border-radius:14px;box-shadow:none;color:var(--ink)}
+html[data-theme] .edit-note{color:var(--mut);font-size:13px}
+html[data-theme] .foot,html[data-theme] #footNote{color:var(--mut);font-size:12px}
+html[data-theme] #splash{background:var(--bg);color:var(--ink)}
+html[data-theme] .splash-star{display:none}
+html[data-theme] .splash-duo img,html[data-theme] .splash-logo{width:64px;height:64px;border-radius:50%;box-shadow:none;filter:none;animation:none}
+html[data-theme] .splash-name{font-family:inherit;font-size:26px;font-weight:600;letter-spacing:-.02em;
+  text-transform:none;color:var(--ink);background:none;-webkit-text-fill-color:var(--ink);animation:none}
+html[data-theme] .splash-tagline{color:var(--mut);font-size:13.5px;letter-spacing:0;text-transform:none}
+html[data-theme] .splash-bar{background:var(--line);height:2px;border-radius:99px;width:min(160px,50vw)}
+html[data-theme] .splash-bar-fill{background:var(--ink);border-radius:99px}
+html[data-theme] .splash-dots span{background:var(--mut);border-radius:50%;transform:none;width:5px;height:5px;box-shadow:none}
+html[data-theme] .character-chooser{background:rgba(0,0,0,.72);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="light"] .character-chooser{background:rgba(0,0,0,.45)}
+html[data-theme] .chooser-card{background:var(--bg);border:1px solid var(--line);border-radius:20px;
+  box-shadow:none;color:var(--ink);padding:32px 28px}
+html[data-theme] .chooser-eyebrow{color:var(--mut);font-size:11px;font-weight:600;letter-spacing:.1em;text-transform:uppercase}
+html[data-theme] .chooser-card h2{font-family:inherit;font-size:28px;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+html[data-theme] .chooser-sub{color:var(--mut);font-size:15px;line-height:1.6}
+html[data-theme] .chooser-option{background:var(--pro-card);border:1px solid var(--line);border-radius:16px;
+  box-shadow:none;color:var(--ink);font:inherit;cursor:pointer;padding:20px 14px}
+html[data-theme] .chooser-option.featured{border-color:var(--ink);box-shadow:none;padding:22px 16px}
+html[data-theme] .chooser-option:hover,html[data-theme] .chooser-option:focus-visible{transform:none;box-shadow:none;border-color:var(--mut)}
+html[data-theme] .chooser-option img{border-radius:50%}
+html[data-theme] .chooser-option strong{font-size:18px;font-weight:600}
+html[data-theme] .chooser-option span{color:var(--mut)}
+html[data-theme] .chooser-option small{color:var(--mut);line-height:1.5}
+html[data-theme] .chooser-badge,html[data-theme] .chooser-badge.alt{background:transparent;color:var(--mut)!important;
+  border:1px solid var(--line);border-radius:999px;font-size:10.5px;font-weight:600;
+  letter-spacing:.09em;text-transform:uppercase;padding:3px 10px}
+html[data-theme] .onboard-q p{color:var(--mut);font-size:14px}
+html[data-theme] .onboard-q .explode-btn{color:var(--ink);border-color:var(--line);background:transparent}
+html[data-theme] .onboard-q .explode-btn:hover{background:var(--hover)}
+html[data-theme] .timeline-modal,html[data-theme] .all-modal,html[data-theme] .explode-modal,html[data-theme] .canvas-modal{background:rgba(0,0,0,.72)}
+html[data-theme="light"] .timeline-modal,html[data-theme="light"] .all-modal,html[data-theme="light"] .explode-modal{background:rgba(0,0,0,.45)}
+html[data-theme] .timeline-card,html[data-theme] .all-card,html[data-theme] .explode-card{background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:18px;box-shadow:none}
+html[data-theme] .explode-card h3{font-size:19px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .explode-card label{color:var(--mut);font-size:13px}
+html[data-theme] .explode-card select,html[data-theme] .explode-card textarea,html[data-theme] .explode-card input[type="email"],html[data-theme] .all-card input,html[data-theme] .all-card textarea,html[data-theme] .all-card select,html[data-theme] .phase2-panel select,html[data-theme] .phase2-panel textarea,html[data-theme] .best-panel input,html[data-theme] .best-panel select{
+  background:var(--pro-card);color:var(--ink);border:1px solid var(--line);
+  border-radius:10px;padding:10px 12px;font:inherit}
+html[data-theme] .explode-status{color:var(--mut)}
+html[data-theme] .explode-note{color:var(--mut)}
+html[data-theme] .agent-toast,html[data-theme] .all-toast{background:var(--pro-invert);color:var(--pro-invert-ink);
+  border:0;border-radius:12px;box-shadow:none;font-size:14px}
+html[data-theme] input[type="range"]{accent-color:var(--ink)}
+html[data-theme] input[type="checkbox"]{accent-color:var(--ink)}
+html[data-theme] .live-overlay{background:var(--bg);color:var(--ink)}
+html[data-theme] .live-orb{background:var(--pro-card);border:1px solid var(--line);box-shadow:none;animation:none}
+html[data-theme] .live-status{font-size:20px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .live-transcript{color:var(--mut)}
+html[data-theme] .live-reply{color:var(--ink)}
+html[data-theme] .live-actions button{background:transparent;border:1px solid var(--line);color:var(--ink);
+  border-radius:999px;box-shadow:none;font:inherit;cursor:pointer;padding:10px 18px}
+html[data-theme] .live-actions button:hover{background:var(--hover)}
+html[data-theme] #chat::-webkit-scrollbar-thumb,html[data-theme] .chat-list::-webkit-scrollbar-thumb,html[data-theme] .memory-box::-webkit-scrollbar-thumb,html[data-theme] #sidebar::-webkit-scrollbar-thumb{background:var(--line);border-radius:99px}
+@media(max-width:760px){html[data-theme] #sidebar{width:min(320px,92vw);box-shadow:24px 0 60px rgba(0,0,0,.5)}
+html[data-theme] header{padding:8px 12px}
+html[data-theme] header .sync-text{display:none}
+html[data-theme] header .sync-pill{padding:6px}
+html[data-theme] .wrap{padding:0 16px;gap:22px}
+html[data-theme] .greet{margin-top:5vh}
+html[data-theme] .msg{font-size:15.5px}
+html[data-theme] .msg.user{max-width:86%}
+html[data-theme] .chips{gap:7px}
+html[data-theme] .chip{font-size:13px;padding:8px 14px}
+
+}
+@media(prefers-reduced-motion:reduce){html[data-theme] .chip,html[data-theme] .side-btn,html[data-theme] .chat-item,html[data-theme] .composer,html[data-theme] .chooser-option{transition:none}
+html[data-theme] .greet,html[data-theme] .msg{animation:none}
+
+}
+
+
+
+/* character variants stay monochrome */
+html[data-theme][data-character] body{background:var(--bg)}
+html[data-theme][data-character] button.send{background:var(--pro-invert);color:var(--pro-invert-ink)}
+html[data-theme][data-character] #sidebar .character-btn[aria-pressed="true"]{background:var(--pro-invert);color:var(--pro-invert-ink)}
+html[data-theme][data-character] .msg.user{background:var(--user-bg);color:var(--user-ink)}
+</style>
 </head>
 <body>
 <div id="splash" role="status" aria-label="Loading Luna">
@@ -1634,7 +1877,7 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
   <div class="splash-inner">
     <div class="duo-avatars splash-duo" aria-hidden="true"><img src="/luna.png" alt=""></div>
     <div class="splash-name duo-name" aria-hidden="true">Luna</div>
-    <p class="splash-tagline">Honest, not polite.</p>
+    <p class="splash-tagline">Honest answers, clearly stated.</p>
     <div class="splash-bar" aria-hidden="true"><div class="splash-bar-fill"></div></div>
     <div class="splash-dots" aria-hidden="true"><span></span><span></span><span></span></div>
   </div>
@@ -1687,7 +1930,7 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
 <aside id="sidebar" aria-label="Chats and settings">
   <div class="brand">
     <div class="duo-avatars brand-duo" aria-hidden="true"><img src="/luna.png" alt=""></div>
-    <div><h1>Luna</h1><p>Honest, not polite</p></div>
+    <div><h1>Luna</h1><p>Honest answers, clearly stated</p></div>
   </div>
   <button id="newChat"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span class="btn-label">New chat</span></button>
   <div class="side-label">Recent</div>
@@ -1704,11 +1947,11 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
     <div class="side-label compact">Apps</div>
     <div class="auth-box" id="appsBox"></div>
     <div class="side-label compact">Preferences</div>
-    <div class="side-label compact">Character · Luna is main · Group = both</div>
+    <div class="side-label compact">Assistant</div>
     <div class="character-switch" role="group" aria-label="Choose Luna, Ezra, or group chat">
-      <button type="button" class="character-btn" data-character="luna" aria-pressed="true"><img src="/luna.png" alt=""><span>Luna</span><small>main · she/her</small></button>
-      <button type="button" class="character-btn" data-character="ezra" aria-pressed="false"><img src="/ezra.png" alt=""><span>Ezra</span><small>alternate · he/him</small></button>
-      <button type="button" class="character-btn" data-character="group" aria-pressed="false"><span class="duo-imgs"><img src="/luna.png" alt=""><img src="/ezra.png" alt=""></span><span>Group</span><small>Luna + Ezra · both reply</small></button>
+      <button type="button" class="character-btn" data-character="luna" aria-pressed="true"><img src="/luna.png" alt=""><span>Luna</span><small>she/her</small></button>
+      <button type="button" class="character-btn" data-character="ezra" aria-pressed="false"><img src="/ezra.png" alt=""><span>Ezra</span><small>he/him</small></button>
+      <button type="button" class="character-btn" data-character="group" aria-pressed="false"><span class="duo-imgs"><img src="/luna.png" alt=""><img src="/ezra.png" alt=""></span><span>Group</span><small>both respond</small></button>
     </div>
     <button class="side-btn" id="themeBtn" aria-label="Toggle dark mode"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 15.5A8.5 8.5 0 0 1 8.5 4 8.5 8.5 0 1 0 20 15.5Z"/></svg><span class="btn-label">Dark mode</span></button>
     <button class="side-btn" id="autoSpeakBtn" aria-pressed="false" aria-label="Toggle auto-speak replies"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 10v4h4l5 4V6l-5 4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a8 8 0 0 1 0 11"/></svg><span class="btn-label">Auto-speak</span><span class="btn-meta">Off</span></button>
@@ -1787,7 +2030,7 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
     <button class="side-btn" id="installBtn" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Luna</span></button>
     <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Luna</span></button>
     <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Luna</span></button>
-    <div class="about" id="aboutBox">Luna chats about anything — homework, games, life. The difference: she notices when your story doesn't add up, and she says so. Ezra, her alternate character, is one switch away in Preferences.</div>
+    <div class="about" id="aboutBox">Luna is an AI assistant for study, writing, images, documents and everyday questions. She is designed to be direct: if a claim does not add up, she will say so. Ezra, an alternative assistant, is available in the sidebar.</div>
     <a class="side-btn privacy-link" href="/privacy.html" target="_blank" rel="noopener"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.4 7 10 4-1.6 7-5.5 7-10V6Z"/><path d="m9 12 2 2 4-4"/></svg><span class="btn-label">Privacy policy</span></a>
     <button class="side-btn danger" id="clearBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13M10 11v6m4-6v6"/></svg><span class="btn-label">Delete this chat</span></button>
   </div>
@@ -1810,13 +2053,13 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
     <div class="greet" id="greet">
       <img class="greet-avatar" id="greetAvatar" src="/luna.png" alt="" aria-hidden="true">
       <p class="greet-eyebrow" id="greetEyebrow">Luna</p><h2>Say it <em>straight<span class="greet-dot">.</span></em></h2>
-      <p>Ask anything. Get a clear, honest answer — no filler, no hedging.</p>
+      <p>Ask anything. You will get a clear, direct answer.</p>
     </div>
     <div class="chips" id="chips">
       <button class="chip">Help me study this topic</button>
       <button class="chip">Make flashcards from my notes</button>
-      <button class="chip">Draw me a galaxy shard</button>
-      <button class="chip">Write a document for me</button>
+      <button class="chip">Create an image</button>
+      <button class="chip">Draft a document</button>
     </div>
     <div class="proactive-card" id="proactiveCard" hidden aria-label="Luna suggestions"></div>
   </div></div>
@@ -1839,27 +2082,27 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
     <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
   </div></form>
-  <div class="foot" id="footNote">Luna can be wrong. Your excuses, though — she notices those. · <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></div>
+  <div class="foot" id="footNote">Luna can make mistakes. Please verify important information. · <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></div>
 </main>
 
 
 <div id="characterChooser" class="character-chooser" role="dialog" aria-modal="true" aria-labelledby="chooserTitle" hidden>
   <div class="chooser-card">
-    <p class="chooser-eyebrow">✦ Luna ✦</p>
-    <h2 id="chooserTitle">Meet Luna</h2>
-    <p class="chooser-sub">Luna is your main AI — honest, funny, bestie energy. Prefer brother energy? Ezra is here too — or group chat with both. Switch anytime in the sidebar.</p>
+    <p class="chooser-eyebrow">Luna</p>
+    <h2 id="chooserTitle">Choose your assistant</h2>
+    <p class="chooser-sub">Luna is the primary assistant. Ezra is an alternative, and Group lets both respond. You can switch at any time in the sidebar.</p>
     <div class="chooser-grid">
-      <button type="button" class="chooser-option luna featured" data-choose="luna" aria-label="Choose Luna, the main character">
-        <span class="chooser-badge">Main character</span><img src="/luna.png" alt="Luna avatar"><strong>Luna</strong><span>she/her · bestie energy</span>
-        <small>Sassy, expressive, reads your vibe and your excuses.</small>
+      <button type="button" class="chooser-option luna featured" data-choose="luna" aria-label="Choose Luna, the primary assistant">
+        <span class="chooser-badge">Primary</span><img src="/luna.png" alt="Luna avatar"><strong>Luna</strong><span>she/her</span>
+        <small>Direct, expressive, and quick to challenge weak excuses.</small>
       </button>
-      <button type="button" class="chooser-option ezra alternate" data-choose="ezra" aria-label="Choose Ezra, the alternate character">
-        <span class="chooser-badge alt">Alternate</span><img src="/ezra.png" alt="Ezra avatar"><strong>Ezra</strong><span>he/him · brother energy</span>
-        <small>Dry, chill, deadpan. Says it plain, locks you in.</small>
+      <button type="button" class="chooser-option ezra alternate" data-choose="ezra" aria-label="Choose Ezra, the alternative assistant">
+        <span class="chooser-badge alt">Alternative</span><img src="/ezra.png" alt="Ezra avatar"><strong>Ezra</strong><span>he/him</span>
+        <small>Calm and understated. Plain-spoken and focused.</small>
       </button>
       <button type="button" class="chooser-option group alternate" data-choose="group" aria-label="Choose group chat with Luna and Ezra">
         <span class="chooser-badge alt">Group chat</span><span class="duo-imgs"><img src="/luna.png" alt="Luna avatar"><img src="/ezra.png" alt="Ezra avatar"></span><strong>Luna + Ezra</strong><span>both reply · separate chats</span>
-        <small>You, Luna and Ezra in one chat. Their group chats stay separate.</small>
+        <small>Both assistants respond in one conversation, kept separate from individual chats.</small>
       </button>
     </div>
   </div>
@@ -1872,7 +2115,7 @@ label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectC
   <div class="live-card">
     <div class="live-orb" aria-hidden="true"></div>
     <div class="live-status" id="liveTitle">Luna Live</div>
-    <div class="live-transcript" id="liveTranscript" aria-live="polite">Tap Live and just talk.</div>
+    <div class="live-transcript" id="liveTranscript" aria-live="polite">Select Live to start speaking.</div>
     <div class="live-reply" id="liveReply" aria-live="polite"></div>
     <div class="live-actions">
       <button type="button" id="liveInterrupt">Interrupt</button>
@@ -4097,9 +4340,9 @@ function flashBtn(btn, label){
 
 // ---- Luna / Ezra character (chooser first visit + sidebar switch) ----
 const CHARACTERS={
-  luna:{name:'Luna',pronouns:'she/her',avatar:'/luna.png',sub:'Honest, not polite · she/her',foot:'Luna can be wrong. Your excuses, though — she notices those.'},
-  ezra:{name:'Ezra',pronouns:'he/him',avatar:'/ezra.png',sub:'Honest, not polite · he/him',foot:'Ezra can be wrong. Your excuses, though — he notices those.'},
-  group:{name:'Luna + Ezra',pronouns:'group chat',avatar:'/luna.png',sub:'Group chat · both reply',foot:'Luna + Ezra can be wrong. Your excuses, though — they notice those.'}
+  luna:{name:'Luna',pronouns:'she/her',avatar:'/luna.png',sub:'Direct and honest · she/her',foot:'Luna can make mistakes. Please verify important information.'},
+  ezra:{name:'Ezra',pronouns:'he/him',avatar:'/ezra.png',sub:'Direct and honest · he/him',foot:'Ezra can make mistakes. Please verify important information.'},
+  group:{name:'Luna + Ezra',pronouns:'group chat',avatar:'/luna.png',sub:'Group chat · both reply',foot:'Luna and Ezra can make mistakes. Please verify important information.'}
 };
 let characterChosen=false;
 try{ const c=localStorage.getItem('luna-ezra-character'); if(c==='luna'||c==='ezra'||c==='group'){vexCharacter=c;characterChosen=true;} }catch(e){}
@@ -9069,11 +9312,11 @@ document.addEventListener('keydown',e=>{
   function initOnboarding(){
     var chooser=$('characterChooser');if(!chooser)return;
     var card=chooser.querySelector('.chooser-card');if(!card||$('onboardQuestion'))return;
-    var title=$('chooserTitle');if(title)title.textContent='Pick your honest friend';
+    var title=$('chooserTitle');if(title)title.textContent='Choose your assistant';
     var sub=card.querySelector('.chooser-sub');
-    if(sub)sub.textContent='Luna is the main character. Ezra is the alternate. Group means both reply. Pick one, then answer one question — ten seconds, no setup wall.';
+    if(sub)sub.textContent='Luna is the primary assistant. Ezra is an alternative, and Group lets both respond. Choose one, then answer a short opening question.';
     var q=document.createElement('div');q.className='onboard-q';q.id='onboardQuestion';
-    q.innerHTML='<p>First question — be honest:</p>';
+    q.innerHTML='<p>To get started, choose one:</p>';
     [['I studied all day (definitely)','I studied all day, definitely. No gaming at all.'],
      ['I will start tomorrow','I will definitely start studying tomorrow.'],
      ['Quiz me instead','Quiz me on something I should know.']
