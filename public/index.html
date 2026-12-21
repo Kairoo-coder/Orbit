@@ -9355,5 +9355,212 @@ document.addEventListener('keydown',e=>{
 })();
 </script>
 
+
+<style id="luna-useful-css">
+html[data-theme] .useful-modal{position:fixed;inset:0;z-index:120;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+html[data-theme="light"] .useful-modal{background:rgba(0,0,0,.45)}
+html[data-theme] .useful-modal[hidden]{display:none}
+html[data-theme] .useful-card{width:min(620px,100%);max-height:min(88dvh,860px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px}
+html[data-theme] .useful-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+html[data-theme] .useful-head h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .useful-desc{color:var(--mut);font-size:14px;line-height:1.55;margin:6px 0 18px}
+html[data-theme] .useful-close{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+html[data-theme] .useful-field{margin:0 0 14px}
+html[data-theme] .useful-field label{display:block;color:var(--mut);font-size:13px;font-weight:500;margin:0 0 6px}
+html[data-theme] .useful-field input,html[data-theme] .useful-field textarea,html[data-theme] .useful-field select{width:100%;box-sizing:border-box;background:var(--pro-card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+html[data-theme] .useful-field textarea{min-height:96px;resize:vertical;line-height:1.5}
+html[data-theme] .useful-field input:focus,html[data-theme] .useful-field textarea:focus,html[data-theme] .useful-field select:focus{outline:none;border-color:var(--mut)}
+html[data-theme] .useful-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+html[data-theme] .useful-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
+html[data-theme] .useful-btn.primary{background:var(--pro-invert);color:var(--pro-invert-ink);border-color:var(--pro-invert);font-weight:500}
+html[data-theme] .useful-note{color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:12px}
+html[data-theme] .useful-saved{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.6}
+html[data-theme] .useful-saved:empty{display:none}
+html[data-theme] .useful-err{color:var(--ink);font-size:13px;margin-top:10px}
+@media(max-width:760px){html[data-theme] .useful-card{padding:20px 16px;border-radius:16px}}
+</style>
+<div class="useful-modal" id="usefulModal" hidden role="dialog" aria-modal="true" aria-labelledby="usefulTitle">
+  <div class="useful-card">
+    <div class="useful-head"><h3 id="usefulTitle">Tool</h3><button type="button" class="useful-close" id="usefulClose">Close</button></div>
+    <p class="useful-desc" id="usefulDesc"></p>
+    <div class="useful-saved" id="usefulSaved"></div>
+    <form id="usefulForm" novalidate><div id="usefulFields"></div>
+      <div class="useful-row">
+        <button type="submit" class="useful-btn primary" id="usefulSubmit">Start</button>
+        <button type="button" class="useful-btn" id="usefulSecondary" hidden></button>
+      </div>
+      <div class="useful-err" id="usefulErr" role="alert"></div>
+      <p class="useful-note" id="usefulNote"></p>
+    </form>
+  </div>
+</div>
+<script id="luna-useful-js">
+/* Luna Useful tools: guided forms over existing chat/doc/flashcard/voice/PDF.
+   Professional monochrome, no games. Every piece fail-safe. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function track(e){try{if(window.__lunaTrack)window.__lunaTrack(e)}catch(x){}}
+function daysUntil(dateStr){var t=new Date(dateStr+'T12:00:00');if(isNaN(t))return null;var n=new Date();n.setHours(12,0,0,0);return Math.round((t-n)/86400000)}
+var F=function(k,label,type,ph,req,opts){return{k:k,label:label,type:type||'text',ph:ph||'',req:!!req,opts:opts||null}};
+var TOOLS=[
+{id:'study-plan',group:'Study',label:'Study plan',meta:'Exam date',desc:'A realistic daily plan from your exam date and topics. Attach a syllabus photo or PDF after starting if you have one.',attach:true,
+ fields:[F('subject','Subject / exam','text','e.g. Biology final',1),F('date','Exam date','date','',1),F('topics','Topics or syllabus','textarea','Paste topics, or leave blank and attach a photo/PDF'),F('hours','Hours you can study per day','text','e.g. 2'),F('level','Where you are now','select','',0,['Starting from zero','Know the basics','Mostly ready, need revision'])],
+ prompt:function(v){var d=daysUntil(v.date);return 'Build me a study plan document for my '+v.subject+' exam on '+v.date+(d!==null?' ('+d+' days from today)':'')+'. '+(v.topics?'Topics/syllabus: '+v.topics+'. ':'If I attached a syllabus photo or PDF, use that as the topic list. ')+(v.hours?'I can study about '+v.hours+' hours per day. ':'')+'My current level: '+(v.level||'not sure')+'. Give a day-by-day plan with specific topics, active-recall tasks and rest days, a checklist for today, and end with term: definition lines I can turn into flashcards. Be honest if the timeline is unrealistic and say what to prioritise.'}},
+{id:'exam-countdown',group:'Study',label:'Exam countdown',meta:'Days left',desc:'Save an exam date on this device and get a countdown plan. Saved exams show here next time.',save:'exam',
+ fields:[F('subject','Exam','text','e.g. Maths',1),F('date','Exam date','date','',1),F('topics','Weakest topics','textarea','The topics you are avoiding, honestly')],
+ prompt:function(v){var d=daysUntil(v.date);return 'My '+v.subject+' exam is on '+v.date+', which is '+d+' days away. '+(v.topics?'My weakest topics: '+v.topics+'. ':'')+'Act as my exam countdown coach: tell me honestly what is achievable in '+d+' days, what to do in the next 24 hours, and a simple weekly rhythm until the exam. No flattery, no panic.'}},
+{id:'homework-coach',group:'Study',label:'Homework coach',meta:'Step by step',desc:'Work through a question with coaching. Luna teaches the method and checks your attempt — she will not just hand over the answer.',attach:true,
+ fields:[F('question','The question','textarea','Paste the question, or attach a photo of it'),F('attempt','Your attempt so far','textarea','Even a wrong attempt helps'),F('stuck','Where exactly are you stuck?','text','e.g. I do not know which formula to use')],
+ prompt:function(v){return 'Be my homework coach. Question: '+(v.question||'(see attached photo)')+'. '+(v.attempt?'My attempt so far: '+v.attempt+'. ':'I have not attempted it yet. ')+(v.stuck?'I am stuck on: '+v.stuck+'. ':'')+'Teach me the method step by step, check my attempt honestly, ask me one question at a time, and stop before the final answer so I do the last step myself.'}},
+{id:'math-checker',group:'Study',label:'Math step checker',meta:'Find the error',desc:'Paste your working. Luna checks each line and points at the first wrong step instead of redoing everything.',
+ fields:[F('problem','The problem','textarea','e.g. Solve 2x + 6 = 14',1),F('working','Your working, line by line','textarea','2x = 14 + 6\n2x = 20\nx = 10',1)],
+ prompt:function(v){return 'Check my maths working line by line. Problem: '+v.problem+'\nMy working:\n'+v.working+'\nTell me the first line that is wrong and why, in plain language. Then give me a hint to fix it myself — do not just give the final answer.'}},
+{id:'notes-quiz',group:'Study',label:'Notes to quiz',meta:'Test yourself',desc:'Turn notes into a quiz. Luna asks one question at a time and marks your answers honestly.',secondary:'Open flashcards instead',
+ fields:[F('notes','Your notes','textarea','Paste notes here',1),F('count','How many questions?','select','',0,['5','10','15','20']),F('style','Question style','select','',0,['Mixed','Multiple choice','Short answer','Explain it back'])],
+ prompt:function(v){return 'Quiz me from these notes, '+(v.count||'10')+' questions, '+(v.style||'mixed').toLowerCase()+' style. Ask ONE question at a time and wait for my answer before marking it and moving on. Keep score. Notes:\n'+v.notes}},
+{id:'pdf-cheatsheet',group:'Study',label:'PDF cheat sheet',meta:'One page',desc:'Attach a PDF and get a one-page study summary: key ideas, definitions, likely exam points.',attach:true,attachLabel:'Attach PDF and start',
+ fields:[F('focus','Focus (optional)','text','e.g. Only chapter 3, definitions matter most')],
+ prompt:function(v){return 'Turn the attached PDF into a one-page study cheat sheet document: the key ideas in plain language, essential definitions as term: definition lines, formulas or dates I must memorise, common mistakes, and 5 likely exam questions without answers. '+(v.focus?'Focus: '+v.focus+'.':'')}},
+{id:'essay-feedback',group:'Study',label:'Essay feedback',meta:'Improve yours',desc:'Honest feedback on your own essay: structure, argument, clarity. Luna will not write it for you.',
+ fields:[F('essay','Your essay or draft','textarea','Paste your draft',1),F('brief','The assignment / question','text','e.g. Argue for or against school uniforms, 500 words'),F('level','Level','select','',0,['School','College / university','Work / professional'])],
+ prompt:function(v){return 'Give me honest feedback on my own essay draft'+(v.brief?' for this assignment: '+v.brief:'')+'. Level: '+(v.level||'school')+'. Cover: does it answer the question, structure, strength of argument, clarity, and the 3 highest-impact fixes with examples from my text. Do not rewrite the whole essay for me — show me how to fix it myself.\n\nMy draft:\n'+v.essay}},
+{id:'screenshot-action',group:'Plan & decide',label:'Screenshot to action',meta:'Photo to tasks',desc:'Attach a screenshot — timetable, notice, chat, letter — and get a summary, tasks and a reply draft if one is needed.',attach:true,attachLabel:'Attach screenshot and start',
+ fields:[F('want','What do you want from it?','select','',0,['Summary + action list','Tasks and deadlines','Draft a reply','Explain it simply','All of it'])],
+ prompt:function(v){return 'Look at the attached screenshot. I want: '+(v.want||'summary + action list').toLowerCase()+'. Extract the important facts, any dates/deadlines, a clear action list with owners if shown, and draft a reply if the screenshot is a message that needs one. Do not invent details that are not visible.'}},
+{id:'decision',group:'Plan & decide',label:'Decision helper',meta:'Clear verdict',desc:'Two options, honest pros and cons, the excuse you might be hiding, and one clear recommendation.',
+ fields:[F('decision','The decision','text','e.g. Study tonight or go out with friends?',1),F('a','Option A','textarea','What it gives you, what it costs'),F('b','Option B','textarea','What it gives you, what it costs'),F('lean','Which way are you leaning, honestly?','text','And why')],
+ prompt:function(v){return 'Help me decide honestly: '+v.decision+'\nOption A: '+(v.a||'not described')+'\nOption B: '+(v.b||'not described')+(v.lean?'\nI am leaning: '+v.lean:'')+'\nGive pros and cons of each, name the excuse or fear that might be driving me, then one clear recommendation and the first concrete step. Do not sit on the fence.'}},
+{id:'daily-planner',group:'Plan & decide',label:'Daily planner',meta:'Plan today',desc:'Turn everything on your plate into a realistic plan for today, in order, with times.',save:'planner',
+ fields:[F('tasks','Everything you need to do','textarea','One per line, messy is fine',1),F('time','Time available','text','e.g. 4pm to 10pm'),F('fixed','Fixed commitments','text','e.g. Dinner 7pm, training 5-6pm')],
+ prompt:function(v){return 'Plan my day realistically. Tasks:\n'+v.tasks+'\n'+(v.time?'Time available: '+v.time+'. ':'')+(v.fixed?'Fixed commitments: '+v.fixed+'. ':'')+'Prioritise honestly, put tasks in order with time blocks and breaks, tell me what to drop or move if it does not fit, and end with the single first thing to start now.'}},
+{id:'timetable',group:'Plan & decide',label:'Timetable builder',meta:'Weekly schedule',desc:'A weekly timetable document you can download, built around your classes and free time.',
+ fields:[F('fixed','Fixed classes / commitments','textarea','e.g. School 8-3 Mon-Fri, football Tue/Thu 5pm',1),F('goals','What to fit in','textarea','e.g. Maths revision, reading, gym 3x',1),F('hours','Free hours per day','text','e.g. 3')],
+ prompt:function(v){return 'Build me a weekly timetable as a document with a table (day, time, activity). Fixed commitments: '+v.fixed+'. I want to fit in: '+v.goals+'. '+(v.hours?'About '+v.hours+' free hours per day. ':'')+'Keep it realistic with breaks and one lighter day, and explain the choices briefly.'}},
+{id:'goal-accountability',group:'Plan & decide',label:'Goal accountability',meta:'Check-ins',desc:'Set a goal Luna will hold you to. Saved on this device; come back and report honestly.',save:'goal',
+ fields:[F('goal','Your goal','text','e.g. Revise maths 30 minutes every day',1),F('deadline','By when?','date'),F('why','Why it matters','text','The real reason'),F('blocker','What usually stops you?','text','Be honest')],
+ prompt:function(v){return 'Hold me accountable to this goal: '+v.goal+(v.deadline?' by '+v.deadline:'')+'. '+(v.why?'Why it matters: '+v.why+'. ':'')+(v.blocker?'What usually stops me: '+v.blocker+'. ':'')+'Break it into this week\'s concrete steps, tell me how we will check in, and call out the excuse I am most likely to use before I use it.'}},
+{id:'voice-notes',group:'Create & work',label:'Voice to notes',meta:'Speak, get notes',desc:'Dictate or paste a lecture transcript. Luna turns it into clean notes plus a short quiz.',dictate:true,
+ fields:[F('transcript','Transcript','textarea','Tap Dictate and speak, or paste text here',1),F('topic','Topic (optional)','text','e.g. Cell biology lecture')],
+ prompt:function(v){return 'Turn this transcript into clean study notes'+(v.topic?' on '+v.topic:'')+': headings, key points in plain language, definitions as term: definition lines, anything that sounds like an exam hint, then a 5-question quiz at the end without answers.\n\nTranscript:\n'+v.transcript}},
+{id:'resume',group:'Create & work',label:'Resume builder',meta:'CV document',desc:'A clean, honest resume document from your real experience. No invented jobs or skills.',
+ fields:[F('name','Full name','text','',1),F('role','Target role','text','e.g. Part-time retail, software internship',1),F('experience','Experience','textarea','Jobs, projects, volunteering — with dates',1),F('skills','Skills','textarea','Tools, languages, strengths'),F('education','Education','text','School / degree, years')],
+ prompt:function(v){return 'Build me a professional resume document for a '+v.role+' role. Name: '+v.name+'. Experience: '+v.experience+'. '+(v.skills?'Skills: '+v.skills+'. ':'')+(v.education?'Education: '+v.education+'. ':'')+'Use only what I gave you — do not invent jobs, dates or qualifications. Strong action verbs, quantified results where I provided numbers, one page, and a short list of gaps I should fill.'}},
+{id:'presentation',group:'Create & work',label:'Presentation builder',meta:'Slides',desc:'A slide-by-slide presentation you can download as PowerPoint, with speaker notes.',
+ fields:[F('topic','Topic','text','e.g. The water cycle',1),F('audience','Audience','text','e.g. Class presentation, 5 minutes'),F('slides','How many slides?','select','',0,['5','7','10','12']),F('points','Points you must include','textarea','Optional')],
+ prompt:function(v){return 'Create a presentation document on '+v.topic+' with '+(v.slides||'7')+' slides'+(v.audience?' for '+v.audience:'')+'. '+(v.points?'Must include: '+v.points+'. ':'')+'Format each slide with a clear title and short bullet points, plus speaker notes under each slide. Make it downloadable as PowerPoint.'}},
+{id:'code-debugger',group:'Create & work',label:'Code debugger',meta:'Find the bug',desc:'Paste code and the error. Luna finds the cause, explains it, and shows the minimal fix.',
+ fields:[F('code','Your code','textarea','Paste the smallest piece that breaks',1),F('error','Error message / what happens','textarea','Exact error text helps most'),F('expected','What should happen instead?','text','')],
+ prompt:function(v){return 'Debug this code with me. '+(v.error?'Error/what happens: '+v.error+'. ':'')+(v.expected?'Expected: '+v.expected+'. ':'')+'Find the root cause, explain it in plain language, show the minimal fix, and tell me how to test it. Code:\n```\n'+v.code+'\n```'}},
+{id:'language',group:'Create & work',label:'Language practice',meta:'Speaking partner',desc:'Conversation practice in another language, with gentle corrections. Use Listen and the mic for speaking.',
+ fields:[F('language','Language','text','e.g. Spanish, Arabic, French',1),F('level','Your level','select','',0,['Beginner','Elementary','Intermediate','Advanced']),F('topic','Topic','text','e.g. Ordering food, school, travel')],
+ prompt:function(v){return 'Practice '+v.language+' with me. My level: '+(v.level||'beginner')+'. '+(v.topic?'Topic: '+v.topic+'. ':'')+'Speak mostly in '+v.language+' at my level, ask me one question at a time, correct my mistakes briefly with the right version, and add a short English hint only when I am stuck. Start now.'}}
+];
+var current=null;
+function savedSummary(tool){
+  var box=$('usefulSaved');box.textContent='';
+  if(tool.id==='exam-countdown'){
+    var exams=[];try{exams=JSON.parse(lsGet('luna-useful-exams')||'[]')}catch(e){}
+    exams=exams.filter(function(x){return daysUntil(x.date)!==null&&daysUntil(x.date)>=-1});
+    if(exams.length)box.textContent=exams.map(function(x){var d=daysUntil(x.date);return x.subject+' — '+x.date+' ('+(d===0?'today':d===1?'tomorrow':d+' days left')+')'}).join('  ·  ');
+  }else if(tool.id==='goal-accountability'){
+    var g=lsGet('luna-useful-goal');if(g)box.textContent='Saved goal: '+g;
+  }else if(tool.id==='daily-planner'){
+    var p=lsGet('luna-useful-planner');if(p)box.textContent='Last plan input saved on this device.';
+  }
+}
+function openTool(tool){
+  current=tool;
+  $('usefulTitle').textContent=tool.label;
+  $('usefulDesc').textContent=tool.desc;
+  $('usefulErr').textContent='';
+  $('usefulSubmit').textContent=tool.attachLabel||'Start';
+  var sec=$('usefulSecondary');
+  if(tool.secondary){sec.hidden=false;sec.textContent=tool.secondary}else{sec.hidden=true}
+  $('usefulNote').textContent=tool.attach?'Your request is placed in the message box and the file picker opens — attach the file, then press send. Nothing is sent until you do.':'This sends one normal message to Luna in this chat.';
+  var saved={};try{saved=JSON.parse(lsGet('luna-useful-'+tool.id)||'{}')}catch(e){}
+  var wrap=$('usefulFields');wrap.innerHTML='';
+  tool.fields.forEach(function(f){
+    var div=document.createElement('div');div.className='useful-field';
+    var lab=document.createElement('label');lab.textContent=f.label+(f.req?' *':'');lab.htmlFor='useful-'+f.k;div.appendChild(lab);
+    var el;
+    if(f.type==='textarea'){el=document.createElement('textarea')}
+    else if(f.type==='select'){el=document.createElement('select');(f.opts||[]).forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;el.appendChild(op)})}
+    else{el=document.createElement('input');el.type=f.type}
+    el.id='useful-'+f.k;el.name=f.k;if(f.ph)el.placeholder=f.ph;
+    if(saved[f.k])el.value=saved[f.k];
+    div.appendChild(el);wrap.appendChild(div);
+  });
+  if(tool.dictate){
+    var row=document.createElement('div');row.className='useful-row';row.style.margin='0 0 14px';
+    var b=document.createElement('button');b.type='button';b.className='useful-btn';b.id='usefulDictate';b.textContent='Dictate';
+    b.addEventListener('click',dictate);row.appendChild(b);wrap.appendChild(row);
+  }
+  savedSummary(tool);
+  $('usefulModal').hidden=false;
+  var first=wrap.querySelector('input,textarea,select');if(first)setTimeout(function(){first.focus()},60);
+  track('useful_opened');
+}
+function closeTool(){$('usefulModal').hidden=true;current=null}
+function dictate(){
+  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  var ta=$('useful-transcript'),btn=$('usefulDictate');
+  if(!SR){$('usefulErr').textContent='Dictation is not available in this browser. Paste text instead, or use the voice-note button in the chat.';return}
+  try{
+    var r=new SR();r.lang=navigator.language||'en-US';r.interimResults=false;
+    btn.textContent='Listening… tap again to stop';
+    r.onresult=function(e){var t='';for(var i=0;i<e.results.length;i++)t+=e.results[i][0].transcript+' ';ta.value=(ta.value?ta.value.replace(/\s+$/,'')+' ':'')+t.trim()};
+    r.onend=function(){btn.textContent='Dictate'};
+    r.onerror=function(){btn.textContent='Dictate';$('usefulErr').textContent='Dictation stopped. Check microphone permission, or paste text instead.'};
+    r.start();
+  }catch(e){$('usefulErr').textContent='Dictation could not start in this browser.'}
+}
+function submitTool(e){
+  e.preventDefault();if(!current)return;
+  var v={},missing=[];
+  current.fields.forEach(function(f){var el=$('useful-'+f.k);v[f.k]=el?String(el.value||'').trim():'';if(f.req&&!v[f.k])missing.push(f.label)});
+  if(missing.length){$('usefulErr').textContent='Please fill in: '+missing.join(', ')+'.';return}
+  lsSet('luna-useful-'+current.id,JSON.stringify(v));
+  if(current.id==='exam-countdown'){var exams=[];try{exams=JSON.parse(lsGet('luna-useful-exams')||'[]')}catch(x){}exams=exams.filter(function(x){return x.subject!==v.subject});exams.push({subject:v.subject,date:v.date});lsSet('luna-useful-exams',JSON.stringify(exams.slice(-10)))}
+  if(current.id==='goal-accountability')lsSet('luna-useful-goal',v.goal+(v.deadline?' (by '+v.deadline+')':''));
+  if(current.id==='daily-planner')lsSet('luna-useful-planner',new Date().toISOString());
+  var prompt=current.prompt(v),attach=current.attach;
+  closeTool();track('useful_started');
+  document.body.classList.remove('sidebar-open');
+  if(attach){
+    var input=$('input');if(input){input.value=prompt;input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}
+    var plus=$('plusBtn');if(plus)setTimeout(function(){plus.click()},150);
+  }else if(typeof send==='function'){send(prompt)}
+}
+function init(){
+  var body=document.querySelector('.clean-accordion[data-clean-section="tools"] .clean-body');
+  if(!body||$('usefulStudyPlanBtn'))return;
+  var frag=document.createDocumentFragment(),lastGroup='';
+  TOOLS.forEach(function(tool){
+    if(tool.group!==lastGroup){lastGroup=tool.group;var h=document.createElement('div');h.className='clean-sublabel';h.textContent=tool.group;frag.appendChild(h)}
+    var b=document.createElement('button');b.type='button';b.className='side-btn useful-tool-btn';
+    b.id='useful'+tool.id.replace(/(^|-)([a-z])/g,function(m,d,c){return c.toUpperCase()})+'Btn';
+    b.innerHTML='<span class="btn-label"></span><span class="btn-meta"></span>';
+    b.querySelector('.btn-label').textContent=tool.label;
+    b.querySelector('.btn-meta').textContent=tool.meta;
+    b.addEventListener('click',function(){openTool(tool)});
+    frag.appendChild(b);
+  });
+  var more=document.createElement('div');more.className='clean-sublabel';more.textContent='More';frag.appendChild(more);
+  body.prepend(frag);
+  $('usefulClose').addEventListener('click',closeTool);
+  $('usefulForm').addEventListener('submit',submitTool);
+  $('usefulSecondary').addEventListener('click',function(){closeTool();document.body.classList.remove('sidebar-open');var f=$('flashcardsBtn');if(f)f.click()});
+  $('usefulModal').addEventListener('click',function(e){if(e.target===$('usefulModal'))closeTool()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('usefulModal').hidden)closeTool()});
+  window.__lunaUsefulTest={tools:TOOLS.map(function(t){return t.id}),daysUntil:daysUntil,openTool:openTool};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,350)});
+else setTimeout(init,350);
+})();
+</script>
+
 </body>
 </html>
