@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but she will call out your excuses.">
-<meta name="theme-color" content="#050505">
-<link rel="manifest" href="/manifest.webmanifest?v=luna2">
+<meta name="theme-color" content="#050506">
+<link rel="manifest" href="/manifest.webmanifest?v=luna3">
 <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
 <meta name="application-name" content="Luna">
 <meta name="mobile-web-app-capable" content="yes">
@@ -32,7 +32,7 @@
 (function(){try{var t=localStorage.getItem('vex-theme');
 if(t!=='light'&&t!=='dark'){t='dark';}
 document.documentElement.dataset.theme=t;
-var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#050505':'#fafafa');
+var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#050506':'#fafafa');
 }catch(e){document.documentElement.dataset.theme='dark';}})();
 </script>
 <style>
@@ -1401,6 +1401,185 @@ header .live-btn{min-height:36px;padding:0 14px;border-radius:999px}
  .greet{margin-top:3vh}
 }
 @media(prefers-reduced-motion:reduce){.today-chev,.clean-chev{transition:none}}
+</style>
+
+<style id="luna-black">
+/* ---- Luna minimal black (approved preview) ----
+   Dark theme only: near-pure black #050506, a few faint stars, flat
+   bubbles/surfaces, no nebula/glass/glow. Accent gradient survives only
+   on New chat, Today progress and send. Light toggle untouched. */
+html[data-theme="dark"]{
+  --bg:#050506;--panel:#0a0a0c;--panel2:#101012;--ink:#f5f5f7;--mut:#a1a1aa;
+  --line:rgba(255,255,255,.10);--hover:rgba(255,255,255,.06);
+  --glass:#0c0c0e;--glass-line:rgba(255,255,255,.10);--shadow:none;
+  --user-bg:#241f33;--user-ink:#fff;
+}
+html[data-theme="dark"][data-character="luna"]{--user-bg:#241f33}
+html[data-theme="dark"][data-character="ezra"]{--user-bg:#1b2536}
+html[data-theme="dark"][data-character="group"]{--user-bg:#221f30}
+html[data-theme="dark"] body{
+  background:
+    radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.50),transparent 60%),
+    radial-gradient(1px 1px at 78% 12%,rgba(249,168,212,.38),transparent 60%),
+    radial-gradient(1.5px 1.5px at 34% 68%,rgba(255,255,255,.42),transparent 60%),
+    radial-gradient(1px 1px at 88% 54%,rgba(255,255,255,.48),transparent 60%),
+    radial-gradient(1px 1px at 56% 34%,rgba(196,181,253,.36),transparent 60%),
+    radial-gradient(1px 1px at 22% 86%,rgba(255,255,255,.40),transparent 60%),
+    radial-gradient(1px 1px at 66% 82%,rgba(255,255,255,.46),transparent 60%),
+    radial-gradient(1px 1px at 44% 8%,rgba(255,255,255,.38),transparent 60%),
+    radial-gradient(1px 1px at 92% 88%,rgba(249,168,212,.32),transparent 60%),
+    #050506;
+  color:var(--ink);
+}
+html[data-theme="dark"][data-character="ezra"] body{
+  background:
+    radial-gradient(1px 1px at 12% 22%,rgba(255,255,255,.50),transparent 60%),
+    radial-gradient(1px 1px at 78% 12%,rgba(186,230,253,.38),transparent 60%),
+    radial-gradient(1.5px 1.5px at 34% 68%,rgba(255,255,255,.42),transparent 60%),
+    radial-gradient(1px 1px at 88% 54%,rgba(255,255,255,.48),transparent 60%),
+    radial-gradient(1px 1px at 56% 34%,rgba(147,197,253,.36),transparent 60%),
+    radial-gradient(1px 1px at 22% 86%,rgba(255,255,255,.40),transparent 60%),
+    radial-gradient(1px 1px at 66% 82%,rgba(255,255,255,.46),transparent 60%),
+    radial-gradient(1px 1px at 44% 8%,rgba(255,255,255,.38),transparent 60%),
+    #050506;
+}
+html[data-theme="dark"] main{background:transparent}
+html[data-theme="dark"] main::before{display:none}
+html[data-theme="dark"] #chat{background:transparent}
+html[data-theme="dark"] ::selection{background:#3b2a52;color:#fff}
+html[data-theme="dark"] #chat::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .chat-list::-webkit-scrollbar-thumb,
+html[data-theme="dark"] .memory-box::-webkit-scrollbar-thumb{background:#2a2a2e}
+/* sidebar + header: flat black, thin lines */
+html[data-theme="dark"] #sidebar{background:#070708;backdrop-filter:none;
+  -webkit-backdrop-filter:none;border-right:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] header{background:rgba(5,5,6,.94);backdrop-filter:none;
+  -webkit-backdrop-filter:none;border-bottom:1px solid var(--line)}
+html[data-theme="dark"] .brand .logo,
+html[data-theme="dark"] .brand-duo img{filter:none;box-shadow:none}
+html[data-theme="dark"] #newChat{box-shadow:none}
+html[data-theme="dark"] #newChat:hover{box-shadow:none;filter:brightness(1.06)}
+html[data-theme="dark"] .chat-search input,
+html[data-theme="dark"] .auth-box,
+html[data-theme="dark"] .rating-panel,
+html[data-theme="dark"] .study-panel,
+html[data-theme="dark"] .all-panel,
+html[data-theme="dark"] .phase2-panel{background:#0c0c0e;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html[data-theme="dark"] #sidebar .character-switch{background:#0c0c0e;border:1px solid var(--line)}
+html[data-theme="dark"] #sidebar .character-btn{box-shadow:none}
+html[data-theme="dark"] #sidebar .character-btn[aria-pressed="true"]{
+  background:#262033;color:#fff;border:0;box-shadow:none}
+html[data-theme="dark"][data-character="ezra"] #sidebar .character-btn[aria-pressed="true"]{background:#1e2a3d}
+html[data-theme="dark"] #sidebar .chat-item.active{background:#17141f;box-shadow:none}
+html[data-theme="dark"] #sidebar .fun-panel{background:#0a0a0c;
+  border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] #sidebar .persona-btn[aria-pressed="true"]{
+  background:#262033;color:#fff;box-shadow:none}
+html[data-theme="dark"] .icon-btn,
+html[data-theme="dark"] .live-btn,
+html[data-theme="dark"] .sync-pill{background:#0c0c0e;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+/* greeting + chips: flat */
+html[data-theme="dark"] .greet-avatar{box-shadow:none;animation:none;
+  border:1px solid color-mix(in srgb,var(--accent) 45%,var(--line))}
+html[data-theme="dark"] .greet p{background:#0a0a0c;
+  border:1px solid var(--line);backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="dark"] .chip{background:#0c0c0e;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html[data-theme="dark"] .chip:hover{background:#101012;
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+  box-shadow:none;transform:none}
+/* bubbles: flat user violet-grey, flat assistant outline card */
+html[data-theme="dark"] .user{background:var(--user-bg);color:var(--user-ink);
+  border:1px solid rgba(255,255,255,.08);border-radius:20px 20px 6px 20px;box-shadow:none}
+html[data-theme="dark"] .msg.orbit{background:#0a0a0c;
+  border:1px solid rgba(255,255,255,.09);border-radius:18px;padding:14px 16px;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;max-width:94%}
+html[data-theme="dark"] .msg.orbit.typing{background:#0c0c0e;border-radius:999px;padding:9px 15px}
+html[data-theme="dark"] .badge{background:transparent;border-color:transparent;
+  box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none;padding-left:0}
+html[data-theme="dark"] .b-ok{color:#4ade80}
+html[data-theme="dark"] .b-sus{color:#f472b6}
+html[data-theme="dark"] .b-caught{color:#fb7185}
+html[data-theme="dark"] .msg-action-btn,
+html[data-theme="dark"] .speak-btn,
+html[data-theme="dark"] .thumb-btn,
+html[data-theme="dark"] .doc-btn,
+html[data-theme="dark"] .code-copy,
+html[data-theme="dark"] .code-run,
+html[data-theme="dark"] .code-tests,
+html[data-theme="dark"] .gen-download,
+html[data-theme="dark"] .followup-btn,
+html[data-theme="dark"] .unique-actions button,
+html[data-theme="dark"] .all-btn,
+html[data-theme="dark"] .best-chip{background:transparent;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html[data-theme="dark"] .best-chip[aria-pressed="true"]{background:#262033;color:#fff;border-color:var(--line)}
+html[data-theme="dark"] .reaction-btn[aria-pressed="true"]{background:#262033;transform:none}
+/* cards inside replies: flat, no glass/gradient */
+html[data-theme="dark"] .doc-card,
+html[data-theme="dark"] .code-block,
+html[data-theme="dark"] .widget-card,
+html[data-theme="dark"] .unique-card,
+html[data-theme="dark"] .flash-stage,
+html[data-theme="dark"] .proactive-card{background:#0e0e10;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:none}
+html[data-theme="dark"] .doc-head{background:transparent}
+html[data-theme="dark"] .gen-img{border-color:var(--line);box-shadow:none}
+html[data-theme="dark"] .gen-img-gone{background:transparent;border-color:var(--line)}
+/* composer: flat pill, accent only on send */
+html[data-theme="dark"] .composer{background:#101012;
+  border:1px solid rgba(255,255,255,.14);backdrop-filter:none;
+  -webkit-backdrop-filter:none;box-shadow:none}
+html[data-theme="dark"] .composer:focus-within{
+  border-color:color-mix(in srgb,var(--accent) 45%,var(--line));
+  box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 12%,transparent);transform:none}
+html[data-theme="dark"] #plusBtn{background:transparent;border:1px solid var(--line)}
+html[data-theme="dark"] button.send{
+  background:linear-gradient(135deg,#ec4899,#a855f7);color:#fff;box-shadow:none}
+html[data-theme="dark"][data-character="ezra"] button.send{
+  background:linear-gradient(135deg,#2563eb,#7c3aed)}
+html[data-theme="dark"][data-character="group"] button.send{
+  background:linear-gradient(135deg,#db2777,#7c3aed)}
+html[data-theme="dark"] button.send:hover:not(:disabled){
+  box-shadow:none;transform:none;filter:brightness(1.07)}
+html[data-theme="dark"] #jumpLatest{background:#101012;border:1px solid var(--line);
+  backdrop-filter:none;-webkit-backdrop-filter:none;box-shadow:0 10px 28px rgba(0,0,0,.45)}
+html[data-theme="dark"] #jumpLatestBadge{box-shadow:none}
+html[data-theme="dark"] #voiceNoteBar,
+html[data-theme="dark"] #offlineBar{background:#0c0c0e;box-shadow:none}
+/* splash / chooser / live / modals: same black */
+html[data-theme="dark"] #splash{background:#050506;color:var(--ink)}
+html[data-theme="dark"] .splash-star{opacity:.35;box-shadow:none}
+html[data-theme="dark"] .splash-logo,
+html[data-theme="dark"] .splash-duo img{filter:none;box-shadow:none}
+html[data-theme="dark"] .character-chooser{background:rgba(5,5,6,.96);
+  backdrop-filter:none;-webkit-backdrop-filter:none}
+html[data-theme="dark"] .chooser-card{background:#0a0a0c;
+  border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .chooser-option{background:#0c0c0e;
+  border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .chooser-option.featured{
+  border-color:color-mix(in srgb,var(--accent) 55%,var(--line));box-shadow:none}
+html[data-theme="dark"] .chooser-option:hover,
+html[data-theme="dark"] .chooser-option:focus-visible{
+  transform:none;box-shadow:none;border-color:var(--accent)}
+html[data-theme="dark"] .live-overlay{background:#050506}
+html[data-theme="dark"] .live-actions button{background:#101012;
+  border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .timeline-modal,
+html[data-theme="dark"] .all-modal{background:rgba(0,0,0,.78)}
+html[data-theme="dark"] .timeline-card,
+html[data-theme="dark"] .all-card{background:#0a0a0c;
+  border:1px solid var(--line);box-shadow:none}
+html[data-theme="dark"] .agent-toast,
+html[data-theme="dark"] .all-toast{background:#101012;
+  border:1px solid var(--line);box-shadow:none}
+@media(max-width:760px){
+  html[data-theme="dark"] #sidebar{box-shadow:20px 0 55px rgba(0,0,0,.55)}
+  html[data-theme="dark"] .msg.orbit{max-width:96%}
+}
 </style>
 </head>
 <body>
@@ -6894,7 +7073,7 @@ function currentTheme(){ return document.documentElement.dataset.theme==='dark' 
 function applyTheme(t, save){
   document.documentElement.dataset.theme=t;
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', t==='dark' ? '#050505' : '#fafafa');
+  if(m) m.setAttribute('content', t==='dark' ? '#050506' : '#fafafa');
   const b=document.getElementById('themeBtn');
   if(b) b.innerHTML = t==='dark' ? UI_ICONS.sun + '<span class="btn-label">Light mode</span>' : UI_ICONS.moon + '<span class="btn-label">Dark mode</span>';
   if(save){ try{ localStorage.setItem('vex-theme', t); }catch(e){} }
