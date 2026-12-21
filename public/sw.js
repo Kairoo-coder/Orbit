@@ -3,8 +3,8 @@
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v11';
-const SHELL = ['/','/index.html','/manifest.webmanifest','/icon-192.png','/icon-512.png','/og.jpg','/privacy.html','/luna.png','/ezra.png'];
+const CACHE_VERSION = 'vex-v12';
+const SHELL = ['/','/index.html','/manifest.webmanifest','/luna-icon-192.png','/luna-icon-512.png','/luna-maskable-192.png','/luna-maskable-512.png','/apple-touch-icon.png','/og-luna.jpg','/privacy.html','/luna.png','/ezra.png'];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
@@ -121,8 +121,8 @@ self.addEventListener('push', (event) => {
     url = payload.url;
   const options = {
     body: String(payload.body || 'You have a new message.').slice(0, 220),
-    icon: '/icon-192.png',
-    badge: '/icon-192.png',
+    icon: '/luna-icon-192.png',
+    badge: '/luna-icon-192.png',
     tag: String(payload.tag || 'vex-push').slice(0, 80),
     renotify: false,
     data: { url },

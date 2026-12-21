@@ -6,26 +6,28 @@
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest Gen Z friend — on your side, but she will call out your excuses.">
 <meta name="theme-color" content="#050505">
-<link rel="manifest" href="/manifest.webmanifest">
-<link rel="apple-touch-icon" href="/icon-192.png">
+<link rel="manifest" href="/manifest.webmanifest?v=luna2">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="application-name" content="Luna">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Luna">
-<link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20viewBox%3D%270%200%20100%20100%27%3E%3Crect%20width%3D%27100%27%20height%3D%27100%27%20rx%3D%2722%27%20fill%3D%27%230b0b0c%27%2F%3E%3Cpolygon%20points%3D%2750%2C6%2082%2C38%2050%2C94%2018%2C38%27%20fill%3D%27%238b5cf6%27%2F%3E%3Cpolygon%20points%3D%2750%2C6%2082%2C38%2050%2C46%27%20fill%3D%27%23c4b5fd%27%2F%3E%3Cpolygon%20points%3D%2718%2C38%2050%2C94%2050%2C46%27%20fill%3D%27%235b21b6%27%2F%3E%3Cpolygon%20points%3D%2782%2C38%2050%2C94%2050%2C46%27%20fill%3D%27%232e1065%27%2F%3E%3C%2Fsvg%3E">
+<link rel="icon" type="image/png" sizes="192x192" href="/luna-icon-192.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/luna-favicon-32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/luna-favicon-16.png">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Luna">
 <meta property="og:title" content="Luna — Honest, not polite.">
 <meta property="og:description" content="Try Luna ✨ the AI that knows when you're lying.">
 <meta property="og:url" content="https://askvex.vercel.app/">
-<meta property="og:image" content="https://askvex.vercel.app/og.jpg">
+<meta property="og:image" content="https://askvex.vercel.app/og-luna.jpg?v=2">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Luna — Honest, not polite.">
 <meta name="twitter:description" content="Try Luna ✨ the AI that knows when you're lying.">
-<meta name="twitter:image" content="https://askvex.vercel.app/og.jpg">
+<meta name="twitter:image" content="https://askvex.vercel.app/og-luna.jpg?v=2">
 <script>
 (function(){try{var t=localStorage.getItem('vex-theme');
 if(t!=='light'&&t!=='dark'){t='dark';}
@@ -4711,8 +4713,8 @@ async function showVexNotification(title, body, tag, opts){
     if(!force && focused) return false; // bubble is already on screen
     const options = {
       body: String(body || '').replace(/\s+/g,' ').trim().slice(0,180),
-      icon: '/icon-192.png',
-      badge: '/icon-192.png',
+      icon: '/luna-icon-192.png',
+      badge: '/luna-icon-192.png',
       tag: String(tag || 'vex').slice(0,80),
       renotify: false,
       data: { url: '/' }
