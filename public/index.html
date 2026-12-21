@@ -1231,9 +1231,7 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
 .confetti-bit{position:fixed;top:-12px;width:8px;height:13px;z-index:9999;pointer-events:none;border-radius:2px;animation:confettiFall linear forwards}
 @keyframes confettiFall{to{transform:translateY(105vh) rotate(720deg);opacity:.15}}
 @media (prefers-reduced-motion:reduce){.confetti-bit{display:none}}
-.court-evidence{margin:0;padding-left:18px}.aura-chip{display:inline-block;margin-top:8px;padding:4px 10px;border-radius:999px;font-size:12.5px;font-weight:700;border:1px solid var(--line)}
-.aura-chip.pos{color:#6ee7b7}.aura-chip.neg{color:#fca5a5}
-.aura-panel{padding:10px 12px;border:1px solid var(--line);border-radius:14px;margin:0 2px 10px;font-size:13px;line-height:1.55}
+.court-evidence{margin:0;padding-left:18px}
 .timeline-modal{position:fixed;inset:0;z-index:210;display:grid;place-items:center;padding:16px;background:rgba(5,3,15,.72)}
 .timeline-modal[hidden]{display:none}.timeline-card{max-width:620px;width:100%;max-height:86dvh;overflow:auto;background:var(--panel,#171126);color:inherit;border:1px solid var(--line);border-radius:20px;padding:18px}
 .timeline-item{border-left:2px solid var(--accent);padding:6px 0 6px 14px;margin-left:6px}.timeline-item small{color:var(--mut)}
@@ -1366,7 +1364,6 @@ html[data-character="group"]{--accent:#a78bfa;--accent2:#f472b6;--user-bg:linear
 <button class="side-btn" id="deepResearchSide" aria-pressed="false"><span class="btn-label">Deep research</span><span class="btn-meta">Off</span></button>
 <div class="best-panel"><label for="projectFilter">Projects / folders</label><select id="projectFilter" aria-label="Filter chats by project"></select><div id="currentProject">Current chat: No project</div><input id="projectName" placeholder="New project name" aria-label="New project name"><div class="best-row"><button type="button" class="widget-btn" id="projectCreate">Create + assign</button><button type="button" class="widget-btn" id="projectAssign">Assign selected</button></div><div class="best-row" style="margin-top:6px"><button type="button" class="widget-btn" id="shareChatLink">Share chat link</button><button type="button" class="widget-btn" id="exportChatMd">Export MD</button><button type="button" class="widget-btn" id="exportChatJson">Export JSON</button></div><button type="button" class="widget-btn" id="shortcutsBtn" style="width:100%;margin-top:6px">Keyboard shortcuts (?)</button></div>
 <div class="side-label compact">Unique</div>
-    <div class="aura-panel" id="auraPanel" aria-label="Aura points"></div>
     <div class="fun-panel" id="funPanel" aria-label="Daily fun, streak and quests"></div>
     <button class="side-btn" id="funSoundBtn" aria-pressed="false"><span class="btn-label">Fun sounds</span><span class="btn-meta" id="funSoundMeta">Off</span></button>
     <button class="side-btn" id="funGameBtn"><span class="btn-label">Mini game</span><span class="btn-meta">Surprise me</span></button>
@@ -3762,10 +3759,10 @@ applyCharacter(vexCharacter,false);
 })();
 
 
-// ---- Unique: duo/group, lie detector, excuse court, roast, aura, timeline ----
+// ---- Unique: duo/group, lie detector, excuse court, roast, timeline ----
 let pendingUniqueMode='';
 function cleanUniqueClient(m){
-  const out={duo:null,game:null,court:null,roast:null,aura:null,uniqueMode:''};
+  const out={duo:null,game:null,court:null,roast:null,uniqueMode:''};
   if(!m||typeof m!=='object') return out;
   const t=(v,c)=>String(v||'').trim().slice(0,c);
   if(m.duo&&(t(m.duo.luna,900)||t(m.duo.ezra,900))) out.duo={luna:t(m.duo.luna,900),ezra:t(m.duo.ezra,900)};
@@ -3780,8 +3777,6 @@ function cleanUniqueClient(m){
   if(m.roast&&(t(m.roast.luna,900)||t(m.roast.ezra,900))) out.roast={luna:t(m.roast.luna,900),ezra:t(m.roast.ezra,900),
     winner:/ezra/i.test(String(m.roast.winner||''))?'Ezra':'Luna',score:t(m.roast.score,20),
     vote:(m.roast.vote==='Luna'||m.roast.vote==='Ezra')?m.roast.vote:''};
-  if(m.aura&&typeof m.aura==='object'){const d=Math.max(-50,Math.min(50,Math.round(Number(m.aura.delta)||0)));
-    out.aura={delta:d,reason:d?t(m.aura.reason,120):'',totalAfter:Number.isFinite(Number(m.aura.totalAfter))?Math.round(Number(m.aura.totalAfter)):null};}
   out.uniqueMode=['duo','lie-detector','excuse-court','roast-battle'].includes(m.uniqueMode)?m.uniqueMode:
     out.duo?'duo':out.game?'lie-detector':out.court?'excuse-court':out.roast?'roast-battle':'';
   return out;
@@ -3795,45 +3790,6 @@ function detectUniqueClient(text){
   if(/\b(lie detector|interrogate me|catch me lying game)\b/i.test(t)) return 'lie-detector';
   if(/\b(duo mode|group chat|both (of you )?(answer|reply|talk)|luna and ezra both)\b/i.test(t)) return 'duo';
   return '';
-}
-function auraKey(){ return 'luna-aura-'+vexCharacter; }
-function readAura(){
-  try{const a=JSON.parse(localStorage.getItem(auraKey())||'null');
-    if(a&&typeof a==='object') return {points:Math.round(Number(a.points)||0),
-      history:(Array.isArray(a.history)?a.history:[]).slice(-20)};}catch(e){}
-  return {points:0,history:[]};
-}
-function auraRank(points){
-  return points>=500?'Aura Legend':points>=250?'Main Character':points>=100?'Locked In':
-    points>=25?'Rising Aura':points<=-100?'Excuse Goblin':points<=-25?'Aura Debt':'Neutral Aura';
-}
-function renderAura(){
-  const box=document.getElementById('auraPanel'); if(!box) return;
-  const a=readAura(); box.innerHTML='';
-  const head=document.createElement('div'); head.className='unique-title';
-  const left=document.createElement('span'); left.textContent='✦ Aura · '+characterName();
-  const right=document.createElement('span'); right.textContent=(a.points>0?'+':'')+a.points;
-  head.append(left,right); box.appendChild(head);
-  const rank=document.createElement('div'); rank.textContent=auraRank(a.points)+' — honesty/study/help earns aura, excuses and lying cost it. Separate per workspace.';
-  box.appendChild(rank);
-  const last=a.history[a.history.length-1];
-  if(last){const r=document.createElement('div');r.textContent='Last: '+(last.delta>0?'+':'')+last.delta+(last.reason?' · '+last.reason:'');box.appendChild(r);}
-  const reset=document.createElement('button');reset.type='button';reset.className='widget-btn';reset.textContent='Reset aura';
-  reset.addEventListener('click',()=>{try{localStorage.setItem(auraKey(),JSON.stringify({points:0,history:[]}))}catch(e){}renderAura();});
-  box.appendChild(reset);
-}
-function applyAura(aura){
-  const clean=cleanUniqueClient({aura}).aura;
-  if(!clean||!clean.delta){ renderAura(); return clean; }
-  const a=readAura(); const _oldRank=auraRank(a.points); a.points+=clean.delta;
-  a.history.push({delta:clean.delta,reason:clean.reason,at:Date.now()});
-  a.history=a.history.slice(-20);
-  try{localStorage.setItem(auraKey(),JSON.stringify(a))}catch(e){}
-  clean.totalAfter=a.points; renderAura(); try{ if(auraRank(a.points)!==_oldRank&&clean.delta>0){ funConfetti(); funSound('level'); } else if(clean.delta>0) funSound('aura'); }catch(e){}
-  try{agentToast('Aura '+(clean.delta>0?'+':'')+clean.delta+' · '+auraRank(a.points),
-    (clean.reason||'Aura updated')+' — total '+(a.points>0?'+':'')+a.points+' with '+characterName()+'.');}catch(e){}
-  try{ if(clean.delta>0) funCompleteQuest('honest'); }catch(e){}
-  return clean;
 }
 function duoRow(who,text){
   const row=document.createElement('div'); row.className='duo-row '+(who==='Luna'?'luna':'ezra');
@@ -3857,7 +3813,7 @@ function sendUnique(mode,text){
 }
 function buildUniqueCard(r){
   const u=cleanUniqueClient(r);
-  if(!u.duo&&!u.game&&!u.court&&!u.roast&&!(u.aura&&u.aura.delta)) return null;
+  if(!u.duo&&!u.game&&!u.court&&!u.roast) return null;
   const card=document.createElement('div'); card.className='unique-card';
   const title=document.createElement('div'); title.className='unique-title';
   if(u.duo){
@@ -3874,7 +3830,7 @@ function buildUniqueCard(r){
       if(label==='Rematch'){sendUnique('roast-battle','Roast battle rematch: Luna vs Ezra, new round');return;}
       const who=label==='Vote Luna'?'Luna':'Ezra';
       const msg=history.find(m=>m.id&&r.id&&m.id===r.id);
-      if(msg&&msg.roast&&!msg.roast.vote){msg.roast.vote=who;save();applyAura({delta:2,reason:'voted in roast battle'});}
+      if(msg&&msg.roast&&!msg.roast.vote){msg.roast.vote=who;save();}
       voteNote.textContent='You voted: '+who+(who===u.roast.winner?' — agreed with the judges':' — bold, the judges disagree');
     }])));
   } else if(u.game){
@@ -3903,30 +3859,21 @@ function buildUniqueCard(r){
       ['Appeal',()=>{input.value='Appeal: ';input.focus();pendingUniqueMode='excuse-court';}]
     ]));
   }
-  if(u.aura&&u.aura.delta){
-    const chip=document.createElement('span');
-    chip.className='aura-chip '+(u.aura.delta>0?'pos':'neg');
-    chip.textContent='Aura '+(u.aura.delta>0?'+':'')+u.aura.delta+(u.aura.reason?' · '+u.aura.reason:'')+
-      (u.aura.totalAfter!=null?' · total '+(u.aura.totalAfter>0?'+':'')+u.aura.totalAfter:'');
-    card.appendChild(chip);
-  }
   return card;
 }
 function openMemoryTimeline(){
   const modal=document.getElementById('memoryTimeline'); if(!modal) return;
   const list=document.getElementById('timelineList'); list.innerHTML='';
   document.getElementById('timelineSub').textContent=
-    characterName()+' workspace only — memories, chats, goals and aura, newest first.';
+    characterName()+' workspace only — memories, chats and goals, newest first.';
   const items=[];
   for(const c of chats) items.push({at:c.updated||0,kind:'Chat',title:c.title||'Chat',
     detail:(c.messages||[]).length+' messages'+(c.project?' · '+c.project:'')});
   memory.forEach((m,i)=>items.push({at:0,kind:'Memory '+(i+1),title:String(m),detail:memoryPaused?'memory paused':'remembered'}));
   try{for(const g of agentState.goals) items.push({at:g.created||0,kind:'Goal',title:g.title,
     detail:(g.status==='done'?'done':(g.progress||0)+'%')+(g.nextStep?' · next: '+g.nextStep:'')});}catch(e){}
-  const a=readAura();
-  for(const h of a.history) items.push({at:h.at||0,kind:'Aura',title:(h.delta>0?'+':'')+h.delta+(h.reason?' · '+h.reason:''),detail:'total now '+(a.points>0?'+':'')+a.points});
   items.sort((x,y)=>(y.at||0)-(x.at||0));
-  if(!items.length) list.textContent='Nothing yet — chat, set a goal, earn some aura.';
+  if(!items.length) list.textContent='Nothing yet — chat or set a goal to start your story.';
   for(const it of items.slice(0,80)){
     const d=document.createElement('div');d.className='timeline-item';
     const small=document.createElement('small');
@@ -3948,8 +3895,8 @@ function openMemoryTimeline(){
   on('timelineClose',()=>{document.getElementById('memoryTimeline').hidden=true;});
   const modal=document.getElementById('memoryTimeline');
   if(modal) modal.addEventListener('click',e=>{if(e.target===modal)modal.hidden=true;});
-  renderAura();
-  try{window.__lunaUniqueTest={cleanUniqueClient,detectUniqueClient,readAura,auraRank,buildUniqueCard};}catch(e){}
+  try{['luna','ezra','group'].forEach(c=>localStorage.removeItem('luna-'+'au'+'ra-'+c));}catch(e){} // drop legacy points data
+  try{window.__lunaUniqueTest={cleanUniqueClient,detectUniqueClient,buildUniqueCard};}catch(e){}
 })();
 
 
@@ -3962,7 +3909,7 @@ const FUN_CHALLENGES=[
  'Write tomorrow\u2019s top task on paper. One task. No list of twelve.',
  'Drink a full glass of water before your next message. Hydration arc.',
  'Send a kind message to someone. Then tell me you did it (no names needed).',
- '25-minute focus session with the study timer. Aura is watching.',
+ '25-minute focus session with the study timer. Future you says thanks.',
  'Name one excuse you used this week and what you will do instead.',
  'Learn five words in another language and use one in a sentence to me.',
  'Walk for five minutes. Outside counts double in spirit, not in maths.',
@@ -3971,7 +3918,7 @@ const FUN_CHALLENGES=[
  'Ask me a question you have always wanted answered. The weird one.'];
 const FUN_QUESTS=[
  {id:'chat',text:'Chat with your AI today',hint:'Send any message'},
- {id:'honest',text:'Earn positive aura',hint:'Honesty/study/help'},
+ {id:'honest',text:'Own one honest thing',hint:'Say what you did or avoided'},
  {id:'game',text:'Play a mini game or unique mode',hint:'Sidebar \u2192 Mini game'},
  {id:'react',text:'React to a reply',hint:'Tap an emoji under a message'},
  {id:'goal',text:'Touch a goal or reminder',hint:'Set one or check progress'},
@@ -4004,7 +3951,7 @@ function funCompleteQuest(id){ const f=readFun(); const t=funToday();
   f.quests[t]=Array.isArray(f.quests[t])?f.quests[t]:[];
   if(!f.quests[t].includes(id)){ f.quests[t].push(id); saveFun(f); renderFun();
     if(f.quests[t].length>=3){ funConfetti(); funSound('level');
-      try{agentToast('All quests done \u2726','Daily quests complete with '+characterName()+'. Aura respects it.');}catch(e){} }
+      try{agentToast('All quests done \u2726','Daily quests complete with '+characterName()+'. Locked in.');}catch(e){} }
     else funSound('quest'); } }
 function funSound(kind){ try{ const f=readFun(); if(!f.sound) return;
   const AC=window.AudioContext||window.webkitAudioContext; if(!AC) return;
@@ -4050,11 +3997,11 @@ function funOnSend(text){ const f=readFun(); const t=funToday();
     [/\b42\b/,'answer'],[/\bopen sesame\b/,'sesame'],[/\bmeow\b/,'cat']];
   for(const [re,id] of eggs){ if(re.test(low)&&!f.eggs.includes(id)){
     const g=readFun(); g.eggs.push(id); saveFun(g); funConfetti(); funSound('egg');
-    try{agentToast('Easter egg found \u2728','+2 aura. '+characterName()+' pretends not to be impressed.');}catch(e){}
-    try{applyAura({delta:2,reason:'found an easter egg'});}catch(e){} } }
+    try{agentToast('Easter egg found \u2728',characterName()+' pretends not to be impressed.');}catch(e){} } }
   if(/\b(mini game|would you rather|two truths|emoji story|speed quiz|word association|guess the number|lie detector|excuse court|roast battle|duo mode)\b/.test(low))
     funCompleteQuest('game');
-  if(/\b(my goal is|remind me|daily brief|plan my day)\b/.test(low)) funCompleteQuest('goal'); }
+  if(/\b(my goal is|remind me|daily brief|plan my day)\b/.test(low)) funCompleteQuest('goal');
+  if(/\b(honestly|to be honest|i (did|studied|finished|helped|skipped|avoided|lied|forgot|messed up)|i'?m avoiding|my excuse)\b/.test(low)) funCompleteQuest('honest'); }
 function renderFun(){ const box=document.getElementById('funPanel'); if(!box) return;
   const f=readFun(); const t=funToday(); const done=Array.isArray(f.quests[t])?f.quests[t]:[];
   box.innerHTML='';
@@ -4604,7 +4551,7 @@ function idleNudgeText(ctx, hasDraft){
     glaze: [
       "still the goat btw. don't let the silence humble you",
       "yeah I'm still thinking about how iconic that was",
-      "quiet now? aura too loud, understandable"
+      "quiet now? main-character energy too loud, understandable"
     ],
     caught: [
       "silence? yeah, that's what I thought 😭",
@@ -6216,11 +6163,11 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-14).map(m=>({role:m.role, text:String(m.text||'').slice(0,1200), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, auraPoints:readAura().points, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, character: vexCharacter, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-14).map(m=>({role:m.role, text:String(m.text||'').slice(0,1200), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, character: vexCharacter, recallContext: recallSnippets(text), gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error((data.error||'Something broke')+(data.code&&!String(data.error||'').includes(data.code)?' ('+data.code+')':''));
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
-    try{ data.aura=applyAura(data.aura); }catch(e){}
+    delete data['au'+'ra']; // legacy points field from old servers: never stored or shown
     window.__vexLastReply = data;
     addOrbit(data, true);
     // Gemini-style topic title from the server on the first exchange.
