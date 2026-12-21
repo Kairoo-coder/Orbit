@@ -156,7 +156,7 @@ function sanitizeUniqueMode(v){ return cleanUniqueMode(v); }
 function sanitizeUniqueFields(m){
   if(!m || typeof m !== "object") return {};
   const mode = cleanUniqueMode(m.uniqueMode) ||
-    (m.duo ? "duo" : m.game ? "lie-detector" : m.court ? "excuse-court" : m.roast ? "roast-battle" : "");
+    (m.duo ? "duo" : "");
   const u = cleanUnique(m, mode);
   return { duo: u.duo, game: u.game, court: u.court, roast: u.roast, uniqueMode: mode };
 }
