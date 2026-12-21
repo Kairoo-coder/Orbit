@@ -3,7 +3,7 @@
 // icons, og) so a new deploy is picked up on next load/refresh; cache is
 // only an offline fallback. API is network-only, never cached.
 // Bump CACHE_VERSION when this file changes; old caches are deleted.
-const CACHE_VERSION = 'vex-v21';
+const CACHE_VERSION = 'vex-v22';
 const SHELL = ['/','/index.html','/manifest.webmanifest','/luna-hero-192.png','/luna-hero-512.png','/luna-hero-maskable-192.png','/luna-hero-maskable-512.png','/luna-hero-logo.png','/luna-hero-apple-touch.png','/og-luna-hero.jpg','/privacy.html','/delete-account.html','/luna.png','/ezra.png'];
 
 self.addEventListener('install', (event) => {

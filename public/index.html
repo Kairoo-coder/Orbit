@@ -10054,5 +10054,231 @@ else setTimeout(init,120);
 window.__lunaPolishTest={dayPart:dayPart,prompts:PROMPTS,nearestExam:nearestExam};
 })();
 </script>
+<style id="luna-cleanui-css">
+/* Luna Clean UI: minimal sidebar, Features/Settings as full pages, generous spacing.
+   Professional monochrome; Luna A logo unchanged. */
+html[data-theme] #sidebar{width:288px;padding:22px 16px 16px;display:flex;flex-direction:column;
+  overflow:hidden}
+html[data-theme] #sidebar .brand{margin:2px 4px 24px;gap:12px;flex:none}
+html[data-theme] #sidebar .brand-duo img,html[data-theme] .brand .logo,html[data-theme] #sidebar .app-logo{
+  width:38px;height:38px;border-radius:11px}
+html[data-theme] #sidebar .brand h1{font-size:18px}
+html[data-theme] #sidebar .brand p{font-size:12.5px;margin-top:2px}
+html[data-theme] #newChat{min-height:48px;border-radius:12px;padding:0 16px;margin-bottom:12px;flex:none}
+html[data-theme] #sidebar .chat-search{min-height:46px;border-radius:12px;margin:0 0 12px;flex:none}
+html[data-theme] #sidebar .character-switch{margin:0 0 22px;padding:4px;border-radius:12px;flex:none}
+html[data-theme] #sidebar .character-btn{min-height:42px;border-radius:9px}
+html[data-theme] #sidebar .side-label{margin:0 8px 8px;flex:none}
+html[data-theme] #sidebar .chat-meta{margin:0 8px 6px;flex:none}
+html[data-theme] #sidebar .chat-list{flex:1 1 auto;min-height:72px;overflow-y:auto;overflow-x:hidden;
+  scrollbar-width:thin;padding-right:2px}
+html[data-theme] #sidebar .chat-item{min-height:46px;margin:2px 0;padding:10px 12px;border-radius:12px}
+.cleanui-nav{flex:none;border-top:1px solid var(--line);margin-top:16px;padding-top:14px;
+  display:flex;flex-direction:column;gap:4px}
+html[data-theme] .cleanui-nav-btn{width:100%;min-height:48px;border:0;border-radius:12px;background:transparent;
+  display:flex;align-items:center;gap:12px;padding:0 12px;color:var(--ink);font:inherit;font-size:15px;
+  font-weight:500;cursor:pointer;text-align:left}
+html[data-theme] .cleanui-nav-btn:hover{background:var(--hover)}
+html[data-theme] .cleanui-nav-btn .ui-icon{width:20px;height:20px;color:var(--mut);flex:none}
+html[data-theme] .cleanui-nav-btn .cleanui-chev{margin-left:auto;color:var(--mut);font-size:18px}
+html[data-theme] #sidebar .clean-account{flex:none;border-top:0;padding-top:14px;margin-top:2px}
+html[data-theme] #sidebar .clean-account .side-label{margin:0 8px 8px}
+html[data-theme] #sidebar #installBtn{flex:none;min-height:48px;border-radius:12px;padding:0 12px}
+/* Main chat breathing room */
+html[data-theme] header{min-height:60px;padding:10px 22px}
+html[data-theme] .wrap{max-width:760px;gap:36px;padding:0 24px}
+html[data-theme] .greet{margin-top:10vh}
+html[data-theme] .chips{gap:10px;margin-top:22px}
+html[data-theme] .composer{min-height:60px}
+.polish-dash{margin-top:34px}
+.polish-cards{gap:12px}
+.polish-card{padding:18px;border-radius:18px;min-height:126px}
+.polish-quick{margin-top:14px;gap:9px}
+/* Full pages */
+.cleanui-page{position:fixed;inset:0;z-index:120;background:var(--bg);color:var(--ink);
+  overflow-y:auto;overflow-x:hidden;animation:cleanuiIn .28s cubic-bezier(.22,.8,.3,1) both}
+.cleanui-page[hidden]{display:none}
+@keyframes cleanuiIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+body.cleanui-page-open{overflow:hidden}
+.cleanui-page-head{position:sticky;top:0;z-index:2;background:var(--bg);
+  border-bottom:1px solid var(--line)}
+.cleanui-page-head-in{max-width:920px;margin:0 auto;padding:18px 28px;display:flex;
+  align-items:center;gap:16px}
+.cleanui-back{flex:none;min-height:42px;padding:0 16px;border:1px solid var(--line);border-radius:999px;
+  background:transparent;color:var(--ink);font:inherit;font-size:14px;font-weight:500;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px}
+.cleanui-back:hover{background:var(--hover)}
+.cleanui-page-head h2{font-size:22px;font-weight:600;letter-spacing:-.02em;margin:0;line-height:1.2}
+.cleanui-page-head p{margin:2px 0 0;color:var(--mut);font-size:13.5px}
+.cleanui-page-logo{margin-left:auto;width:38px;height:38px;border-radius:11px;flex:none}
+.cleanui-page-body{max-width:920px;margin:0 auto;padding:34px 28px 72px}
+.cleanui-page-body.settings{max-width:700px}
+.cleanui-page .clean-accordion{border-top:0}
+.cleanui-page .clean-accordion>summary{display:none}
+.cleanui-page .clean-body{padding:0}
+.cleanui-search{width:100%;box-sizing:border-box;min-height:50px;border:1px solid var(--line);
+  border-radius:14px;background:var(--pro-card);color:var(--ink);font:inherit;font-size:15px;
+  padding:0 16px;margin:0 0 26px}
+.cleanui-search::placeholder{color:var(--mut)}
+/* Features tool grid: roomy cards */
+html[data-theme] .cleanui-page .clean-body.polish-grid{display:grid;grid-template-columns:repeat(3,1fr);
+  gap:12px;padding:0}
+html[data-theme] .cleanui-page .polish-grid .side-btn{min-height:120px;padding:18px;border-radius:16px;gap:10px}
+html[data-theme] .cleanui-page .polish-grid .side-btn .btn-label{font-size:14.5px}
+html[data-theme] .cleanui-page .polish-grid .side-btn .btn-meta{font-size:12.5px;line-height:1.5}
+.cleanui-page .polish-grid .clean-sublabel{margin:24px 2px 2px;font-size:12px}
+.cleanui-page .polish-grid .clean-sublabel:first-child{margin-top:0}
+.cleanui-page .memory-box,.cleanui-page .study-panel{border-radius:16px;padding:18px}
+/* Settings rows: spaced cards */
+html[data-theme] .cleanui-page .clean-body.settings-body{display:flex;flex-direction:column;gap:8px}
+html[data-theme] .cleanui-page .settings-body .side-btn{min-height:54px;padding:12px 16px;
+  border:1px solid var(--line);border-radius:14px;background:var(--pro-card);font-size:15px}
+html[data-theme] .cleanui-page .settings-body .side-btn:hover{border-color:var(--mut);background:var(--pro-card)}
+.cleanui-page .polish-profile{padding:20px;border-radius:18px;margin:0 0 18px}
+.cleanui-page .clean-sublabel{margin:20px 4px 4px}
+@media(max-width:760px){
+  html[data-theme] #sidebar{width:min(300px,88vw);padding:20px 16px 14px}
+  html[data-theme] .wrap{padding:0 18px;gap:30px}
+  .cleanui-page-head-in{padding:14px 18px}
+  .cleanui-page-body{padding:26px 18px 60px}
+  html[data-theme] .cleanui-page .clean-body.polish-grid{grid-template-columns:1fr 1fr;gap:10px}
+  html[data-theme] .cleanui-page .polish-grid .side-btn{min-height:112px;padding:16px}
+}
+@media (prefers-reduced-motion:reduce){.cleanui-page{animation:none}}
+</style>
+<script id="luna-cleanui-js">
+/* Luna Clean UI: sidebar keeps only brand, New chat, search, Luna/Ezra/Group,
+   chats, Features, Settings, Account. Features and Settings open as full
+   pages (the existing accordion nodes are moved, handlers intact, so every
+   tool/setting keeps working). Fail-safe: any error leaves the old layout. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var ICONS={
+ features:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>',
+ settings:'<circle cx="12" cy="12" r="3.2"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/>'};
+function icon(n){return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'}
+/* Buttons that toggle a panel/toggle inside the page: keep the page open. */
+var KEEP_OPEN={memoryBtn:1,studyBtn:1,deepResearchSide:1,voiceStudioBtn:1,themeBtn:1,
+ autoSpeakBtn:1,idleFollowBtn:1,notificationsBtn:1,genzToneBtn:1,aboutBtn:1,shareBtn:1};
+var pages={},lastFocus=null,current=null;
+function makePage(key,title,sub){
+ var page=document.createElement('section');
+ page.className='cleanui-page';page.id='cleanui-'+key+'-page';page.hidden=true;
+ page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');
+ page.setAttribute('aria-label',title);
+ page.innerHTML='<div class="cleanui-page-head"><div class="cleanui-page-head-in">'+
+  '<button type="button" class="cleanui-back" data-cleanui-back>\u2190 Back</button>'+
+  '<div><h2>'+title+'</h2><p>'+sub+'</p></div>'+
+  '<img class="cleanui-page-logo" src="/luna-hero-logo.png" alt="">'+
+  '</div></div><div class="cleanui-page-body'+(key==='settings'?' settings':'')+'"></div>';
+ document.body.appendChild(page);
+ page.querySelector('[data-cleanui-back]').addEventListener('click',function(){closePage(true)});
+ page.addEventListener('click',function(e){
+   var b=e.target.closest('button,a');
+   if(!b||b.hasAttribute('data-cleanui-back'))return;
+   if(b.id&&KEEP_OPEN[b.id])return;
+   if(b.closest('.polish-profile'))return;
+   if(b.classList.contains('privacy-link'))return;
+   setTimeout(function(){closePage(false)},0);
+ });
+ pages[key]=page;
+ return page;
+}
+function openPage(key,push){
+ var page=pages[key];if(!page)return;
+ Object.keys(pages).forEach(function(k){pages[k].hidden=k!==key});
+ current=key;lastFocus=document.activeElement;
+ document.body.classList.add('cleanui-page-open');
+ document.body.classList.remove('sidebar-open');
+ page.scrollTop=0;
+ if(push!==false){try{history.pushState({cleanui:key},'','#'+key)}catch(e){}}
+ var back=page.querySelector('[data-cleanui-back]');if(back)back.focus();
+}
+function closePage(viaBack){
+ if(!current)return;
+ if(viaBack&&location.hash==='#'+current){try{history.back();return}catch(e){}}
+ Object.keys(pages).forEach(function(k){pages[k].hidden=true});
+ current=null;document.body.classList.remove('cleanui-page-open');
+ if(location.hash==='#features'||location.hash==='#settings'){
+   try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function navButton(key,label){
+ var b=document.createElement('button');
+ b.type='button';b.className='cleanui-nav-btn';b.id='cleanui'+label+'Btn';
+ b.setAttribute('aria-haspopup','dialog');
+ b.innerHTML=icon(key)+'<span>'+label+'</span><span class="cleanui-chev" aria-hidden="true">\u203A</span>';
+ b.addEventListener('click',function(){openPage(key)});
+ return b;
+}
+function build(){
+ var sidebar=$('sidebar');
+ if(!sidebar||sidebar.dataset.cleanui)return false;
+ var tools=document.querySelector('.clean-accordion[data-clean-section="tools"]');
+ var settings=document.querySelector('.clean-accordion[data-clean-section="settings"]');
+ if(!tools||!settings)return false;
+ sidebar.dataset.cleanui='1';
+ var featuresPage=makePage('features','Features','Study, create and decide \u2014 every tool in one place.');
+ var settingsPage=makePage('settings','Settings','Appearance, voice and your Luna preferences.');
+ var fBody=featuresPage.querySelector('.cleanui-page-body');
+ var search=document.createElement('input');
+ search.type='search';search.className='cleanui-search';search.id='cleanuiToolSearch';
+ search.placeholder='Search features';search.setAttribute('aria-label','Search features');
+ search.addEventListener('input',function(){
+   var q=search.value.trim().toLowerCase();
+   fBody.querySelectorAll('.side-btn').forEach(function(b){
+     b.style.display=!q||b.textContent.toLowerCase().indexOf(q)>-1?'':'none'});
+   fBody.querySelectorAll('.clean-sublabel').forEach(function(l){
+     l.style.display=q?'none':''});
+ });
+ fBody.appendChild(search);
+ tools.open=true;settings.open=true;
+ fBody.appendChild(tools);
+ var sBody=settingsPage.querySelector('.cleanui-page-body');
+ sBody.appendChild(settings);
+ var sInner=settings.querySelector('.clean-body');
+ if(sInner)sInner.classList.add('settings-body');
+ /* Minimal sidebar order. */
+ var nav=document.createElement('nav');nav.className='cleanui-nav';
+ nav.setAttribute('aria-label','Features and settings');
+ nav.appendChild(navButton('features','Features'));
+ nav.appendChild(navButton('settings','Settings'));
+ var account=sidebar.querySelector('.clean-account');
+ var install=$('installBtn');
+ if(account)sidebar.insertBefore(nav,account);else sidebar.appendChild(nav);
+ if(install)sidebar.appendChild(install);
+ /* Re-assert top order: brand, New chat, search, character, Chats, list. */
+ var brand=sidebar.querySelector('.brand'),newChat=$('newChat'),
+     searchBox=sidebar.querySelector('.chat-search'),
+     character=sidebar.querySelector('.character-switch'),
+     chatList=$('chatList'),chatMeta=sidebar.querySelector('.chat-meta'),
+     chatsLabel=null;
+ Array.prototype.forEach.call(sidebar.children,function(el){
+   if(el.classList&&el.classList.contains('side-label')&&
+      el.textContent.trim()==='Chats')chatsLabel=el});
+ var order=[brand,newChat,searchBox,character,chatsLabel,chatMeta,chatList,nav,account,install];
+ order.forEach(function(el){if(el)sidebar.appendChild(el)});
+ document.addEventListener('keydown',function(e){
+   if(e.key==='Escape'&&current)closePage(true)});
+ window.addEventListener('popstate',function(){
+   var h=location.hash.replace('#','');
+   if(pages[h])openPage(h,false);else if(current)closePage(false);
+ });
+ var h=location.hash.replace('#','');
+ if(pages[h])openPage(h,false);
+ try{window.__lunaCleanuiTest={pages:Object.keys(pages),openPage:openPage,closePage:closePage}}catch(e){}
+ return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+ tries++;
+ var done=false;
+ try{done=build()}catch(e){done=true}
+ if(done||tries>40)clearInterval(iv);
+},150);
+})();
+</script>
+
 </body>
 </html>
