@@ -1587,7 +1587,7 @@ html[data-theme="dark"] .all-toast{background:#101012;
 .clean-accordion[data-clean-section="apps"],#appsBox,#pushSetupBtn,#pushPanel,#pushTestBtn,
 #feedbackDashBtn,#feedbackPanel,#auditBtn,#auditPanel,
 label[for="projectFilter"],#projectFilter,#currentProject,#projectName,#projectCreate,#projectAssign,
-.widget-card,.canvas-modal,button[aria-label="Preview HTML in Luna Canvas"],.project-tag{display:none!important}
+.widget-card,.project-tag{display:none!important}
 .explode-row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
 .explode-btn{border:1px solid var(--line,#333);background:transparent;color:inherit;border-radius:999px;padding:8px 12px;cursor:pointer;font:inherit;font-size:13px}
 .explode-btn[aria-pressed="true"]{background:#7c3aed;color:#fff;border-color:#7c3aed}
@@ -7591,7 +7591,7 @@ function renderAuth(){
 .memory-item{display:flex;gap:8px;align-items:flex-start;justify-content:space-between;padding:5px 0;border-bottom:1px solid var(--line,#222)}
 .memory-item button{background:none;border:0;color:#c4b5fd;cursor:pointer}
 .canvas-modal{position:fixed;inset:0;z-index:9999;background:rgba(0,0,0,.72);display:flex;align-items:center;justify-content:center;padding:14px}
-.canvas-card{width:min(980px,100%);height:min(820px,94vh);background:#0b0b10;color:#fff;border:1px solid #333;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.canvas-card{width:min(980px,100%);height:min(820px,94vh);background:#171717;color:#f5f5f5;border:1px solid #3a3a3a;border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
 .canvas-head{display:flex;gap:8px;align-items:center;padding:10px 12px;border-bottom:1px solid #2a2a33}.canvas-head strong{flex:1}
 .canvas-card iframe{flex:1;width:100%;border:0;background:#fff}
 .math-block{overflow-x:auto;padding:8px 0}.mermaid-box{overflow-x:auto;background:#fff;color:#111;border-radius:12px;padding:12px;margin:8px 0}
@@ -7616,13 +7616,13 @@ document.addEventListener('click',e=>{
 });
 setInterval(paintBestToggles,700);paintBestToggles();
 // Canvas preview for HTML code blocks (sandboxed, no same-origin)
-function openCanvas(code){ return; // Explode: canvas removed
- const modal=document.createElement('div');modal.className='canvas-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','Canvas preview');
- modal.innerHTML='<div class="canvas-card"><div class="canvas-head"><strong>Luna Canvas</strong><button class="best-chip" data-a="dl">Download HTML</button><button class="best-chip" data-a="close">Close</button></div><iframe title="Canvas preview" sandbox="allow-scripts allow-modals"></iframe></div>';
+function openCanvas(code){
+ const modal=document.createElement('div');modal.className='canvas-modal';modal.setAttribute('role','dialog');modal.setAttribute('aria-label','App preview');
+ modal.innerHTML='<div class="canvas-card"><div class="canvas-head"><strong>App preview</strong><button class="best-chip" data-a="dl">Download HTML</button><button class="best-chip" data-a="close">Close</button></div><iframe title="Canvas preview" sandbox="allow-scripts allow-modals"></iframe></div>';
  const frame=modal.querySelector('iframe');
  const doc=/<html[\s>]/i.test(code)?code:'<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font-family:system-ui;margin:0;padding:20px}</style></head><body>'+code+'</body></html>';
  frame.srcdoc=doc;
- modal.addEventListener('click',e=>{if(e.target===modal||e.target.dataset.a==='close')modal.remove();if(e.target.dataset.a==='dl')download('vex-canvas.html',doc,'text/html;charset=utf-8')});
+ modal.addEventListener('click',e=>{if(e.target===modal||e.target.dataset.a==='close')modal.remove();if(e.target.dataset.a==='dl')download('luna-app.html',doc,'text/html;charset=utf-8')});
  document.body.appendChild(modal);
 }
 window.__vexOpenCanvas=openCanvas;
@@ -9562,5 +9562,208 @@ else setTimeout(init,350);
 })();
 </script>
 
+
+<style id="luna-mind-css">
+html[data-theme] .mind-modal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+html[data-theme="light"] .mind-modal{background:rgba(0,0,0,.45)}
+html[data-theme] .mind-modal[hidden]{display:none}
+html[data-theme] .mind-card{width:min(620px,100%);max-height:min(88dvh,860px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px}
+html[data-theme] .mind-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+html[data-theme] .mind-head h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .mind-desc{color:var(--mut);font-size:14px;line-height:1.55;margin:6px 0 18px}
+html[data-theme] .mind-close{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+html[data-theme] .mind-field{margin:0 0 14px}
+html[data-theme] .mind-field label{display:block;color:var(--mut);font-size:13px;font-weight:500;margin:0 0 6px}
+html[data-theme] .mind-field input,html[data-theme] .mind-field textarea,html[data-theme] .mind-field select{width:100%;box-sizing:border-box;background:var(--pro-card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+html[data-theme] .mind-field textarea{min-height:84px;resize:vertical;line-height:1.5}
+html[data-theme] .mind-field input:focus,html[data-theme] .mind-field textarea:focus,html[data-theme] .mind-field select:focus{outline:none;border-color:var(--mut)}
+html[data-theme] .mind-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+html[data-theme] .mind-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
+html[data-theme] .mind-btn.primary{background:var(--pro-invert);color:var(--pro-invert-ink);border-color:var(--pro-invert);font-weight:500}
+html[data-theme] .mind-note{color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:12px}
+html[data-theme] .mind-saved{border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:14px;line-height:1.6;white-space:pre-line}
+html[data-theme] .mind-saved:empty{display:none}
+html[data-theme] .mind-err{color:var(--ink);font-size:13px;margin-top:10px}
+html[data-theme] .mind-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);z-index:140;background:var(--pro-invert);color:var(--pro-invert-ink);border-radius:999px;padding:10px 18px;font-size:13.5px;max-width:min(92vw,520px);text-align:center}
+@media(max-width:760px){html[data-theme] .mind-card{padding:20px 16px;border-radius:16px}}
+</style>
+<div class="mind-modal" id="mindModal" hidden role="dialog" aria-modal="true" aria-labelledby="mindTitle">
+  <div class="mind-card">
+    <div class="mind-head"><h3 id="mindTitle">Tool</h3><button type="button" class="mind-close" id="mindClose">Close</button></div>
+    <p class="mind-desc" id="mindDesc"></p>
+    <div class="mind-saved" id="mindSaved"></div>
+    <form id="mindForm" novalidate><div id="mindFields"></div>
+      <div class="mind-row"><button type="submit" class="mind-btn primary" id="mindSubmit">Start</button></div>
+      <div class="mind-err" id="mindErr" role="alert"></div>
+      <p class="mind-note" id="mindNote"></p>
+    </form>
+  </div>
+</div>
+<script id="luna-mind-js">
+/* Luna Advanced: Future You, Voice Tutor Live, Instant App Builder,
+   Research Agent, Personal Daily Brief. Guided forms over existing
+   memory/goals/exams/Live/deep-research/canvas. Professional, no games. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function track(e){try{if(window.__lunaTrack)window.__lunaTrack(e)}catch(x){}}
+function character(){try{return vexCharacter||'luna'}catch(e){return 'luna'}}
+function daysUntil(ds){var t=new Date(ds+'T12:00:00');if(isNaN(t))return null;var n=new Date();n.setHours(12,0,0,0);return Math.round((t-n)/86400000)}
+function contextSnapshot(){
+  var parts=[];
+  try{
+    if(typeof memoryPaused==='undefined'||!memoryPaused){
+      var mem=(typeof memory!=='undefined'&&Array.isArray(memory))?memory.slice(-12):[];
+      if(mem.length)parts.push('What you remember about me: '+mem.map(function(m){return String(m).slice(0,160)}).join('; '));
+    }
+  }catch(e){}
+  try{
+    if(typeof agentState!=='undefined'&&agentState){
+      var goals=(agentState.goals||[]).filter(function(g){return g.status!=='done'}).slice(0,6);
+      if(goals.length)parts.push('My active goals: '+goals.map(function(g){return g.title+(g.progress?' ('+g.progress+'%)':'')+(g.due?' due '+g.due:'')}).join('; '));
+      var rems=(agentState.reminders||[]).filter(function(r){return !r.done}).slice(0,6);
+      if(rems.length)parts.push('My upcoming reminders: '+rems.map(function(r){return r.title+' at '+r.at}).join('; '));
+    }
+  }catch(e){}
+  try{
+    var exams=JSON.parse(lsGet('luna-useful-exams')||'[]').filter(function(x){var d=daysUntil(x.date);return d!==null&&d>=-1});
+    if(exams.length)parts.push('My exams: '+exams.map(function(x){return x.subject+' on '+x.date+' ('+daysUntil(x.date)+' days away)'}).join('; '));
+  }catch(e){}
+  var goal=lsGet('luna-useful-goal');if(goal)parts.push('My accountability goal: '+goal);
+  return parts.join('\n');
+}
+var F=function(k,label,type,ph,req,opts){return{k:k,label:label,type:type||'text',ph:ph||'',req:!!req,opts:opts||null}};
+var TOOLS=[
+{id:'future-you',label:'Future You',meta:'Check in',desc:'Luna speaks as the future version of you — grounded in your goals and memory — and checks what you did today. Saved on this device, per character.',
+ fields:[F('horizon','Future you, from when?','select','',0,['1 year from now','3 years from now','5 years from now','10 years from now']),F('focus','What future you cares about most','text','e.g. Getting into AI research, being disciplined with study'),F('today','What did you actually do today?','textarea','Honest version, including what you avoided'),F('style','Tone','select','',0,['Honest and kind','Direct, no excuses','Warm mentor'])],
+ prompt:function(v,ctx){return 'Future You check-in. Speak to me as my future self from '+(v.horizon||'3 years from now')+', in first person, '+(v.style||'honest and kind').toLowerCase()+'. '+(v.focus?'What future me cares about most: '+v.focus+'. ':'')+(v.today?'What I actually did today: '+v.today+'. ':'I have not told you what I did today — ask me. ')+'Use only what you know about me below; do not invent achievements or facts about my life. Structure: a short letter from future me (what today looks like from there, honestly), one thing I am doing right, one excuse future me sees through, exactly one concrete action for tomorrow, and one check-in question I must answer. Keep it believable, not motivational-poster fluff.'+(ctx?'\n\nContext:\n'+ctx:'')}},
+{id:'voice-tutor',label:'Voice Tutor Live',meta:'Talk & learn',desc:'A spoken tutor session. Luna asks one question at a time, corrects you immediately, and keeps answers short enough to listen to. Starts in chat, then opens Live voice.',
+ fields:[F('topic','Topic','text','e.g. Photosynthesis, Spanish conversation, quadratic equations',1),F('level','Your level','select','',0,['Beginner','School level','Intermediate','Advanced']),F('goal','Session goal','text','e.g. Be ready for Friday\'s quiz'),F('strict','Correction style','select','',0,['Correct me immediately','Let me finish, then correct','Quiz me hard'])],
+ prompt:function(v,ctx){return 'Voice Tutor session on '+v.topic+'. My level: '+(v.level||'school level')+'. '+(v.goal?'Goal: '+v.goal+'. ':'')+'Correction style: '+(v.strict||'correct me immediately').toLowerCase()+'. Teach by voice: ask ONE short question at a time and wait for my spoken answer, correct mistakes immediately and briefly, explain in plain spoken language (no lists, no markdown, no long paragraphs), check understanding before moving on, and never just hand over homework answers — coach me to them. Start now with a one-sentence intro and your first question.'}},
+{id:'app-builder',label:'Instant App Builder',meta:'Working app',desc:'Describe a small tool and Luna builds a working mini app you can preview and download as one HTML file.',
+ fields:[F('idea','What should the app do?','textarea','e.g. A revision timer with subjects, sessions and a weekly total',1),F('type','App type','select','',0,['Study tool','Planner / tracker','Calculator','Quiz / flashcards','Notes / writing','Other']),F('features','Must-have features','textarea','e.g. Add/delete items, totals, saves on the device'),F('look','Look','select','',0,['Professional monochrome','Clean light','Dark minimal'])],
+ prompt:function(v,ctx){return 'Build me a working mini app: '+v.idea+'. Type: '+(v.type||'study tool').toLowerCase()+'. '+(v.features?'Must-have features: '+v.features+'. ':'')+'Look: '+(v.look||'professional monochrome').toLowerCase()+', mobile-first, clean typography. Return ONE complete self-contained HTML file in a single ```html code block: inline CSS and JavaScript only, no external libraries, fonts, images or network calls, works offline, saves state in localStorage, handles empty states and invalid input, accessible labels and buttons. Before the code, 2-3 sentences on what it does and how to use it. After the code, one line telling me to tap Preview to try it and Download HTML to keep it. Make sure the JavaScript actually runs — no placeholders.'}},
+{id:'research-agent',label:'Research Agent',meta:'Sources & verdict',desc:'Deep research with sources, disagreements flagged honestly, and a clear verdict — not a pile of links.',
+ fields:[F('question','Research question','textarea','e.g. Is creatine safe for teenagers? What does the evidence actually say?',1),F('depth','Depth','select','',0,['Quick answer with sources','Thorough report','Compare the options']),F('angle','Angle / decision it informs','text','e.g. Deciding whether to buy it, school project, settling an argument')],
+ prompt:function(v,ctx){return 'Deep research: '+v.question+'\nDepth: '+(v.depth||'thorough report').toLowerCase()+'. '+(v.angle?'This informs: '+v.angle+'. ':'')+'Research it properly with sources. Structure: (1) the short answer first, (2) the strongest evidence with citations, (3) where sources disagree or evidence is weak — say so plainly, (4) what would change the conclusion, (5) a clear verdict/recommendation. Do not invent sources or statistics; if search results are thin, say what is uncertain.'}},
+{id:'daily-brief',label:'Daily Brief',meta:'Your day, 20 sec',desc:'Your goals, exam countdowns, reminders and memory turned into one short brief and a plan for today.',
+ fields:[F('time','Time you have today','text','e.g. Free after 4pm, about 3 hours'),F('focus','Today\'s focus (optional)','text','e.g. Maths revision before anything else'),F('energy','Energy / mood','select','',0,['Normal','Tired','Stressed','Motivated'])],
+ prompt:function(v,ctx){return 'Give me my daily brief. '+(v.time?'Time I have today: '+v.time+'. ':'')+(v.focus?'My focus today: '+v.focus+'. ':'')+'Energy: '+(v.energy||'normal').toLowerCase()+'. In under 20 seconds of reading: (1) what matters today from my goals, exams and reminders, (2) the one most important thing, (3) a realistic order for today with rough times, (4) one honest line if I am avoiding something. If you have no goals/exams/reminders for me yet, say so and ask me to set one instead of inventing a day.'+(ctx?'\n\nContext:\n'+ctx:'')}}
+];
+var current=null;
+function savedSummary(tool){
+  var box=$('mindSaved');box.textContent='';
+  if(tool.id==='future-you'){
+    try{var p=JSON.parse(lsGet('luna-future-'+character())||'null');
+      if(p&&p.focus)box.textContent='Future you focus: '+p.focus+(p.horizon?' · '+p.horizon:'')+(p.checkins?'\nCheck-ins so far: '+p.checkins:'')+(p.last?'\nLast check-in: '+p.last:'');
+    }catch(e){}
+  }else if(tool.id==='daily-brief'){
+    var ctx=contextSnapshot();
+    box.textContent=ctx?('Luna will use:\n'+ctx):'No goals, exams, reminders or memory yet — set a goal or exam first for a real brief.';
+  }else if(tool.id==='voice-tutor'){
+    var SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+    box.textContent=SR?'Microphone voice is supported in this browser.':'Voice recognition is not supported in this browser — the session will run as typed chat instead. Try Chrome for spoken answers.';
+  }
+}
+function openTool(tool){
+  current=tool;
+  $('mindTitle').textContent=tool.label;
+  $('mindDesc').textContent=tool.desc;
+  $('mindErr').textContent='';
+  $('mindSubmit').textContent=tool.id==='voice-tutor'?'Start voice session':tool.id==='app-builder'?'Build my app':tool.id==='research-agent'?'Research it':tool.id==='daily-brief'?'Brief me':'Check in';
+  $('mindNote').textContent=tool.id==='voice-tutor'?'Luna replies in chat first, then Live voice opens so you can answer out loud. Allow microphone access when asked.'
+    :tool.id==='app-builder'?'The app arrives as code in chat — tap Preview on it to try it, Download HTML to keep it. It runs sandboxed, offline.'
+    :tool.id==='research-agent'?'Uses deep research search, so it takes longer than a normal reply.'
+    :'This sends one normal message to Luna in this chat.';
+  var saved={};try{saved=JSON.parse(lsGet('luna-mind-'+tool.id)||'{}')}catch(e){}
+  var wrap=$('mindFields');wrap.innerHTML='';
+  tool.fields.forEach(function(f){
+    var div=document.createElement('div');div.className='mind-field';
+    var lab=document.createElement('label');lab.textContent=f.label+(f.req?' *':'');lab.htmlFor='mind-'+f.k;div.appendChild(lab);
+    var el;
+    if(f.type==='textarea'){el=document.createElement('textarea')}
+    else if(f.type==='select'){el=document.createElement('select');(f.opts||[]).forEach(function(o){var op=document.createElement('option');op.value=o;op.textContent=o;el.appendChild(op)})}
+    else{el=document.createElement('input');el.type=f.type}
+    el.id='mind-'+f.k;el.name=f.k;if(f.ph)el.placeholder=f.ph;
+    if(saved[f.k])el.value=saved[f.k];
+    div.appendChild(el);wrap.appendChild(div);
+  });
+  savedSummary(tool);
+  $('mindModal').hidden=false;
+  var first=wrap.querySelector('input,textarea,select');if(first)setTimeout(function(){first.focus()},60);
+  track('mind_opened');
+}
+function closeTool(){$('mindModal').hidden=true;current=null}
+function toast(msg){
+  var old=$('mindToast');if(old)old.remove();
+  var t=document.createElement('div');t.id='mindToast';t.className='mind-toast';t.textContent=msg;
+  document.body.appendChild(t);setTimeout(function(){t.remove()},6000);
+}
+function startLiveAfterReply(){
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;
+    var sendBtn=$('send');
+    var busy=sendBtn&&sendBtn.disabled;
+    if(!busy||tries>120){
+      clearInterval(iv);
+      var live=$('liveBtn');
+      if(live){toast('Voice Tutor: Live is opening — answer out loud.');setTimeout(function(){live.click()},400)}
+    }
+  },500);
+}
+function submitTool(e){
+  e.preventDefault();if(!current)return;
+  var v={},missing=[];
+  current.fields.forEach(function(f){var el=$('mind-'+f.k);v[f.k]=el?String(el.value||'').trim():'';if(f.req&&!v[f.k])missing.push(f.label)});
+  if(missing.length){$('mindErr').textContent='Please fill in: '+missing.join(', ')+'.';return}
+  lsSet('luna-mind-'+current.id,JSON.stringify(v));
+  if(current.id==='future-you'){
+    var prev={};try{prev=JSON.parse(lsGet('luna-future-'+character())||'{}')}catch(x){}
+    lsSet('luna-future-'+character(),JSON.stringify({horizon:v.horizon,focus:v.focus,style:v.style,checkins:(prev.checkins||0)+1,last:new Date().toLocaleDateString()}));
+  }
+  if(current.id==='research-agent'){
+    var side=$('deepResearchSide');
+    if(side&&side.getAttribute('aria-pressed')!=='true')side.click();
+  }
+  var prompt=current.prompt(v,contextSnapshot());
+  var id=current.id;
+  closeTool();track('mind_started');
+  document.body.classList.remove('sidebar-open');
+  if(typeof send==='function'){
+    send(prompt);
+    if(id==='voice-tutor')startLiveAfterReply();
+    if(id==='app-builder')toast('Building your app — tap Preview on the code when it arrives.');
+  }
+}
+function init(){
+  var body=document.querySelector('.clean-accordion[data-clean-section="tools"] .clean-body');
+  if(!body||$('mindFutureYouBtn'))return;
+  var frag=document.createDocumentFragment();
+  var h=document.createElement('div');h.className='clean-sublabel';h.textContent='Advanced';frag.appendChild(h);
+  TOOLS.forEach(function(tool){
+    var b=document.createElement('button');b.type='button';b.className='side-btn mind-tool-btn';
+    b.id='mind'+tool.id.replace(/(^|-)([a-z])/g,function(m,d,c){return c.toUpperCase()})+'Btn';
+    b.innerHTML='<span class="btn-label"></span><span class="btn-meta"></span>';
+    b.querySelector('.btn-label').textContent=tool.label;
+    b.querySelector('.btn-meta').textContent=tool.meta;
+    b.addEventListener('click',function(){openTool(tool)});
+    frag.appendChild(b);
+  });
+  body.prepend(frag);
+  $('mindClose').addEventListener('click',closeTool);
+  $('mindForm').addEventListener('submit',submitTool);
+  $('mindModal').addEventListener('click',function(e){if(e.target===$('mindModal'))closeTool()});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('mindModal').hidden)closeTool()});
+  window.__lunaMindTest={tools:TOOLS.map(function(t){return t.id}),
+    prompt:function(id,v,ctx){var t=TOOLS.filter(function(x){return x.id===id})[0];return t?t.prompt(v||{},ctx||''):''},
+    contextSnapshot:contextSnapshot,openTool:openTool};
+}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(init,650)});
+else setTimeout(init,650);
+})();
+</script>
 </body>
 </html>
