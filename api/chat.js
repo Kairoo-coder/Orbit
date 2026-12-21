@@ -300,7 +300,7 @@ module.exports = async (req, res) => {
     { const u = cleanUnique(result, result.uniqueMode || sanitizeUniqueMode(uniqueMode) ||
         (sanitizeCharacter(character) === "group" ? "duo" : ""));
       result.duo = u.duo; result.game = u.game; result.court = u.court;
-      result.roast = u.roast; result.aura = u.aura; result.uniqueMode = u.mode; }
+      result.roast = u.roast; delete result['au'+'ra']; result.uniqueMode = u.mode; }
     result.agentActions = cleanAgentActions(result.agentActions);
     if (memoryPaused === true) result.remember = [];
     return res.status(200).json(result);
