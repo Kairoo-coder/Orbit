@@ -2083,7 +2083,7 @@ html[data-theme] .splash-duo img.app-logo{width:88px;height:88px;border-radius:2
     <span>Latest</span><span id="jumpLatestBadge" hidden aria-hidden="true"></span>
   </button>
 
-  <form id="form"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div id="offlineBar" hidden role="status" aria-live="polite"><span id="offlineBarText">You are offline.</span><span class="all-row"><button type="button" class="all-btn primary" id="offlineSendNow">Send queued</button><button type="button" class="all-btn" id="offlineClear">Clear queue</button></span></div>
+  <form id="form" onsubmit="return false"><div class="edit-note" id="editNote" hidden>Editing your last message — send to replace it and get a fresh reply. Press Esc to cancel.</div><div id="offlineBar" hidden role="status" aria-live="polite"><span id="offlineBarText">You are offline.</span><span class="all-row"><button type="button" class="all-btn primary" id="offlineSendNow">Send queued</button><button type="button" class="all-btn" id="offlineClear">Clear queue</button></span></div>
     <div id="voiceNoteBar" hidden role="status" aria-live="polite"><span id="voiceNoteStatus">Voice note</span><span class="all-row"><button type="button" class="all-btn primary" id="voiceNoteSend" disabled>Send voice note</button><button type="button" class="all-btn" id="voiceNoteDiscard">Discard</button></span></div>
     <div class="composer-wrap">
     <div id="imgPreview"><img id="imgThumb" alt="Attached image"><span id="attachLabel">Image attached</span><button type="button" class="rm" id="imgRemove" aria-label="Remove image">✕</button></div>
@@ -2093,7 +2093,7 @@ html[data-theme] .splash-duo img.app-logo{width:88px;height:88px;border-radius:2
     <input id="input" placeholder="Message Luna…" autocomplete="off">
     <button type="button" class="tool-btn" id="voiceNoteBtn" title="Record a voice note" aria-label="Record a voice note"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5" fill="currentColor" stroke="none"/></svg></button>
     <button type="button" class="tool-btn" id="micBtn" title="Voice input" aria-label="Voice input"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button>
-    <button class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
+    <button type="button" class="send" id="send" aria-label="Send"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 19V5m0 0-6 6m6-6 6 6"/></svg></button>
     </div>
   </div></form>
   <div class="foot" id="footNote">Luna can make mistakes. Please verify important information. · <a href="/privacy.html" target="_blank" rel="noopener" style="color:inherit">Privacy policy</a></div>
@@ -15156,6 +15156,103 @@ try{window.__lunaTrendingTest={PROMPTS:PROMPTS,CATS:CATS,picksFor:picksFor,
  dayNumber:dayNumber,seededShuffle:seededShuffle,hasPlaceholder:hasPlaceholder,
  loadSaved:loadSaved,toggleSaved:toggleSaved,isSaved:isSaved,
  openPage:openPage,closePage:closePage}}catch(e){}
+})();
+</script>
+
+<style id="luna-sendfix-css">
+/* Luna sendfix: header never wraps, composer placeholder never clips,
+   mobile sidebar + toggle always reachable. Last layer wins. */
+header{flex-wrap:nowrap!important;min-width:0}
+header>*{flex:none}
+header>div{min-width:0;flex:1 1 auto}
+header .head-name,header .head-sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header .sync-pill,header .live-btn{white-space:nowrap}
+#sidebarToggle{display:grid;place-items:center;width:44px;height:44px;min-width:44px;position:relative;z-index:30;touch-action:manipulation}
+.composer{min-width:0}
+.composer #input{flex:1 1 auto!important;min-width:0!important;width:100%}
+.composer .tool-btn,.composer .send{flex:none}
+.prem-ask,.sf-ask{min-width:0}
+.prem-ask textarea,.sf-ask textarea{flex:1 1 auto;min-width:0}
+.prem-ask-btn,.sf-ask-btn{flex:none;touch-action:manipulation}
+@media(max-width:760px){
+  #sidebar{position:fixed!important;left:0;top:0;bottom:0;height:100dvh;max-height:100dvh;
+    width:min(300px,88vw);z-index:80!important;transform:translateX(-105%);
+    visibility:hidden;transition:transform .3s ease,visibility 0s linear .3s}
+  body.sidebar-open #sidebar{transform:translateX(0)!important;visibility:visible;transition:transform .3s ease}
+  #scrim{z-index:70!important}
+  header{gap:8px;padding:8px 10px}
+  header .head-sub{display:none}
+  header .sync-text{display:none}
+  header .sync-pill{padding:6px}
+  header .live-btn{padding:0 12px;min-height:38px}
+  .composer{gap:2px;padding:5px}
+  .composer .tool-btn{width:36px;height:40px}
+  .composer .send{width:42px;height:42px}
+  .composer #input{padding:0 4px;font-size:16px}
+}
+</style>
+<script id="luna-sendfix-js">
+/* Luna sendfix guard. Root cause of reload-with-? : #send was a default
+   type=submit button and Ask fallbacks called sendBtn.click(), so any
+   send() failure (or main script dying before its submit handler)
+   submitted the form natively and reloaded the page.
+   Fix: form can never native-submit, #send is type=button, and this
+   delegated guard (capture phase, runs before older handlers) routes
+   Send / Ask / Enter straight to window.send exactly once. */
+(function(){
+'use strict';
+if(window.__lunaSendfix)return; window.__lunaSendfix=true;
+function $(id){return document.getElementById(id)}
+function dispatch(text,allowEmpty){
+  text=String(text||'').trim(); if(!text&&!allowEmpty)return false;
+  var input=$('input');
+  if(input){input.value=text;try{input.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
+  document.body.classList.remove('luna-first-run');
+  var hero=$('simpleFirstHero'); if(hero)hero.remove();
+  if(typeof window.send==='function'){
+    try{var r=window.send(text); if(r&&r.catch)r.catch(function(){}); return true}catch(e){}
+  }
+  return false;
+}
+/* 1. Form: never reload, whatever else broke. */
+document.addEventListener('submit',function(e){
+  if(e.target&&e.target.id==='form'){
+    e.preventDefault(); e.stopPropagation();
+    var b=$('send'); if(b&&b.disabled)return;
+    dispatch($('input')?$('input').value:'',true);
+  }
+},true);
+/* 2. Send + Ask buttons: one dispatch, older handlers never also fire. */
+document.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#send,#premiumAskBtn,#simpleFirstAskBtn,#sidebarToggle'):null;
+  if(!t)return;
+  if(t.id==='sidebarToggle'){
+    if(window.matchMedia('(max-width:760px)').matches){
+      e.preventDefault(); e.stopPropagation();
+      document.body.classList.toggle('sidebar-open');
+    }
+    return;
+  }
+  e.preventDefault(); e.stopPropagation();
+  if(t.disabled)return;
+  var box=t.id==='premiumAskBtn'?$('premiumAsk')
+        :t.id==='simpleFirstAskBtn'?$('simpleFirstAsk'):$('input');
+  dispatch(box?box.value:'',t.id==='send');
+},true);
+/* 3. Enter in Ask boxes (composer Enter goes through submit guard). */
+document.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.shiftKey)return;
+  var id=e.target&&e.target.id;
+  if(id==='premiumAsk'||id==='simpleFirstAsk'){
+    e.preventDefault(); e.stopPropagation();
+    dispatch(e.target.value);
+  }
+},true);
+/* 4. Scrim tap closes mobile sidebar even if main handler died. */
+document.addEventListener('click',function(e){
+  if(e.target&&e.target.id==='scrim')document.body.classList.remove('sidebar-open');
+},true);
+try{window.__lunaSendfixTest={dispatch:dispatch}}catch(e){}
 })();
 </script>
 
