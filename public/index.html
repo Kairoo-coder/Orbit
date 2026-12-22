@@ -15256,5 +15256,126 @@ try{window.__lunaSendfixTest={dispatch:dispatch}}catch(e){}
 })();
 </script>
 
+<script id="luna-jsonfix-js">
+/* Luna jsonfix (client fallback): server now normalises every wrapper
+   shape, but old stored chats / any missed path must never DISPLAY raw
+   model JSON like  response{"Hello I'm luna"}  or {"response":"hi"}.
+   Wraps addOrbit (the one render path for fresh + stored replies) and
+   cleans reply/text/verdict/title/duo before rendering, copying,
+   speaking or sharing. Legit non-model JSON/code is preserved. */
+(function(){
+'use strict';
+if(window.__lunaJsonfix)return; window.__lunaJsonfix=true;
+var KEYS=['reply','response','message','output','answer','text','content','result'];
+var MODEL={}; KEYS.concat(['badge','suspicion','verdict','title','remember','document','duo','followUps','agentActions','extraMessages']).forEach(function(k){MODEL[k]=1});
+function decode(body){
+  try{return JSON.parse('"'+body+'"')}catch(e){}
+  return String(body).replace(/\\n/g,'\n').replace(/\\r/g,'\r').replace(/\\t/g,'\t')
+    .replace(/\\"/g,'"').replace(/\\'/g,"'").replace(/\\\\/g,'\\');
+}
+function field(t){
+  for(var i=0;i<KEYS.length;i++){
+    var k=KEYS[i], m=
+      t.match(new RegExp('"'+k+'"\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"')) ||
+      t.match(new RegExp('\\b'+k+'\\s*:\\s*"((?:\\\\.|[^"\\\\])*)"')) ||
+      t.match(new RegExp("'"+k+"'\\s*:\\s*'((?:\\\\.|[^'\\\\])*)'")) ||
+      t.match(new RegExp('\\b'+k+'\\s*:\\s*\'((?:\\\\.|[^\\\'])*)\''));
+    if(m&&m[1].trim())return decode(m[1]).trim();
+  }
+  for(var j=0;j<KEYS.length;j++){ /* truncated "reply": "Hello */
+    var m2=t.match(new RegExp('(?:"'+KEYS[j]+'"|\\b'+KEYS[j]+')\\s*:\\s*"([\\s\\S]*)$'));
+    if(m2&&m2[1].trim())return decode(m2[1].replace(/\\$/,'')).trim();
+  }
+  return '';
+}
+function bare(t){
+  var m=t.match(/^\{\s*"((?:\\.|[^"\\])*)"\s*\}$/)||t.match(/^\{\s*'((?:\\.|[^'\\])*)'\s*\}$/);
+  if(m)return decode(m[1]).trim();
+  m=t.match(/^\{\s*([^{}":;=]{2,2000}?)\s*\}$/);
+  return m?m[1].trim():null;
+}
+function fromObj(o,depth){
+  if(!o||typeof o!=='object'||depth>4)return '';
+  if(Array.isArray(o))return o.map(function(v){return typeof v==='string'?clean(v,depth+1):fromObj(v,depth+1)}).filter(Boolean).join('\n');
+  for(var i=0;i<KEYS.length;i++){
+    var v=o[KEYS[i]];
+    if(typeof v==='string'&&v.trim())return clean(v,depth+1);
+    if(v&&typeof v==='object'){var r=fromObj(v,depth+1);if(r)return r}
+  }
+  if(o.duo&&typeof o.duo==='object')
+    return [o.duo.luna?'Luna: '+clean(o.duo.luna,depth+1):'',o.duo.ezra?'Ezra: '+clean(o.duo.ezra,depth+1):''].filter(Boolean).join('\n');
+  return '';
+}
+function isModel(o){return o&&typeof o==='object'&&Object.keys(o).some(function(k){return MODEL[k]})}
+function clean(input,depth){
+  depth=depth||0;
+  if(input!=null&&typeof input!=='string')return fromObj(input,depth);
+  var r=String(input||'').trim();
+  if(!r||depth>4)return r;
+  var fence=r.match(/^```(?:json)?\s*\n?([\s\S]*?)\n?```$/i);
+  if(fence)return clean(fence[1],depth+1);
+  if(/^"(?:\\.|[^"\\])*"$/.test(r))return clean(decode(r.slice(1,-1)),depth+1);
+  var wrap=r.match(/^(response|reply|message|output|answer|result|assistant|luna|ezra)\s*(?:[:=]\s*)?(\{[\s\S]*\}|\[[\s\S]*\]|"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*')\s*[.!]?$/i);
+  if(wrap&&(!/^(assistant|luna|ezra)$/i.test(wrap[1])||/^[{[]/.test(wrap[2]))){
+    var inner=wrap[2].trim(), b=bare(inner);
+    if(b)return clean(b,depth+1);
+    try{var o=JSON.parse(inner);var v=fromObj(o,depth+1);if(v)return v}catch(e){}
+    var f=field(inner); if(f)return clean(f,depth+1);
+    if(/^["']/.test(inner))return clean(inner,depth+1);
+    return '';
+  }
+  if(/^[{[]/.test(r)){
+    var bb=bare(r); if(bb)return clean(bb,depth+1);
+    try{
+      var obj=JSON.parse(r);
+      var val=fromObj(obj,depth+1); if(val)return val;
+      if(isModel(obj))return '';
+      return r; /* legit non-model JSON: keep */
+    }catch(e){}
+    var ff=field(r); if(ff)return clean(ff,depth+1);
+    if(/["']?(?:reply|response|badge|suspicion|verdict)["']?\s*:/.test(r))return '';
+    return r;
+  }
+  /* plain text + wrapper/model JSON stuck on the end */
+  var tail=r.match(/\b(?:response|reply|output|result)\s*(?:[:=]\s*)?\{\s*"((?:\\.|[^"\\])*)"\s*\}\s*$/i);
+  if(tail&&tail.index>0)return r.slice(0,tail.index).replace(/[:\-–—]\s*$/,'').trim();
+  var brace=r.lastIndexOf('{');
+  if(brace>0){
+    try{
+      var tailObj=JSON.parse(r.slice(brace).replace(/[.!…)\]]*$/,''));
+      if(isModel(tailObj))
+        return r.slice(0,brace).replace(/\b(?:response|reply|output|result)\s*(?:[:=]\s*)?$/i,'').replace(/[:\-–—]\s*$/,'').trim();
+    }catch(e){}
+  }
+  return r;
+}
+window.cleanLunaReplyText=clean;
+function cleanRecord(r){
+  if(!r||typeof r!=='object')return r;
+  var out={}; for(var k in r)out[k]=r[k];
+  if(out.reply!=null)out.reply=clean(out.reply);
+  if(out.text!=null&&out.role==='orbit')out.text=clean(out.text);
+  if(!out.reply&&out.text)out.reply=out.text;
+  if(out.verdict)out.verdict=clean(out.verdict);
+  if(out.title)out.title=clean(out.title);
+  if(out.duo&&typeof out.duo==='object')
+    out.duo={luna:clean(out.duo.luna||''),ezra:clean(out.duo.ezra||'')};
+  if(out.document&&typeof out.document==='object'&&typeof out.document.markdown==='string'&&
+     /^\s*(?:response|reply|output|result)\b|^\s*[{[]/.test(out.document.markdown))
+    out.document={title:clean(out.document.title||''),markdown:clean(out.document.markdown)};
+  return out;
+}
+try{
+  var orig=window.addOrbit;
+  if(typeof orig==='function'&&!orig.__lunaJsonfix){
+    var wrapped=function(r,stream){return orig.call(this,cleanRecord(r),stream)};
+    wrapped.__lunaJsonfix=true;
+    window.addOrbit=wrapped;
+  }
+}catch(e){/* display guard must never break chat */}
+try{window.__lunaJsonfixTest={clean:clean,cleanRecord:cleanRecord}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
