@@ -13546,5 +13546,740 @@ var iv=setInterval(function(){
 })();
 </script>
 
+<style id="luna2-css">
+/* Luna 2.0 stage 1: violet premium accents used sparingly on the
+   true-black base, collapsible sidebar sections, Daily Challenges
+   with real local scoring + share card, state-driven voice waveform,
+   debate rounds option. No Discover / fake community backend.
+   Fail-safe append. */
+:root{--luna2-violet:#8b5cf6;--luna2-violet-soft:rgba(139,92,246,.16)}
+html[data-theme="light"]{--luna2-violet:#7c3aed;--luna2-violet-soft:rgba(124,58,237,.10)}
+/* Violet, sparingly: focus, active/hover icon, brand line, send glow */
+#sidebar .brand p{color:var(--luna2-violet);font-weight:600}
+html[data-theme] .cleanui-nav-btn:hover .ui-icon{color:var(--luna2-violet)}
+html[data-theme] .cleanui-nav-btn:focus-visible,
+.luna2-sec-head:focus-visible,.luna2-round-btn:focus-visible,
+.luna2-btn:focus-visible,.luna2-input:focus-visible{
+ outline:2px solid var(--luna2-violet);outline-offset:2px}
+.character-btn[aria-pressed="true"]{box-shadow:inset 0 0 0 1px var(--luna2-violet)}
+.wrap-today button:hover{border-color:var(--luna2-violet)}
+.cleanui-page-head{backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+html[data-theme="dark"] .cleanui-page-head{background:rgba(0,0,0,.82)}
+body.luna-first-run .luna2-library-head{display:none!important}
+/* Collapsible sidebar sections */
+.luna2-sec-head{width:100%;display:flex;align-items:center;gap:6px;border:0;
+ background:none;color:var(--mut);font:inherit;font-size:11px;font-weight:700;
+ letter-spacing:.14em;text-transform:uppercase;padding:12px 12px 4px;
+ cursor:pointer;text-align:left}
+.luna2-sec-head:hover{color:var(--ink)}
+.luna2-sec-head .luna2-chev{margin-left:auto;font-size:14px;letter-spacing:0;
+ transition:transform .2s ease;color:var(--luna2-violet)}
+.luna2-sec-head[aria-expanded="false"] .luna2-chev{transform:rotate(-90deg)}
+.luna2-sec-body{display:flex;flex-direction:column;gap:4px}
+.luna2-sec-body[hidden]{display:none!important}
+#sidebar.luna2-library-closed .chat-search,
+#sidebar.luna2-library-closed .chat-meta,
+#sidebar.luna2-library-closed .chat-list{display:none!important}
+.luna2-library-head{cursor:pointer;user-select:none}
+.luna2-library-head .luna2-chev{float:right;color:var(--luna2-violet);
+ transition:transform .2s ease}
+#sidebar.luna2-library-closed .luna2-library-head .luna2-chev{transform:rotate(-90deg)}
+/* Today strip: room for Challenges */
+@media(min-width:641px){.wrap-today{grid-template-columns:1.4fr 1fr 1fr 1fr}}
+/* Challenges page */
+.luna2-hero{text-align:center;padding:8px 0 24px}
+.luna2-hero h3{font-size:30px;font-weight:700;letter-spacing:-.03em;margin:0 0 8px;color:var(--ink)}
+.luna2-hero h3 em{font-style:normal;background:linear-gradient(90deg,#8b5cf6,#ec4899);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.luna2-hero p{color:var(--mut);font-size:15px;margin:0;line-height:1.55}
+.luna2-card{border:1px solid var(--line);border-radius:20px;background:var(--pro-card,#111);
+ padding:22px;margin:0 0 16px}
+.luna2-card small{color:var(--luna2-violet);font-size:11.5px;font-weight:700;
+ letter-spacing:.14em;text-transform:uppercase}
+.luna2-card h4{font-size:22px;margin:8px 0 6px;color:var(--ink);letter-spacing:-.02em}
+.luna2-card p{color:var(--mut);font-size:14.5px;line-height:1.6;margin:0 0 16px}
+.luna2-label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 0 8px}
+.luna2-input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:14px;
+ background:var(--bg);color:var(--ink);font:inherit;font-size:15px;line-height:1.5;
+ padding:13px 14px;resize:vertical}
+.luna2-input:focus{border-color:var(--luna2-violet);outline:none;
+ box-shadow:0 0 0 3px var(--luna2-violet-soft)}
+.luna2-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.luna2-btn{flex:1;min-width:150px;min-height:50px;border-radius:14px;
+ border:1px solid var(--line);background:transparent;color:var(--ink);
+ font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:12px 18px}
+.luna2-btn.primary{background:var(--luna2-violet);border-color:var(--luna2-violet);color:#fff}
+.luna2-btn:hover{transform:translateY(-1px)}
+.luna2-meta{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 16px}
+.luna2-meta span{border:1px solid var(--line);border-radius:999px;padding:7px 13px;
+ font-size:13px;color:var(--mut)}
+.luna2-meta b{color:var(--ink)}
+.luna2-score-table{width:100%;border-collapse:collapse;font-size:14px;margin:6px 0 0}
+.luna2-score-table td{padding:9px 2px;border-top:1px solid var(--line);color:var(--mut)}
+.luna2-score-table td:last-child{text-align:right;color:var(--ink);font-weight:700}
+.luna2-note{color:var(--mut);font-size:13px;line-height:1.6;margin:12px 2px 0}
+.luna2-result{position:fixed;left:50%;transform:translateX(-50%);
+ bottom:calc(96px + env(safe-area-inset-bottom));z-index:111;
+ width:min(680px,calc(100vw - 24px));background:#111;border:1px solid #333;color:#fff;
+ border-radius:20px;padding:18px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+.luna2-result[hidden]{display:none}
+.luna2-result h4{margin:0 0 4px;font-size:17px}
+.luna2-result h4 b{color:#a78bfa}
+.luna2-result p{margin:0 0 6px;color:#a3a3a3;font-size:13.5px;line-height:1.55}
+.luna2-result .luna2-actions{margin-top:12px}
+.luna2-result .luna2-btn{border-color:#333;color:#fff;min-height:48px}
+.luna2-result .luna2-btn.primary{background:#8b5cf6;border-color:#8b5cf6}
+/* Debate rounds selector (injected into Arena) */
+.luna2-rounds{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:14px 0 4px}
+.luna2-rounds span{font-size:13px;font-weight:600;color:var(--mut);margin-right:2px}
+.luna2-round-btn{border:1px solid var(--line);background:transparent;color:var(--ink);
+ border-radius:999px;padding:9px 16px;font:inherit;font-size:13.5px;font-weight:600;cursor:pointer}
+.luna2-round-btn[aria-pressed="true"]{background:var(--luna2-violet-soft);
+ border-color:var(--luna2-violet);color:var(--ink)}
+/* Voice waveform: bars mirror the real Live state (listening /
+   thinking / speaking / idle). Visual state display, not audio analysis. */
+.luna2-wave{display:flex;align-items:center;justify-content:center;gap:4px;
+ height:56px;margin:6px 0 2px}
+.luna2-wave i{display:block;width:4px;border-radius:99px;height:10px;
+ background:linear-gradient(180deg,#c4b5fd,#8b5cf6);opacity:.55}
+.live-overlay[data-state="listening"] .luna2-wave i{opacity:1;
+ animation:luna2Wave 1s ease-in-out infinite}
+.live-overlay[data-state="speaking"] .luna2-wave i{opacity:1;
+ animation:luna2Wave .55s ease-in-out infinite alternate}
+.live-overlay[data-state="thinking"] .luna2-wave i{opacity:.8;
+ animation:luna2Wave 1.6s ease-in-out infinite}
+@keyframes luna2Wave{0%,100%{height:10px}50%{height:44px}}
+.luna2-mic{display:inline-flex;align-items:center;gap:8px;border:1px solid #ffffff33;
+ background:#ffffff14;color:#fff;border-radius:999px;padding:7px 14px;
+ font-size:13px;font-weight:650}
+.luna2-mic i{width:9px;height:9px;border-radius:50%;background:#a3a3a3;flex:none}
+.luna2-mic[data-mic="listening"] i{background:#34d399;box-shadow:0 0 10px #34d399}
+.luna2-mic[data-mic="speaking"] i{background:#a78bfa;box-shadow:0 0 10px #a78bfa}
+.luna2-mic[data-mic="thinking"] i{background:#fbbf24}
+.luna2-mic[data-mic="muted"] i{background:#ef4444}
+@media(prefers-reduced-motion:reduce){
+ .luna2-wave i{animation:none!important}
+ .luna2-sec-head .luna2-chev,.luna2-btn{transition:none}}
+</style>
+<script id="luna2-js">
+/* Luna 2.0 stage 1.
+   - Violet premium accents sparingly (CSS above) + brand promise
+     "Honest, not polite".
+   - Collapsible sidebar sections (Main / Tools / Settings + Library
+     recent chats), persisted on this device. Existing buttons are
+     moved, never rebuilt, so every handler keeps working.
+   - Daily Challenges: one deterministic challenge per day, real
+     local scoring with a visible breakdown (showed up / input detail
+     / reply received / shared = 100), streak, share card. No fake
+     rankings, no server, nothing uploaded.
+   - Voice waveform + mic status pill mirroring the real Live state.
+   - Debate rounds (1/2/3) in Battle Arena: the battle prompt is
+     upgraded in flight, Luna/Ezra sections kept so voting and the
+     share card still work.
+   - No Discover: community needs a real backend + moderation first.
+   Fail-safe append: any error leaves the previous app untouched. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function parse(k,f){try{var v=JSON.parse(lsGet(k)||'null');return v==null?f:v}catch(e){return f}}
+var SHARE_LINE='Try Luna ✨ the AI that knows when you\'re lying';
+var SITE='https://askluna.vercel.app';
+function dayKey(d){d=d||new Date();return d.getFullYear()+'-'+
+ String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
+
+/* ---------- Daily Challenges ---------- */
+var CHALLENGES=[
+ {id:'roast-playlist',title:'Get Luna to roast your playlist',
+  meta:'Paste 3-5 songs you actually listen to. Luna judges your taste, honestly.',
+  label:'Your playlist (song names are enough)',
+  ph:'e.g. Young Girl A, Golden Brown, ...',
+  prompt:function(v){return 'DAILY CHALLENGE — Roast my playlist.\nMy playlist: '+v+
+   '\nRoast my taste like a brutally honest best friend: funny, specific about these exact songs, '+
+   'never cruel about me as a person. End with one song I should hear next and why.'}},
+ {id:'convince-ezra',title:'Convince Ezra of an unpopular opinion',
+  meta:'State an opinion most people disagree with. Ezra pushes back, then gives a verdict.',
+  label:'Your unpopular opinion (and your best reason)',
+  ph:'e.g. Homework should be banned because...',
+  prompt:function(v){return 'DAILY CHALLENGE — Convince Ezra.\nMy unpopular opinion: '+v+
+   '\nReply as Ezra: analytical, direct, a little sarcastic. Push back hard on my reasoning, '+
+   'then end with an honest verdict: convinced, half-convinced, or not buying it — and why.'}},
+ {id:'business-60',title:'Business idea in 60 seconds',
+  meta:'Give Luna a problem you have noticed. She turns it into a business idea, fast.',
+  label:'A problem you have noticed (who has it, how often)',
+  ph:'e.g. Students at my school always forget...',
+  prompt:function(v){return 'DAILY CHALLENGE — Business idea in 60 seconds.\nThe problem: '+v+
+   '\nGive me ONE business idea that solves it: name, who pays, how it makes money, '+
+   'and the first step I could take this week. Honest about the weak point too.'}},
+ {id:'lie-check',title:'Say something. Luna judges it.',
+  meta:'Make a claim about your day or your habits. Luna decides if you are lying.',
+  label:'Your claim',
+  ph:'e.g. I studied for three hours today, honestly',
+  prompt:function(v){return 'DAILY CHALLENGE — Lie check.\nMy claim: '+v+
+   '\nJudge it honestly: does it check out, or are you not buying it? Say why, '+
+   'and ask me the one question that would expose the truth.'}},
+ {id:'teach-back',title:'Teach Luna something in your own words',
+  meta:'Explain a topic you are learning. Luna grades the explanation and fills the gaps.',
+  label:'Your explanation (any subject)',
+  ph:'e.g. Photosynthesis is when plants...',
+  prompt:function(v){return 'DAILY CHALLENGE — Teach-back.\nMy explanation: '+v+
+   '\nGrade it honestly out of 10 for accuracy and clarity, name what I got right, '+
+   'correct what I got wrong, and give me the one sentence that makes it click.'}},
+ {id:'debate-random',title:'Luna and Ezra debate your topic',
+  meta:'Pick any topic. Both argue, you pick the winner in your head.',
+  label:'Debate topic',
+  ph:'e.g. Is it better to be early or perfect?',
+  prompt:function(v){return 'DAILY CHALLENGE — Debate my topic: '+v+
+   '\nAnswer in exactly this structure, one message:\n## Luna — Creative mind\n'+
+   'Her strongest case. Max 110 words.\n## Ezra — Logical mind\n'+
+   'His strongest case. Max 110 words.\n## The clash\nOne line on where they genuinely disagree.\n'+
+   'Do NOT declare a winner — I decide.'}},
+ {id:'pitch-yourself',title:'Pitch yourself in three lines',
+  meta:'Write your pitch. Luna sharpens it into something you could actually send.',
+  label:'Your pitch (who you are, what you are building or want)',
+  ph:'e.g. I am 14 and I build AI apps...',
+  prompt:function(v){return 'DAILY CHALLENGE — Pitch myself.\nMy pitch: '+v+
+   '\nBe honest: what lands, what sounds like everyone else, then rewrite it in three '+
+   'sharp lines I could actually send to someone. No flattery, make it stronger.'}},
+ {id:'excuse-court',title:'Defend your worst excuse',
+  meta:'Give Luna the excuse you always use. She cross-examines it.',
+  label:'Your excuse',
+  ph:'e.g. I will start tomorrow, I work better under pressure',
+  prompt:function(v){return 'DAILY CHALLENGE — Excuse court.\nMy excuse: '+v+
+   '\nCross-examine it like a brutally honest friend: why it falls apart, what is really '+
+   'going on, and the smallest action that breaks the pattern today.'}},
+ {id:'one-skill',title:'One skill, 30 days',
+  meta:'Name a skill you want. Luna builds the honest 30-day plan.',
+  label:'The skill (and how much time you really have per day)',
+  ph:'e.g. Drawing, about 30 minutes a day',
+  prompt:function(v){return 'DAILY CHALLENGE — One skill, 30 days.\nSkill and time: '+v+
+   '\nGive me a realistic 30-day plan in weekly blocks, what to do each day in the time I '+
+   'actually have, and how I will know it is working. No fantasy schedule.'}},
+ {id:'compliment-battle',title:'Ask Luna what she really thinks of you',
+  meta:'Based on what she remembers. Honest, with the hype you earned.',
+  label:'Ask it your way',
+  ph:'e.g. Be honest, what do you think of me?',
+  prompt:function(v){return 'DAILY CHALLENGE — What do you really think of me?\n'+v+
+   '\nAnswer honestly using what you actually remember about me — no invented facts. '+
+   'Hype what I have earned, name one thing I should fix, end on belief in me.'}},
+ {id:'future-letter',title:'A letter from future you',
+  meta:'Tell Luna your goal. Future you writes back.',
+  label:'Your goal (and when you want it by)',
+  ph:'e.g. Build an AI people actually use, within a year',
+  prompt:function(v){return 'DAILY CHALLENGE — Letter from future me.\nMy goal: '+v+
+   '\nWrite a short letter from the version of me who reached it: what actually mattered, '+
+   'what I almost quit over, and the one thing to do this week. Grounded, not cheesy.'}},
+ {id:'decision',title:'Bring Luna a real decision',
+  meta:'Two options, one honest verdict. No fence-sitting.',
+  label:'The decision (both options, what matters to you)',
+  ph:'e.g. Spend my money on X or save for Y...',
+  prompt:function(v){return 'DAILY CHALLENGE — Decide with me.\nMy decision: '+v+
+   '\nWeigh both sides honestly, name the trade-off I am avoiding, then commit to a '+
+   'recommendation and the first step. Do not sit on the fence.'}},
+ {id:'study-sprint',title:'Study sprint: quiz me',
+  meta:'Name a subject and topic. Luna quizzes you, one question at a time.',
+  label:'Subject and topic',
+  ph:'e.g. Maths, simultaneous equations',
+  prompt:function(v){return 'DAILY CHALLENGE — Study sprint.\nSubject and topic: '+v+
+   '\nQuiz me: ask ONE question, wait for my answer, keep score, teach after each answer. '+
+   'Start now with question one.'}},
+ {id:'story-start',title:'Start a story, Luna continues it',
+  meta:'Write the opening lines. Luna continues in your voice, then challenges you back.',
+  label:'Your opening lines',
+  ph:'e.g. The last train left without her, and that was the plan...',
+  prompt:function(v){return 'DAILY CHALLENGE — Story swap.\nMy opening: '+v+
+   '\nContinue the story for a short paragraph in the same voice, then stop on a cliffhanger '+
+   'and challenge me to write the next part.'}}];
+function challengeFor(dateStr){
+ var h=0;for(var i=0;i<dateStr.length;i++)h=(h*31+dateStr.charCodeAt(i))>>>0;
+ return CHALLENGES[h%CHALLENGES.length];
+}
+function wordCount(t){return String(t||'').trim().split(/\s+/).filter(Boolean).length}
+function inputPoints(words){
+ if(words>=50)return 40;if(words>=25)return 30;
+ if(words>=10)return 20;if(words>=3)return 10;return 0;
+}
+/* Real scoring: only things this device can verify. Max 100. */
+function scoreChallenge(input,replyReceived,shared){
+ var words=wordCount(input);
+ var parts=[
+  {label:'Showed up today',points:20},
+  {label:'Your input ('+words+' words)',points:inputPoints(words)},
+  {label:'Challenge completed (reply received)',points:replyReceived?30:0},
+  {label:'Shared your result',points:shared?10:0}];
+ var total=parts.reduce(function(a,p){return a+p.points},0);
+ return {total:total,parts:parts,words:words};
+}
+function chalState(){var s=parse('luna-challenges-v1',{});
+ return {days:(s&&s.days)||{},pending:(s&&s.pending)||null}}
+function saveChal(s){lsSet('luna-challenges-v1',JSON.stringify(s))}
+function chalStreak(days){
+ var streak=0,d=new Date();
+ if(!days[dayKey(d)]||!days[dayKey(d)].completed)d.setDate(d.getDate()-1);
+ while(days[dayKey(d)]&&days[dayKey(d)].completed){streak++;d.setDate(d.getDate()-1)}
+ return streak;
+}
+function orbitCount(){try{return (history||[]).filter(function(m){
+ return m&&m.role==='orbit'&&m.text}).length}catch(e){return 0}}
+var GUARD='\nIf any part of this is homework, teach the method and stop before the final answer.';
+function completeChallenge(pending,shared){
+ var s=chalState();
+ if(!s.pending||s.pending.at!==pending.at)return null;
+ var scored=scoreChallenge(pending.input,true,!!shared);
+ var prev=s.days[pending.date];
+ var best=prev&&prev.best>scored.total?prev.best:scored.total;
+ s.days[pending.date]={id:pending.id,title:pending.title,completed:true,
+  score:scored.total,best:best,parts:scored.parts,shared:!!shared,
+  attempts:((prev&&prev.attempts)||0)+1,at:Date.now()};
+ s.pending=null;saveChal(s);
+ return {date:pending.date,title:pending.title,score:scored.total,best:best,
+  parts:scored.parts,streak:chalStreak(s.days),shared:!!shared};
+}
+function markShared(result){
+ var s=chalState(),day=s.days[result.date];
+ if(!day||day.shared)return result;
+ day.shared=true;
+ day.score=Math.min(100,day.score+10);
+ day.best=Math.max(day.best||0,day.score);
+ day.parts=day.parts.map(function(p){
+  return /Shared/.test(p.label)?{label:p.label,points:10}:p});
+ saveChal(s);
+ result.score=day.score;result.best=day.best;result.parts=day.parts;result.shared=true;
+ return result;
+}
+/* Share card 1080x1350, black + violet. No user input on the card. */
+function wrapLines(ctx,text,maxW,maxLines){
+ var words=String(text).split(/\s+/),lines=[],line='';
+ words.forEach(function(w){
+  var t=line?line+' '+w:w;
+  if(ctx.measureText(t).width>maxW&&line){lines.push(line);line=w}else line=t;
+ });
+ if(line)lines.push(line);
+ return lines.slice(0,maxLines||4);
+}
+function makeChallengeCard(result){
+ var W=1080,H=1350,canvas=document.createElement('canvas');
+ canvas.width=W;canvas.height=H;
+ var ctx=canvas.getContext('2d');
+ ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ var g=ctx.createRadialGradient(W/2,180,60,W/2,180,720);
+ g.addColorStop(0,'rgba(139,92,246,.45)');g.addColorStop(1,'rgba(139,92,246,0)');
+ ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+ ctx.textAlign='left';
+ ctx.fillStyle='#a78bfa';ctx.font='700 34px system-ui, sans-serif';
+ ctx.fillText('LUNA DAILY CHALLENGE',72,120);
+ ctx.fillStyle='#fff';ctx.font='800 64px system-ui, sans-serif';
+ wrapLines(ctx,result.title,W-144,3).forEach(function(l,i){
+  ctx.fillText(l,72,220+i*76)});
+ ctx.font='800 190px system-ui, sans-serif';ctx.fillStyle='#fff';
+ ctx.fillText(String(result.score),72,640);
+ ctx.font='700 44px system-ui, sans-serif';ctx.fillStyle='#a3a3a3';
+ ctx.fillText('/ 100',72+ctx.measureText(String(result.score)).width+190,640);
+ var y=730;
+ ctx.font='500 36px system-ui, sans-serif';
+ result.parts.forEach(function(p){
+  ctx.fillStyle='#d4d4d4';ctx.fillText(p.label,72,y);
+  ctx.fillStyle='#a78bfa';ctx.textAlign='right';
+  ctx.fillText('+'+p.points,W-72,y);ctx.textAlign='left';y+=58;
+ });
+ ctx.fillStyle='#fff';ctx.font='700 40px system-ui, sans-serif';
+ ctx.fillText('Streak: '+result.streak+(result.streak===1?' day':' days'),72,y+36);
+ ctx.fillStyle='#fff';ctx.font='600 38px system-ui, sans-serif';
+ wrapLines(ctx,SHARE_LINE,W-144,2).forEach(function(l,i){
+  ctx.fillText(l,72,H-150+i*48)});
+ ctx.fillStyle='#a3a3a3';ctx.font='700 36px system-ui, sans-serif';
+ ctx.fillText('askluna.vercel.app',72,H-56);
+ return new Promise(function(res){canvas.toBlob(res,'image/png')});
+}
+async function shareChallengeCard(result,downloadOnly,statusEl){
+ try{
+  var blob=await makeChallengeCard(result);
+  var file=null;
+  try{file=new File([blob],'luna-challenge.png',{type:'image/png'})}catch(e){}
+  if(!downloadOnly&&file&&navigator.canShare&&navigator.canShare({files:[file]})){
+   await navigator.share({title:'Luna Daily Challenge',text:SHARE_LINE,files:[file]});
+  }else if(!downloadOnly&&navigator.share){
+   await navigator.share({title:'Luna Daily Challenge',
+    text:SHARE_LINE+' — '+SITE});
+  }else{
+   var a=document.createElement('a');
+   a.href=URL.createObjectURL(blob);a.download='luna-challenge.png';
+   document.body.appendChild(a);a.click();a.remove();
+   setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }
+  markShared(result);
+  if(statusEl)statusEl.textContent='Shared — +10, score now '+result.score+'/100.';
+  return result;
+ }catch(e){
+  if(e&&e.name==='AbortError')return result;
+  if(statusEl)statusEl.textContent='Could not share here — try Download PNG.';
+  return result;
+ }
+}
+var resultBar=null,lastResult=null;
+function showResult(result){
+ lastResult=result;
+ if(!resultBar){
+  resultBar=document.createElement('div');
+  resultBar.className='luna2-result';resultBar.id='luna2ChallengeResult';
+  resultBar.setAttribute('role','dialog');
+  resultBar.setAttribute('aria-label','Daily Challenge result');
+  document.body.appendChild(resultBar);
+ }
+ resultBar.innerHTML='<h4>Challenge complete — <b>'+result.score+'/100</b></h4>'+
+  '<p></p><p>'+result.parts.map(function(p){
+    return p.label+' +'+p.points}).join(' · ')+
+  '<br>Streak: '+result.streak+(result.streak===1?' day':' days')+
+  ' · Best today: '+result.best+'/100</p>'+
+  '<div class="luna2-actions">'+
+  '<button type="button" class="luna2-btn primary" data-luna2-share>Share result card</button>'+
+  '<button type="button" class="luna2-btn" data-luna2-download>Download PNG</button>'+
+  '<button type="button" class="luna2-btn" data-luna2-dismiss>Dismiss</button></div>'+
+  '<p data-luna2-status role="status" aria-live="polite"></p>';
+ resultBar.querySelector('p').textContent=result.title;
+ var status=resultBar.querySelector('[data-luna2-status]');
+ resultBar.querySelector('[data-luna2-share]').addEventListener('click',async function(){
+  await shareChallengeCard(lastResult,false,null);showResult(lastResult);
+  var st=resultBar.querySelector('[data-luna2-status]');
+  if(st)st.textContent='Score now '+lastResult.score+'/100.'});
+ resultBar.querySelector('[data-luna2-download]').addEventListener('click',async function(){
+  await shareChallengeCard(lastResult,true,null);showResult(lastResult);
+  var st=resultBar.querySelector('[data-luna2-status]');
+  if(st)st.textContent='Downloaded — score now '+lastResult.score+'/100.'});
+ resultBar.querySelector('[data-luna2-dismiss]').addEventListener('click',function(){
+  resultBar.hidden=true});
+ resultBar.hidden=false;
+}
+/* ---------- Challenges page ---------- */
+var chalPage=null,chalCurrent=false,chalLastFocus=null;
+function makeChalPage(){
+ if(chalPage)return chalPage;
+ var page=document.createElement('section');
+ page.className='cleanui-page';page.id='cleanui-challenges-page';page.hidden=true;
+ page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');
+ page.setAttribute('aria-label','Daily Challenges');
+ page.innerHTML='<div class="cleanui-page-head"><div class="cleanui-page-head-in">'+
+  '<button type="button" class="cleanui-back" data-luna2-back>\u2190 Back</button>'+
+  '<div><h2>Daily Challenges</h2><p>One a day. Real score, no fake rankings.</p></div>'+
+  '<img class="cleanui-page-logo" src="/luna-hero-logo.png" alt="">'+
+  '</div></div><div class="cleanui-page-body"></div>';
+ document.body.appendChild(page);
+ page.querySelector('[data-luna2-back]').addEventListener('click',function(){
+  closeChalPage(true)});
+ chalPage=page;return page;
+}
+function openChalPage(push){
+ var page=makeChalPage();
+ document.querySelectorAll('.cleanui-page').forEach(function(p){p.hidden=p!==page});
+ chalCurrent=true;chalLastFocus=document.activeElement;
+ document.body.classList.add('cleanui-page-open');
+ document.body.classList.remove('sidebar-open');
+ page.scrollTop=0;paintChallenges();
+ if(push!==false){try{history.pushState({luna2:'challenges'},'','#challenges')}catch(e){}}
+ var back=page.querySelector('[data-luna2-back]');if(back)back.focus();
+}
+function closeChalPage(viaBack){
+ if(!chalCurrent)return;
+ if(viaBack&&location.hash==='#challenges'){try{history.back();return}catch(e){}}
+ if(chalPage)chalPage.hidden=true;
+ chalCurrent=false;document.body.classList.remove('cleanui-page-open');
+ if(location.hash==='#challenges'){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(chalLastFocus&&chalLastFocus.focus)chalLastFocus.focus();
+}
+function paintChallenges(){
+ var body=makeChalPage().querySelector('.cleanui-page-body');
+ var today=dayKey(),ch=challengeFor(today),s=chalState();
+ var done=s.days[today],streak=chalStreak(s.days);
+ var totalDone=Object.keys(s.days).filter(function(k){return s.days[k].completed}).length;
+ body.innerHTML=
+  '<div class="luna2-hero"><h3>Today\'s <em>Challenge</em></h3>'+
+  '<p>Same challenge for everyone today, picked by the date. '+
+  'Your score is worked out on this device from things that really happened.</p></div>'+
+  '<div class="luna2-meta"><span>Streak <b>'+streak+(streak===1?' day':' days')+'</b></span>'+
+  '<span>Challenges done <b>'+totalDone+'</b></span>'+
+  (done?'<span>Today <b>'+done.best+'/100 best</b></span>':'<span>Today <b>not done yet</b></span>')+
+  '</div>'+
+  '<div class="luna2-card"><small>'+today+'</small><h4></h4><p></p>'+
+  '<label class="luna2-label" for="luna2ChalInput"></label>'+
+  '<textarea class="luna2-input" id="luna2ChalInput" rows="4" maxlength="1200"></textarea>'+
+  '<div class="luna2-actions">'+
+  '<button type="button" class="luna2-btn primary" id="luna2ChalStart">'+
+  (done?'Do it again for a better score':'Start challenge')+'</button></div>'+
+  '<p class="luna2-note" id="luna2ChalStatus" role="status" aria-live="polite"></p></div>'+
+  '<div class="luna2-card"><small>How scoring works</small><h4>100 points, all real</h4>'+
+  '<table class="luna2-score-table">'+
+  '<tr><td>Showed up today</td><td>20</td></tr>'+
+  '<tr><td>Your input: 3-9 words / 10-24 / 25-49 / 50+</td><td>10 / 20 / 30 / 40</td></tr>'+
+  '<tr><td>Challenge completed (Luna replied)</td><td>30</td></tr>'+
+  '<tr><td>Shared your result card</td><td>10</td></tr></table>'+
+  '<p class="luna2-note">No leaderboard and no invented rankings — just your score, '+
+  'your streak, and a card worth sharing. A new challenge lands tomorrow.</p></div>';
+ body.querySelector('.luna2-card h4').textContent=ch.title;
+ body.querySelector('.luna2-card p').textContent=ch.meta;
+ body.querySelector('.luna2-label').textContent=ch.label;
+ $('luna2ChalInput').placeholder=ch.ph;
+ $('luna2ChalStart').addEventListener('click',function(){
+  var input=$('luna2ChalInput').value.trim();
+  if(wordCount(input)<3){
+   $('luna2ChalStatus').textContent='Give Luna at least a few words to work with.';
+   $('luna2ChalInput').focus();return;
+  }
+  startChallenge(ch,input);
+ });
+}
+async function startChallenge(ch,input){
+ var pending={date:dayKey(),id:ch.id,title:ch.title,input:input,
+  baseline:orbitCount(),at:Date.now()};
+ var s=chalState();s.pending=pending;saveChal(s);
+ closeChalPage(false);
+ var data=null;
+ try{data=await send(ch.prompt(input)+GUARD)}catch(e){}
+ if(data&&(data.reply||data.text)){
+  var result=completeChallenge(pending,false);
+  if(result)showResult(result);
+ }else{
+  /* Reply may still land (or a reload happened): pending stays saved
+     and the watcher below completes it when the reply appears. */
+  watchPending();
+ }
+}
+var watchTimer=null;
+function watchPending(){
+ if(watchTimer)return;
+ var tries=0;
+ watchTimer=setInterval(function(){
+  tries++;
+  var s=chalState();
+  if(!s.pending||tries>240){clearInterval(watchTimer);watchTimer=null;return}
+  if(orbitCount()>s.pending.baseline){
+   var result=completeChallenge(s.pending,false);
+   clearInterval(watchTimer);watchTimer=null;
+   if(result)showResult(result);
+  }
+ },800);
+}
+
+/* ---------- Debate rounds ---------- */
+function getRounds(){
+ var r=parseInt(lsGet('luna2-debate-rounds')||'1',10);
+ return (r===2||r===3)?r:1;
+}
+function roundsPrompt(text,rounds){
+ if(rounds<2||text.indexOf('BATTLE ARENA')!==0)return text;
+ var cap=rounds===2?180:240;
+ var roundNames=rounds===2?'Round 1 opening, Round 2 rebuttal + closing':
+  'Round 1 opening, Round 2 rebuttal, Round 3 closing';
+ return text.replace(
+  /Answer in exactly this structure[\s\S]*?Do NOT declare a winner — I vote\./,
+  'Debate in '+rounds+' rounds ('+roundNames+'). '+
+  'Answer in exactly this structure, one message:\n'+
+  '## Luna — Creative mind\n'+
+  'Her case across the rounds, labelled **Round 1**, **Round 2**'+
+  (rounds===3?', **Round 3**':'')+' — each round short and punchy, '+
+  'rebutting Ezra directly in the later rounds. Max '+cap+' words total.\n'+
+  '## Ezra — Logical mind\n'+
+  'His case across the same rounds, labelled the same way, rebutting Luna directly. '+
+  'Max '+cap+' words total.\n'+
+  '## The clash\nOne line on where they genuinely disagree.\n'+
+  'Do NOT declare a winner — I vote.');
+}
+function wrapSendForRounds(){
+ if(window.__luna2SendWrapped||typeof send!=='function')return;
+ var original=send;
+ window.__luna2SendWrapped=true;
+ window.send=function(text){
+  try{
+   if(typeof text==='string')text=roundsPrompt(text,getRounds());
+  }catch(e){}
+  var args=[text];for(var i=1;i<arguments.length;i++)args.push(arguments[i]);
+  return original.apply(this,args);
+ };
+}
+function injectRoundsSelector(){
+ var start=$('viralArenaStart');
+ if(!start||$('luna2Rounds'))return;
+ var box=document.createElement('div');
+ box.className='luna2-rounds';box.id='luna2Rounds';
+ box.setAttribute('role','group');box.setAttribute('aria-label','Debate rounds');
+ box.innerHTML='<span>Rounds</span>'+[1,2,3].map(function(r){
+  return '<button type="button" class="luna2-round-btn" data-rounds="'+r+
+   '" aria-pressed="'+(getRounds()===r?'true':'false')+'">'+
+   r+(r===1?' round':' rounds')+'</button>'}).join('')+
+  '<span style="font-weight:400">More rounds = longer debate, same one reply.</span>';
+ start.parentNode.insertBefore(box,start);
+ box.querySelectorAll('[data-rounds]').forEach(function(b){
+  b.addEventListener('click',function(){
+   lsSet('luna2-debate-rounds',b.getAttribute('data-rounds'));
+   box.querySelectorAll('[data-rounds]').forEach(function(x){
+    x.setAttribute('aria-pressed',x===b?'true':'false')});
+  });
+ });
+}
+
+/* ---------- Collapsible sidebar sections ---------- */
+function sectionState(){return parse('luna2-sidebar-sections',{})}
+function saveSection(key,open){
+ var s=sectionState();s[key]=!!open;lsSet('luna2-sidebar-sections',JSON.stringify(s));
+}
+function makeSection(nav,key,label,buttons){
+ var head=document.createElement('button');
+ head.type='button';head.className='luna2-sec-head';
+ head.id='luna2Sec-'+key;
+ var open=sectionState()[key]!==false;
+ head.setAttribute('aria-expanded',open?'true':'false');
+ head.innerHTML='<span>'+label+'</span><span class="luna2-chev" aria-hidden="true">\u2304</span>';
+ var body=document.createElement('div');
+ body.className='luna2-sec-body';body.id='luna2SecBody-'+key;
+ body.hidden=!open;
+ head.setAttribute('aria-controls',body.id);
+ buttons.forEach(function(b){if(b)body.appendChild(b)});
+ head.addEventListener('click',function(){
+  var now=head.getAttribute('aria-expanded')!=='true';
+  head.setAttribute('aria-expanded',now?'true':'false');
+  body.hidden=!now;saveSection(key,now);
+ });
+ nav.appendChild(head);nav.appendChild(body);
+}
+function buildSidebar(){
+ var sidebar=$('sidebar');
+ if(!sidebar||sidebar.dataset.luna2)return false;
+ var nav=sidebar.querySelector('.cleanui-nav');
+ var arena=$('cleanuiArenaBtn'),study=$('cleanuiStudyBtn'),
+  work=$('cleanuiWorkBtn'),features=$('cleanuiFeaturesBtn'),
+  settings=$('cleanuiSettingsBtn');
+ if(!nav||!arena||!study||!work||!features||!settings)return false;
+ sidebar.dataset.luna2='1';
+ /* Challenges button (Main) */
+ var chal=document.createElement('button');
+ chal.type='button';chal.className='cleanui-nav-btn';chal.id='cleanuiChallengesBtn';
+ chal.setAttribute('aria-haspopup','dialog');
+ chal.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '+
+  'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/>'+
+  '<circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1" fill="currentColor"/></svg>'+
+  '<span>Challenges</span><span class="cleanui-chev" aria-hidden="true">\u203A</span>';
+ chal.addEventListener('click',function(){openChalPage()});
+ /* Group existing buttons into collapsible sections. Moving nodes
+    keeps their original click handlers. */
+ makeSection(nav,'main','Main',[arena,chal]);
+ makeSection(nav,'tools','AI Tools',[study,work,features]);
+ makeSection(nav,'settings','Settings',[settings]);
+ nav.setAttribute('aria-label','Main, AI tools and settings');
+ /* Library: Recent chats collapsible */
+ var label=sidebar.querySelector('.side-label');
+ if(label&&/Recent/.test(label.textContent)&&!label.dataset.luna2){
+  label.dataset.luna2='1';
+  label.classList.add('luna2-library-head');
+  label.setAttribute('role','button');label.setAttribute('tabindex','0');
+  var openLib=sectionState().library!==false;
+  label.setAttribute('aria-expanded',openLib?'true':'false');
+  label.innerHTML='Library · Recent<span class="luna2-chev" aria-hidden="true">\u2304</span>';
+  if(!openLib)sidebar.classList.add('luna2-library-closed');
+  function toggleLib(){
+   var closed=sidebar.classList.toggle('luna2-library-closed');
+   label.setAttribute('aria-expanded',closed?'false':'true');
+   saveSection('library',!closed);
+  }
+  label.addEventListener('click',toggleLib);
+  label.addEventListener('keydown',function(e){
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();toggleLib()}});
+ }
+ /* Brand promise, one line everywhere */
+ var brandP=sidebar.querySelector('.brand p');
+ if(brandP)brandP.textContent='Honest, not polite';
+ return true;
+}
+/* Challenges card on the Command Center today strip */
+function paintTodayCard(){
+ var strip=$('wrapToday');
+ if(!strip||$('luna2TodayChallenges'))return;
+ var today=dayKey(),ch=challengeFor(today),s=chalState();
+ var done=s.days[today]&&s.days[today].completed;
+ var b=document.createElement('button');
+ b.type='button';b.id='luna2TodayChallenges';
+ b.innerHTML='<small>Daily Challenge'+(done?' · done':'')+'</small><b></b>'+
+  '<span>Real score, streak, share card</span>';
+ b.querySelector('b').textContent=ch.title;
+ b.addEventListener('click',function(){openChalPage()});
+ strip.appendChild(b);
+}
+
+/* ---------- Voice waveform + mic status ---------- */
+function buildWaveform(){
+ var overlay=$('liveOverlay');
+ if(!overlay||$('luna2Wave'))return false;
+ var card=overlay.querySelector('.live-card');
+ var orb=overlay.querySelector('.live-orb');
+ if(!card||!orb)return false;
+ var wave=document.createElement('div');
+ wave.className='luna2-wave';wave.id='luna2Wave';
+ wave.setAttribute('aria-hidden','true');
+ var bars='';
+ for(var i=0;i<24;i++){
+  var delay=(Math.abs(i-11.5)*0.045).toFixed(2);
+  bars+='<i style="animation-delay:'+delay+'s"></i>';
+ }
+ wave.innerHTML=bars;
+ orb.parentNode.insertBefore(wave,orb.nextSibling);
+ var mic=document.createElement('div');
+ mic.className='luna2-mic';mic.id='luna2MicStatus';
+ mic.setAttribute('role','status');mic.setAttribute('aria-live','polite');
+ mic.innerHTML='<i aria-hidden="true"></i><span>Mic ready</span>';
+ wave.parentNode.insertBefore(mic,wave.nextSibling);
+ function paintMic(){
+  var state=overlay.dataset.state||'idle';
+  var mute=$('liveMute');
+  var muted=mute&&mute.getAttribute('aria-pressed')==='true';
+  var key=muted?'muted':state;
+  var text=muted?'Mic muted':
+   state==='listening'?'Mic on — listening':
+   state==='speaking'?'Speaking — mic paused':
+   state==='thinking'?'Thinking — mic paused':'Mic ready';
+  mic.dataset.mic=key;
+  mic.querySelector('span').textContent=text;
+ }
+ paintMic();
+ if(window.MutationObserver){
+  new MutationObserver(paintMic).observe(overlay,
+   {attributes:true,attributeFilter:['data-state']});
+  var muteBtn=$('liveMute');
+  if(muteBtn)new MutationObserver(paintMic).observe(muteBtn,
+   {attributes:true,attributeFilter:['aria-pressed']});
+ }
+ return true;
+}
+
+/* ---------- build loop ---------- */
+function build(){
+ wrapSendForRounds();
+ buildWaveform();
+ injectRoundsSelector();
+ paintTodayCard();
+ var sidebarDone=buildSidebar();
+ if(location.hash==='#challenges'&&!chalCurrent)openChalPage(false);
+ return sidebarDone;
+}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&chalCurrent)closeChalPage(true)});
+window.addEventListener('popstate',function(){
+ if(location.hash==='#challenges')openChalPage(false);
+ else if(chalCurrent)closeChalPage(false);
+});
+try{window.__luna2Test={
+ challenges:CHALLENGES.map(function(c){return c.id}),
+ challengeFor:function(d){return challengeFor(d||dayKey()).id},
+ scoreChallenge:scoreChallenge,inputPoints:inputPoints,
+ chalStreak:chalStreak,roundsPrompt:roundsPrompt,getRounds:getRounds,
+ openChallenges:openChalPage}}catch(e){}
+/* Lightweight watcher: Arena repaints on every open, so the rounds
+   selector must re-inject; today strip / sidebar also build async. */
+setInterval(function(){try{build()}catch(e){}},700);
+try{build()}catch(e){}
+if(chalState().pending)watchPending();
+})();
+</script>
+
 </body>
 </html>
