@@ -12,7 +12,7 @@
 // Documents: askOrbit may return document {title, markdown}; it passes
 // through unchanged too. Stored documents in history are sanitised and
 // capped below so follow-up edits keep context without huge payloads.
-const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext, cleanUniqueMode, cleanUnique, cleanToneMode } = require("../lib/orbit");
+const { askOrbit, cleanCharacter, cleanWidget, cleanVoiceTone, cleanExtraMessages, cleanFileContext, cleanFollowUps, cleanAgentActions, cleanAgentContext, cleanUniqueMode, cleanUnique, cleanToneMode, cleanReplyText } = require("../lib/orbit");
 let pushLib = null;
 try { pushLib = require("../lib/push"); } catch (e) { /* push is optional; chat must never break */ }
 
@@ -304,6 +304,12 @@ module.exports = async (req, res) => {
         }
       } catch (e) { /* push failure never breaks chat */ }
     }
+    // Final raw-JSON guard: no wrapper (response{"..."}, {"response":...})
+    // ever reaches the client, whatever path produced the reply.
+    result.reply = cleanReplyText(result.reply);
+    if (result.duo) result.duo = { luna: cleanReplyText(result.duo.luna), ezra: cleanReplyText(result.duo.ezra) };
+    if (result.verdict) result.verdict = cleanReplyText(result.verdict);
+    if (result.title) result.title = cleanReplyText(result.title);
     result.extraMessages = [];
     result.widget = null; // Explode: widgets removed
     result.followUps = live === true ? [] : cleanFollowUps(result.followUps);
