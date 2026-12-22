@@ -189,10 +189,10 @@ module.exports = async (req, res) => {
     }
     // Only the last 20 messages, each capped — enough for Orbit to
     // cross-check your story, not enough to waste quota on huge payloads.
-    const trimmed = messages.slice(-14).map((m) => {
+    const trimmed = messages.slice(-20).map((m) => {
       const out = {
         role: m.role === "orbit" ? "orbit" : "user",
-        text: String(m.text || "").slice(0, 1200),
+        text: String(m.text || "").slice(0, 1600),
       };
       const doc = m.document;
       if (out.role === "orbit" && doc && typeof doc === "object"
