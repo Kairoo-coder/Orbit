@@ -6,6 +6,7 @@
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
 <meta name="theme-color" content="#000000">
+<link rel="canonical" href="https://askluna.vercel.app/">
 <link rel="manifest" href="/manifest.webmanifest?v=hero1">
 <link rel="apple-touch-icon" sizes="180x180" href="/luna-hero-apple-touch.png">
 <meta name="application-name" content="Luna">
@@ -20,14 +21,14 @@
 <meta property="og:site_name" content="Luna">
 <meta property="og:title" content="Luna — Honest, not polite.">
 <meta property="og:description" content="Try Luna ✨ the AI that knows when you're lying.">
-<meta property="og:url" content="https://askvex.vercel.app/">
-<meta property="og:image" content="https://askvex.vercel.app/og-luna-hero.jpg?v=1">
+<meta property="og:url" content="https://askluna.vercel.app/">
+<meta property="og:image" content="https://askluna.vercel.app/og-luna-hero.jpg?v=1">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Luna — Honest, not polite.">
 <meta name="twitter:description" content="Try Luna ✨ the AI that knows when you're lying.">
-<meta name="twitter:image" content="https://askvex.vercel.app/og-luna-hero.jpg?v=1">
+<meta name="twitter:image" content="https://askluna.vercel.app/og-luna-hero.jpg?v=1">
 <script>
 (function(){try{var t=localStorage.getItem('vex-theme');
 /* Black appearance: migrate everyone to true-black dark once; light stays a Settings choice after. */
@@ -4211,7 +4212,7 @@ function formatRatingShareText(rating, feedback){
   const stars = '★'.repeat(rating) + '☆'.repeat(5 - rating);
   let text = 'I rated Luna ' + rating + '/5 ' + stars;
   if(feedback) text += '\n\nFeedback: ' + feedback;
-  text += '\n\nTry Luna ✨ the AI that knows when you\'re lying — https://askvex.vercel.app';
+  text += '\n\nTry Luna ✨ the AI that knows when you\'re lying — https://askluna.vercel.app';
   return text;
 }
 async function trySendRatingToSupabase(rating, feedback){
@@ -6958,7 +6959,7 @@ document.getElementById('newChat').addEventListener('click',()=>{
 document.getElementById('clearBtn').addEventListener('click',()=>deleteChat(activeId));
 document.getElementById('aboutBtn').addEventListener('click',()=>document.getElementById('aboutBox').classList.toggle('show'));
 document.getElementById('shareBtn').addEventListener('click',async()=>{
-  const data={title:'Luna',text:'Try Luna ✨ the AI that knows when you\'re lying',url:location.href};
+  const data={title:'Luna',text:'Try Luna ✨ the AI that knows when you\'re lying',url:'https://askluna.vercel.app/'};
   try{ if(navigator.share) await navigator.share(data); else { await navigator.clipboard.writeText(data.url); alert('Link copied'); } }catch(e){}
   closeSidebar();
 });
@@ -8034,7 +8035,7 @@ async function refreshPushPanel(){
     ol.style.paddingLeft='18px';
     for(const step of [
       'Generate a VAPID key pair once (generate-vapid.js in the project, or any VAPID generator).',
-      'In Vercel → project → Settings → Environment Variables (Production), add VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (secret, env only) and VAPID_SUBJECT = https://askvex.vercel.app.',
+      'In Vercel → project → Settings → Environment Variables (Production), add VAPID_PUBLIC_KEY, VAPID_PRIVATE_KEY (secret, env only) and VAPID_SUBJECT = https://askluna.vercel.app.',
       'Redeploy, then come back here: status should flip to configured.',
       'Tap Enable notifications below, then Test push and background/close Luna within 5 seconds.'
     ]){ const li=el('li',null,step); ol.appendChild(li); }
@@ -8073,7 +8074,7 @@ async function refreshPushPanel(){
       '2. Vercel → Settings → Environment Variables (Production):',
       '   VAPID_PUBLIC_KEY = <public key>',
       '   VAPID_PRIVATE_KEY = <private key — secret, env only, never chat/code>',
-      '   VAPID_SUBJECT = https://askvex.vercel.app',
+      '   VAPID_SUBJECT = https://askluna.vercel.app',
       '3. Redeploy.',
       '4. In Luna: sidebar → Push notifications setup → Refresh (should say configured).',
       '5. Enable notifications → Test push → background/close Luna within 5s.'].join('\n');
@@ -8205,7 +8206,7 @@ async function refreshFeedbackPanel(){
     const s=feedbackStats(localRows);
     const text='Luna feedback (this device): '+s.count+' rating(s), average '
       +(s.count?s.average.toFixed(2):'—')+'/5, thumbs 👍 '+up+' 👎 '+down
-      +'\nTry Luna ✨ the AI that knows when you\'re lying — https://askvex.vercel.app';
+      +'\nTry Luna ✨ the AI that knows when you\'re lying — https://askluna.vercel.app';
     allToast(await copyText(text)?'Summary copied.':'Copy failed.');
   });
   row.append(refresh,exp,copyBtn);
@@ -8525,7 +8526,7 @@ async function makeShareCard(){
   footerLines.forEach((line,i)=>ctx.fillText(line,72,H-168+i*54));
   ctx.fillStyle='#f0abfc';
   ctx.font='700 40px system-ui, sans-serif';
-  ctx.fillText('askvex.vercel.app',72,H-52);
+  ctx.fillText('askluna.vercel.app',72,H-52);
   shareCardBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!shareCardBlob)throw new Error('canvas export failed');
   if(preview){
@@ -8566,11 +8567,11 @@ function initShareCard(){
       const file=new File([blob],'luna-share-card.png',{type:'image/png'});
       if(navigator.canShare&&navigator.canShare({files:[file]})){
         await navigator.share({files:[file],title:'Luna',
-          text:'Try Luna ✨ the AI that knows when you\'re lying — https://askvex.vercel.app'});
+          text:'Try Luna ✨ the AI that knows when you\'re lying — https://askluna.vercel.app'});
       }else if(navigator.share){
         await navigator.share({title:'Luna',
           text:'Try Luna ✨ the AI that knows when you\'re lying',
-          url:'https://askvex.vercel.app'});
+          url:'https://askluna.vercel.app'});
         allToast('Image sharing is not supported here — download the PNG and post it.');
       }else{
         downloadBlob(blob,'luna-share-card.png');
