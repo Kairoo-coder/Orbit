@@ -10463,5 +10463,543 @@ try{window.__lunaBlackinstallTest={platform:platform,steps:steps,paint:paint,
 })();
 </script>
 
+
+<style id="luna-upgrades-css">
+/* Luna upgrades: speed/reliability, onboarding goal+exam, share result
+   cards, local feedback trends. Black, clean, spaced. */
+html[data-theme] .upg-modal{position:fixed;inset:0;z-index:130;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.72)}
+html[data-theme="light"] .upg-modal{background:rgba(0,0,0,.45)}
+html[data-theme] .upg-modal[hidden]{display:none}
+html[data-theme] .upg-card{width:min(560px,100%);max-height:min(88dvh,860px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:24px}
+html[data-theme] .upg-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px}
+html[data-theme] .upg-head h3{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em}
+html[data-theme] .upg-desc{color:var(--mut);font-size:14px;line-height:1.55;margin:6px 0 18px}
+html[data-theme] .upg-close{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:7px 14px;font:inherit;font-size:13px;cursor:pointer;flex:none}
+html[data-theme] .upg-field{margin:0 0 14px;text-align:left}
+html[data-theme] .upg-field label{display:block;color:var(--mut);font-size:13px;font-weight:500;margin:0 0 6px}
+html[data-theme] .upg-field input{width:100%;box-sizing:border-box;background:var(--pro-card);color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:11px 12px;font:inherit;font-size:15px}
+html[data-theme] .upg-field input:focus{outline:none;border-color:var(--mut)}
+html[data-theme] .upg-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+html[data-theme] .upg-btn{background:transparent;border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:10px 18px;font:inherit;font-size:14px;cursor:pointer}
+html[data-theme] .upg-btn.primary{background:var(--pro-invert);color:var(--pro-invert-ink);border-color:var(--pro-invert);font-weight:500}
+html[data-theme] .upg-note{color:var(--mut);font-size:12.5px;line-height:1.5;margin-top:12px}
+html[data-theme] #upgSharePreview{width:100%;max-width:380px;display:block;margin:4px auto 8px;border-radius:16px;border:1px solid var(--line)}
+html[data-theme] .upg-onboard{margin-top:20px;text-align:left;border-top:1px solid var(--line);padding-top:18px}
+html[data-theme] .upg-onboard p{color:var(--mut);font-size:14px;margin:0 0 12px;line-height:1.5}
+html[data-theme] .upg-onboard .upg-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:520px){html[data-theme] .upg-onboard .upg-grid{grid-template-columns:1fr}}
+html[data-theme] .upg-stats{border:1px solid var(--line);border-radius:14px;background:var(--pro-card);padding:16px;margin:0 0 12px}
+html[data-theme] .upg-stats b{display:block;font-size:15px;margin-bottom:6px}
+html[data-theme] .upg-stats div{color:var(--mut);font-size:13.5px;line-height:1.65}
+html[data-theme] .upg-bar{height:8px;border-radius:999px;background:var(--line);overflow:hidden;margin:10px 0 4px}
+html[data-theme] .upg-bar i{display:block;height:100%;background:var(--ink);border-radius:999px}
+</style>
+<script id="luna-upgrades-js">
+/* Luna upgrades 1-4. Every piece fail-safe: chat must never break. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function track(e){try{if(window.__lunaTrack)window.__lunaTrack(e)}catch(x){}}
+function esc(s){return String(s==null?'':s)}
+
+/* ---------- 1. Speed + reliability: warm-up, timeout, one auto-retry ---------- */
+function isChatRequest(url,init){
+  try{
+    var u=typeof url==='string'?url:(url&&url.url)||'';
+    var method=((init&&init.method)||(url&&url.method)||'GET').toUpperCase();
+    return method==='POST'&&/\/api\/chat(\?|$)/.test(u);
+  }catch(e){return false}
+}
+function timeoutFor(body){
+  var s=typeof body==='string'?body:'';
+  /* Image/PDF/video/deep-research legitimately take longer. */
+  if(/"(image|pdfContext|videoContext)":\{/.test(s)||/"deepResearch":true/.test(s))return 90000;
+  return 45000;
+}
+function shouldRetry(status,err){
+  if(err)return true; /* network failure or our timeout abort */
+  return status===502||status===503||status===504;
+}
+function setTypingLabel(text){
+  try{
+    var t=document.querySelector('.msg.orbit.typing');if(!t)return;
+    for(var i=0;i<t.childNodes.length;i++){
+      if(t.childNodes[i].nodeType===3){t.childNodes[i].textContent=text;return}
+    }
+  }catch(e){}
+}
+function installFetchRetry(){
+  if(!window.fetch||window.fetch.__lunaUpgrades)return;
+  var original=window.fetch.bind(window);
+  var wrapped=function(url,init){
+    if(!isChatRequest(url,init))return original(url,init);
+    init=init||{};
+    var attempt=function(n){
+      var ctrl=null,timer=null,slowTimer=null;
+      var opts={};for(var k in init)opts[k]=init[k];
+      try{
+        if(window.AbortController&&!opts.signal){
+          ctrl=new AbortController();opts.signal=ctrl.signal;
+          timer=setTimeout(function(){try{ctrl.abort()}catch(e){}},timeoutFor(opts.body));
+        }
+      }catch(e){}
+      slowTimer=setTimeout(function(){setTypingLabel('Still thinking — hang tight')},12000);
+      var done=function(){if(timer)clearTimeout(timer);if(slowTimer)clearTimeout(slowTimer)};
+      return original(url,opts).then(function(res){
+        done();
+        if(n===0&&shouldRetry(res.status,null)){
+          setTypingLabel('Connection hiccup — retrying once');
+          track('chat_retry');
+          return new Promise(function(r){setTimeout(r,900)}).then(function(){return attempt(1)});
+        }
+        return res;
+      },function(err){
+        done();
+        /* Never retry a user/browser abort that was not our timeout:
+           our abort has no external signal, so AbortError here is ours. */
+        if(n===0&&shouldRetry(0,err)&&navigator.onLine!==false){
+          setTypingLabel('Connection hiccup — retrying once');
+          track('chat_retry');
+          return new Promise(function(r){setTimeout(r,900)}).then(function(){return attempt(1)});
+        }
+        throw err;
+      });
+    };
+    return attempt(0);
+  };
+  wrapped.__lunaUpgrades=true;
+  window.fetch=wrapped;
+}
+function warmUp(){
+  try{
+    /* GET /api/chat returns 405 before rate-limit/quota: it only wakes
+       the serverless function so the first real reply starts faster. */
+    var go=function(){try{fetch('/api/chat',{method:'GET'}).catch(function(){})}catch(e){}};
+    if(window.requestIdleCallback)requestIdleCallback(go,{timeout:4000});
+    else setTimeout(go,2500);
+    var link=document.createElement('link');
+    link.rel='preconnect';link.href='https://dcpsixyonpqmdqsgxjdh.supabase.co';
+    document.head.appendChild(link);
+  }catch(e){}
+}
+/* Manual retry on a failed reply bubble (uses existing regenerate). */
+function enhanceError(msg){
+  if(!msg||msg.dataset.upgError)return;
+  var text=esc(msg.innerText||msg.textContent);
+  if(!/something broke on my end/i.test(text))return;
+  msg.dataset.upgError='1';
+  try{
+    var row=msg.querySelector('.speak-row');if(!row)return;
+    var b=document.createElement('button');b.type='button';
+    b.className='msg-action-btn upg-retry-btn';b.textContent='Try again';
+    b.setAttribute('aria-label','Retry sending your last message');
+    b.addEventListener('click',function(e){
+      e.stopPropagation();b.disabled=true;b.textContent='Retrying…';
+      try{
+        if(typeof regenerateLast==='function')regenerateLast(b);
+        else{b.disabled=false;b.textContent='Try again'}
+      }catch(x){b.disabled=false;b.textContent='Try again'}
+    });
+    row.appendChild(b);
+  }catch(e){}
+}
+
+/* ---------- 2. Onboarding: goal + exam (optional, editable later) ---------- */
+function readProfile(){
+  try{var p=JSON.parse(lsGet('luna-onboarding-profile')||'null');
+    return p&&typeof p==='object'?p:{}}catch(e){return{}}
+}
+function saveProfile(goal,subject,date){
+  goal=esc(goal).trim().slice(0,160);
+  subject=esc(subject).trim().slice(0,80);
+  date=/^\d{4}-\d{2}-\d{2}$/.test(esc(date))?date:'';
+  lsSet('luna-onboarding-profile',JSON.stringify(
+    {goal:goal,examSubject:subject,examDate:date,updatedAt:new Date().toISOString()}));
+  if(goal)lsSet('luna-useful-goal',goal);
+  if(subject&&date){
+    var exams=[];try{exams=JSON.parse(lsGet('luna-useful-exams')||'[]')}catch(e){}
+    exams=exams.filter(function(x){return x&&x.subject!==subject});
+    exams.push({subject:subject,date:date});
+    lsSet('luna-useful-exams',JSON.stringify(exams.slice(-10)));
+  }
+  track('onboarding_profile_saved');
+  return{goal:goal,examSubject:subject,examDate:date};
+}
+function profileFields(prefix,p){
+  return '<div class="upg-field"><label for="'+prefix+'Goal">Your main goal (optional)</label>'+
+    '<input id="'+prefix+'Goal" maxlength="160" placeholder="e.g. Pass maths with an A" value=""></div>'+
+    '<div class="upg-grid"><div class="upg-field"><label for="'+prefix+'Subject">Next exam (optional)</label>'+
+    '<input id="'+prefix+'Subject" maxlength="80" placeholder="e.g. Biology"></div>'+
+    '<div class="upg-field"><label for="'+prefix+'Date">Exam date</label>'+
+    '<input id="'+prefix+'Date" type="date"></div></div>';
+}
+function fillProfile(prefix,p){
+  if($(prefix+'Goal'))$(prefix+'Goal').value=p.goal||'';
+  if($(prefix+'Subject'))$(prefix+'Subject').value=p.examSubject||'';
+  if($(prefix+'Date'))$(prefix+'Date').value=p.examDate||'';
+}
+function readProfileFields(prefix){
+  return saveProfile($(prefix+'Goal')?$(prefix+'Goal').value:'',
+    $(prefix+'Subject')?$(prefix+'Subject').value:'',
+    $(prefix+'Date')?$(prefix+'Date').value:'');
+}
+function initChooserProfile(){
+  var chooser=$('characterChooser');if(!chooser||$('upgOnboard'))return false;
+  var card=chooser.querySelector('.chooser-card');if(!card)return false;
+  var box=document.createElement('div');box.className='upg-onboard';box.id='upgOnboard';
+  box.innerHTML='<p>One last thing — so Luna can actually hold you to it. '+
+    'Skip anything you like; you can change it in Settings.</p>'+profileFields('upgOb',readProfile());
+  var q=$('onboardQuestion');
+  if(q&&q.parentNode===card)card.insertBefore(box,q);else card.appendChild(box);
+  fillProfile('upgOb',readProfile());
+  /* Save before the character click can reload the page on switch. */
+  chooser.querySelectorAll('[data-choose]').forEach(function(b){
+    b.addEventListener('click',function(){try{readProfileFields('upgOb')}catch(e){}},true);
+  });
+  return true;
+}
+
+/* ---------- 3. Share result cards (any reply, black design) ---------- */
+function cardKind(userText){
+  var t=esc(userText).toLowerCase();
+  if(/future (me|you|self)/.test(t))return'Future You';
+  if(/truth check|am i lying|rate my honesty|excuse/.test(t))return'Truth Check';
+  if(/decision|should i|pros and cons/.test(t))return'Decision';
+  if(/goal|accountab/.test(t))return'Goal check';
+  return'Luna said';
+}
+function wrapText(text,maxChars,maxLines){
+  var words=esc(text).replace(/\s+/g,' ').trim().split(' ').filter(Boolean);
+  var lines=[],line='';
+  words.forEach(function(w){
+    if((line+' '+w).trim().length>maxChars&&line){lines.push(line);line=w}
+    else line=(line+' '+w).trim();
+  });
+  if(line)lines.push(line);
+  if(lines.length>maxLines){
+    lines=lines.slice(0,maxLines);
+    lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…';
+  }
+  return lines.length?lines:[''];
+}
+function exchangeForMsg(msg){
+  var fallback={user:'',reply:'',badge:'',suspicion:0};
+  try{
+    var nodes=Array.prototype.slice.call(
+      document.querySelectorAll('.msg.orbit:not(.typing)'));
+    var idx=nodes.indexOf(msg);
+    var hist=(typeof history!=='undefined'&&Array.isArray(history))?history:[];
+    var orbits=hist.filter(function(m){return m&&m.role==='orbit'});
+    var orbit=idx>=0?orbits[idx]:orbits[orbits.length-1];
+    if(orbit){
+      var pos=hist.indexOf(orbit),user='';
+      for(var i=pos-1;i>=0;i--){
+        if(hist[i]&&hist[i].role==='user'){
+          user=esc(hist[i].text).replace(/^\[(?:image|pdf|video|file)\]\s*/,'');break;
+        }
+      }
+      return{user:user,reply:esc(orbit.reply||orbit.text),
+        badge:esc(orbit.badge),suspicion:Number(orbit.suspicion)||0};
+    }
+  }catch(e){}
+  if(msg){
+    fallback.reply=esc(msg.innerText||msg.textContent)
+      .replace(/CHECKS OUT|NOT BUYING IT[^A-Z]*|CAUGHT YOU/g,'')
+      .replace(/Listen|Copy|Regenerate|Report|Share card|Try again/g,'')
+      .replace(/\s+/g,' ').trim().slice(0,600);
+  }
+  return fallback;
+}
+var shareBlob=null;
+function roundRect(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var img=new Image(),done=false;
+    var finish=function(v){if(!done){done=true;resolve(v)}};
+    img.onload=function(){finish(img)};img.onerror=function(){finish(null)};
+    setTimeout(function(){finish(null)},2000);img.src=src;
+  });
+}
+async function makeResultCard(ex){
+  var W=1080,H=1350,canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000000';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#262626';ctx.lineWidth=2;
+  roundRect(ctx,36,36,W-72,H-72,36);ctx.stroke();
+  var logo=await loadImg('/luna-hero-logo.png');
+  if(logo){ctx.save();roundRect(ctx,72,72,112,112,28);ctx.clip();
+    ctx.drawImage(logo,72,72,112,112);ctx.restore()}
+  ctx.fillStyle='#ffffff';ctx.font='700 62px system-ui, sans-serif';
+  ctx.fillText('Luna',216,132);
+  ctx.fillStyle='#a3a3a3';ctx.font='500 34px system-ui, sans-serif';
+  ctx.fillText(cardKind(ex.user)+' · Honest, not polite.',218,180);
+  var y=268;
+  function bubble(label,text,fill,maxLines){
+    var lines=wrapText(text,40,maxLines);
+    var boxH=64+lines.length*48+30;
+    ctx.fillStyle=fill;roundRect(ctx,72,y,W-144,boxH,32);ctx.fill();
+    ctx.strokeStyle='#262626';ctx.lineWidth=2;ctx.stroke();
+    ctx.fillStyle='#a3a3a3';ctx.font='700 26px system-ui, sans-serif';
+    ctx.fillText(label.toUpperCase(),108,y+48);
+    ctx.fillStyle='#ffffff';ctx.font='500 39px system-ui, sans-serif';
+    lines.forEach(function(line,i){ctx.fillText(line,108,y+108+i*48)});
+    y+=boxH+34;
+  }
+  if(ex.user)bubble('You',ex.user,'#111111',4);
+  if(ex.badge){
+    var badge=ex.badge+(ex.badge!=='CHECKS OUT'?' · suspicion '+ex.suspicion+'%':'');
+    ctx.font='700 29px system-ui, sans-serif';
+    var bw=ctx.measureText(badge).width+56;
+    ctx.fillStyle='#ffffff';roundRect(ctx,72,y,bw,56,28);ctx.fill();
+    ctx.fillStyle='#000000';ctx.fillText(badge,100,y+38);y+=90;
+  }
+  bubble('Luna',ex.reply||'Honest, not polite. Ask me anything.','#111111',8);
+  ctx.fillStyle='#ffffff';ctx.font='700 43px system-ui, sans-serif';
+  wrapText("Try Luna ✨ the AI that knows when you're lying",36,2)
+    .forEach(function(line,i){ctx.fillText(line,72,H-166+i*54)});
+  ctx.fillStyle='#a3a3a3';ctx.font='600 40px system-ui, sans-serif';
+  ctx.fillText('askluna.vercel.app',72,H-56);
+  shareBlob=await new Promise(function(r){canvas.toBlob(r,'image/png')});
+  if(!shareBlob)throw new Error('canvas export failed');
+  return shareBlob;
+}
+function ensureShareModal(){
+  if($('upgShareModal'))return;
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<div class="upg-modal" id="upgShareModal" hidden role="dialog" aria-modal="true" aria-labelledby="upgShareTitle">'+
+    '<div class="upg-card"><div class="upg-head"><h3 id="upgShareTitle">Share result card</h3>'+
+    '<button type="button" class="upg-close" id="upgShareClose">Close</button></div>'+
+    '<p class="upg-desc">A clean card from this reply. Nothing is posted until you share it.</p>'+
+    '<img id="upgSharePreview" alt="Preview of your Luna result card">'+
+    '<div class="upg-row"><button type="button" class="upg-btn primary" id="upgShareShare">Share image</button>'+
+    '<button type="button" class="upg-btn" id="upgShareDownload">Download PNG</button>'+
+    '<button type="button" class="upg-btn" id="upgShareCopy">Copy image</button></div>'+
+    '<p class="upg-note" id="upgShareStatus" role="status" aria-live="polite"></p></div></div>';
+  document.body.appendChild(wrap);
+  var modal=$('upgShareModal');
+  $('upgShareClose').addEventListener('click',function(){modal.hidden=true});
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.hidden=true});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.hidden=true});
+  function download(){
+    if(!shareBlob)return;
+    var a=document.createElement('a');
+    a.href=URL.createObjectURL(shareBlob);a.download='luna-result-card.png';
+    document.body.appendChild(a);a.click();a.remove();
+    setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  }
+  $('upgShareDownload').addEventListener('click',download);
+  $('upgShareShare').addEventListener('click',async function(){
+    try{
+      if(!shareBlob)return;
+      var file=new File([shareBlob],'luna-result-card.png',{type:'image/png'});
+      if(navigator.canShare&&navigator.canShare({files:[file]})){
+        await navigator.share({files:[file],title:'Luna',
+          text:"Try Luna ✨ the AI that knows when you're lying — https://askluna.vercel.app"});
+      }else if(navigator.share){
+        await navigator.share({title:'Luna',
+          text:"Try Luna ✨ the AI that knows when you're lying",
+          url:'https://askluna.vercel.app'});
+        $('upgShareStatus').textContent='Image sharing is not supported here — download the PNG and post it.';
+      }else{download();
+        $('upgShareStatus').textContent='Sharing is not supported here — PNG downloaded instead.';}
+      track('result_card_shared');
+    }catch(e){if(e&&e.name!=='AbortError')
+      $('upgShareStatus').textContent='Share failed — download the PNG instead.'}
+  });
+  $('upgShareCopy').addEventListener('click',async function(){
+    try{
+      if(!shareBlob||!navigator.clipboard||typeof ClipboardItem==='undefined')
+        throw new Error('no image clipboard');
+      await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);
+      $('upgShareStatus').textContent='Card image copied.';
+    }catch(e){$('upgShareStatus').textContent='Copying images is not supported here — download instead.'}
+  });
+}
+async function openResultCard(msg){
+  ensureShareModal();
+  var modal=$('upgShareModal');modal.hidden=false;
+  $('upgShareStatus').textContent='Making your card…';
+  try{
+    var blob=await makeResultCard(exchangeForMsg(msg));
+    var preview=$('upgSharePreview');
+    if(preview.dataset.url)URL.revokeObjectURL(preview.dataset.url);
+    var url=URL.createObjectURL(blob);
+    preview.dataset.url=url;preview.src=url;
+    $('upgShareStatus').textContent='Card ready.';
+    track('result_card_opened');
+  }catch(e){$('upgShareStatus').textContent='Could not make the card in this browser. Screenshot the chat instead.'}
+}
+function enhanceShare(msg){
+  if(!msg||msg.dataset.upgShare)return;msg.dataset.upgShare='1';
+  try{
+    var row=msg.querySelector('.speak-row');if(!row)return;
+    var b=document.createElement('button');b.type='button';
+    b.className='msg-action-btn upg-share-btn';b.textContent='Share card';
+    b.setAttribute('aria-label','Share this reply as a result card');
+    b.addEventListener('click',function(e){e.stopPropagation();openResultCard(msg)});
+    row.appendChild(b);
+  }catch(e){}
+}
+
+/* ---------- 4. Feedback trends (local only) ---------- */
+function feedbackStats(){
+  var up=0,down=0;
+  try{
+    var thumbs=JSON.parse(lsGet('vex-reply-feedback')||'{}');
+    Object.keys(thumbs||{}).forEach(function(k){
+      if(thumbs[k]==='up')up++;else if(thumbs[k]==='down')down++;
+    });
+  }catch(e){}
+  var weekUp=0,weekDown=0,cutoff=Date.now()-7*86400000;
+  try{
+    (JSON.parse(lsGet('luna-feedback-log-v1')||'[]')||[]).forEach(function(x){
+      if(x&&x.at>=cutoff){if(x.value==='up')weekUp++;else if(x.value==='down')weekDown++}
+    });
+  }catch(e){}
+  var reports=0;
+  try{reports=(JSON.parse(lsGet('luna-reports-v1')||'[]')||[]).length}catch(e){}
+  var total=up+down;
+  return{up:up,down:down,total:total,
+    positive:total?Math.round(up/total*100):null,
+    weekUp:weekUp,weekDown:weekDown,reports:reports};
+}
+function logThumb(value){
+  try{
+    var log=JSON.parse(lsGet('luna-feedback-log-v1')||'[]');
+    if(!Array.isArray(log))log=[];
+    log.push({at:Date.now(),value:value});
+    lsSet('luna-feedback-log-v1',JSON.stringify(log.slice(-300)));
+  }catch(e){}
+}
+function paintFeedback(){
+  var box=$('upgFeedbackStats');if(!box)return;
+  var s=feedbackStats();
+  var lines=[];
+  lines.push(s.total
+    ?'Reply thumbs: '+s.up+' good · '+s.down+' bad ('+s.positive+'% positive)'
+    :'No reply thumbs yet — tap the thumb buttons under a reply.');
+  lines.push('Last 7 days: '+s.weekUp+' good · '+s.weekDown+' bad');
+  lines.push('Reports sent from this device: '+s.reports);
+  box.innerHTML='<b>Feedback on this device</b>'+
+    (s.total?'<div class="upg-bar" aria-hidden="true"><i style="width:'+s.positive+'%"></i></div>':'')+
+    lines.map(function(l){return'<div>'+l+'</div>'}).join('')+
+    '<div>Trends stay on this device. Reports are only sent when you tap Send report.</div>';
+}
+function initThumbLog(){
+  document.addEventListener('click',function(e){
+    var b=e.target&&e.target.closest?e.target.closest('.thumb-btn'):null;
+    if(!b)return;
+    setTimeout(function(){
+      if(!b.classList.contains('selected'))return;
+      logThumb(/Good/.test(b.getAttribute('aria-label')||'')?'up':'down');
+      paintFeedback();
+    },0);
+  },true);
+}
+
+/* ---------- Settings + Features entries ---------- */
+function ensureProfileModal(){
+  if($('upgProfileModal'))return;
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<div class="upg-modal" id="upgProfileModal" hidden role="dialog" aria-modal="true" aria-labelledby="upgProfileTitle">'+
+    '<div class="upg-card"><div class="upg-head"><h3 id="upgProfileTitle">Your goal &amp; exam</h3>'+
+    '<button type="button" class="upg-close" id="upgProfileClose">Close</button></div>'+
+    '<p class="upg-desc">Used by the home dashboard, Daily Brief and Future You. Stored on this device.</p>'+
+    profileFields('upgPf',readProfile())+
+    '<div class="upg-row"><button type="button" class="upg-btn primary" id="upgProfileSave">Save</button></div>'+
+    '<p class="upg-note" id="upgProfileStatus" role="status" aria-live="polite"></p></div></div>';
+  document.body.appendChild(wrap);
+  var modal=$('upgProfileModal');
+  $('upgProfileClose').addEventListener('click',function(){modal.hidden=true});
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.hidden=true});
+  $('upgProfileSave').addEventListener('click',function(){
+    readProfileFields('upgPf');
+    $('upgProfileStatus').textContent='Saved. Reload Luna to refresh the home dashboard.';
+  });
+}
+function buildEntries(){
+  var settings=document.querySelector(
+    '.clean-accordion[data-clean-section="settings"] .clean-body');
+  var tools=document.querySelector(
+    '.clean-accordion[data-clean-section="tools"] .clean-body');
+  var done=true;
+  if(settings&&!$('upgProfileBtn')){
+    var label=document.createElement('div');
+    label.className='clean-sublabel';label.textContent='You';
+    var btn=document.createElement('button');btn.type='button';
+    btn.className='side-btn';btn.id='upgProfileBtn';
+    btn.innerHTML='<span class="btn-label">Your goal &amp; exam</span><span class="btn-meta">Onboarding</span>';
+    btn.addEventListener('click',function(){
+      ensureProfileModal();fillProfile('upgPf',readProfile());
+      $('upgProfileStatus').textContent='';$('upgProfileModal').hidden=false;
+    });
+    var stats=document.createElement('div');
+    stats.className='upg-stats';stats.id='upgFeedbackStats';
+    var copy=document.createElement('button');copy.type='button';
+    copy.className='side-btn';copy.id='upgFeedbackCopy';
+    copy.innerHTML='<span class="btn-label">Copy feedback summary</span><span class="btn-meta">Local</span>';
+    copy.addEventListener('click',async function(){
+      var s=feedbackStats();
+      var text='Luna feedback (this device): '+s.up+' good, '+s.down+' bad'+
+        (s.positive!==null?' ('+s.positive+'% positive)':'')+
+        '; last 7 days '+s.weekUp+' good, '+s.weekDown+' bad; reports '+s.reports+'.';
+      try{await navigator.clipboard.writeText(text);
+        copy.querySelector('.btn-label').textContent='Copied';
+        setTimeout(function(){copy.querySelector('.btn-label').textContent='Copy feedback summary'},1600);
+      }catch(e){}
+    });
+    settings.append(label,btn,stats,copy);
+    paintFeedback();
+  }
+  if(!settings||!$('upgProfileBtn'))done=false;
+  if(tools&&!$('upgShareToolBtn')){
+    var share=document.createElement('button');share.type='button';
+    share.className='side-btn';share.id='upgShareToolBtn';
+    share.innerHTML='<span class="btn-label">Share result card</span><span class="btn-meta">Last reply</span>';
+    share.addEventListener('click',function(){
+      document.body.classList.remove('sidebar-open');
+      var nodes=document.querySelectorAll('.msg.orbit:not(.typing)');
+      openResultCard(nodes.length?nodes[nodes.length-1]:null);
+    });
+    tools.prepend(share);
+  }
+  if(!tools||!$('upgShareToolBtn'))done=false;
+  return done;
+}
+function scan(){
+  document.querySelectorAll('.msg.orbit:not(.typing)').forEach(function(m){
+    enhanceShare(m);enhanceError(m);
+  });
+}
+function init(){
+  installFetchRetry();warmUp();initThumbLog();scan();
+  try{
+    var wrapEl=$('wrap');
+    if(wrapEl&&window.MutationObserver)
+      new MutationObserver(scan).observe(wrapEl,{childList:true,subtree:true});
+  }catch(e){}
+  var tries=0;
+  var iv=setInterval(function(){
+    tries++;var done=false;
+    try{done=buildEntries()&&initChooserProfile()}catch(e){done=true}
+    if(done||tries>40)clearInterval(iv);
+  },150);
+  try{window.__lunaUpgradesTest={isChatRequest:isChatRequest,
+    timeoutFor:timeoutFor,shouldRetry:shouldRetry,cardKind:cardKind,
+    wrapText:wrapText,feedbackStats:feedbackStats,saveProfile:saveProfile,
+    readProfile:readProfile}}catch(e){}
+}
+if(document.readyState==='loading')
+  document.addEventListener('DOMContentLoaded',init);else init();
+})();
+</script>
+
 </body>
 </html>
