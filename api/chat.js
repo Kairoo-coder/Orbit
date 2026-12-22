@@ -129,9 +129,16 @@ function sanitizeVoiceTone(raw) { return cleanVoiceTone(raw); }
 function sanitizeCharacter(v) { return cleanCharacter(v); }
 function sanitizePersona(v) {
   const p = String(v || "").trim().toLowerCase();
-  return ["build", "study", "chill"].includes(p) ? p : "chill";
+  return ["build", "study", "chill", "savage", "friendly", "genius", "professional", "custom"].includes(p) ? p : "chill";
 }
 function sanitizeToneMode(v) { return cleanToneMode(v); }
+function sanitizePersonalityCustom(v) {
+  return String(v || "")
+    .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim()
+    .slice(0, 240);
+}
 // Past-chat recall snippets retrieved on-device; capped hard here too.
 function sanitizeRecallContext(list) {
   if (!Array.isArray(list)) return [];
@@ -183,7 +190,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, toneMode, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, toneMode, personalityCustom, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -254,6 +261,7 @@ module.exports = async (req, res) => {
       live: live === true,
       persona: sanitizePersona(persona),
       toneMode: sanitizeToneMode(toneMode),
+      personalityCustom: sanitizePersonalityCustom(personalityCustom),
       character: sanitizeCharacter(character),
       recallContext: sanitizeRecallContext(recallContext),
       gmailContext: null, // Explode: connections removed
@@ -331,6 +339,7 @@ module.exports.sanitizeGmailContext = sanitizeGmailContext;
 module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
 module.exports.sanitizePersona = sanitizePersona;
 module.exports.sanitizeToneMode = sanitizeToneMode;
+module.exports.sanitizePersonalityCustom = sanitizePersonalityCustom;
 module.exports.sanitizeCharacter = sanitizeCharacter;
 module.exports.sanitizeRecallContext = sanitizeRecallContext;
 module.exports.sanitizeSpotifyContext = sanitizeSpotifyContext;
