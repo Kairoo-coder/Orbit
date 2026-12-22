@@ -11411,5 +11411,686 @@ var iv=setInterval(function(){
 })();
 </script>
 
+<style id="luna-viral-css">
+/* Luna viral + useful: Arena sidebar tab, Council + Agent Mode in Features,
+   Personality System in Settings, Memory Brain page. True black, spaced,
+   same clean pages/cards. Fail-safe append. */
+.viral-hero{text-align:center;padding:8px 0 26px}
+.viral-hero h3{font-size:30px;font-weight:700;letter-spacing:-.03em;margin:0 0 8px;color:var(--ink)}
+.viral-hero p{color:var(--mut);font-size:15px;margin:0}
+.viral-versus{display:grid;grid-template-columns:1fr auto 1fr;gap:14px;align-items:stretch;margin:0 0 22px}
+.viral-fighter{border:1px solid var(--line);border-radius:20px;padding:22px 16px;text-align:center;background:var(--pro-card)}
+.viral-fighter img{width:84px;height:84px;border-radius:50%;object-fit:cover;display:block;margin:0 auto 12px}
+.viral-fighter h4{margin:0 0 4px;font-size:19px;color:var(--ink)}
+.viral-fighter p{margin:0;color:var(--mut);font-size:13.5px}
+.viral-fighter .viral-wins{margin-top:12px;font-size:13px;font-weight:700;color:var(--ink);
+  border:1px solid var(--line);border-radius:999px;display:inline-block;padding:5px 14px}
+.viral-vs{align-self:center;width:52px;height:52px;border-radius:50%;background:var(--ink);color:var(--bg);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:16px}
+.viral-label{display:block;font-size:13px;font-weight:600;color:var(--ink);margin:0 2px 8px}
+.viral-input{width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:16px;
+  background:var(--pro-card);color:var(--ink);font:inherit;font-size:16px;padding:16px;resize:vertical}
+.viral-input:focus{outline:2px solid var(--mut);outline-offset:1px}
+.viral-chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 20px}
+.viral-chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;
+  padding:9px 16px;font:inherit;font-size:14px;cursor:pointer}
+.viral-chip[aria-pressed="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink);font-weight:600}
+.viral-start{width:100%;min-height:56px;border:0;border-radius:16px;background:var(--ink);color:var(--bg);
+  font:inherit;font-size:16px;font-weight:700;cursor:pointer}
+.viral-start:disabled{opacity:.45;cursor:default}
+.viral-note{color:var(--mut);font-size:13.5px;line-height:1.6;margin:16px 2px 0}
+.viral-recent{margin-top:30px}
+.viral-recent h4{font-size:15px;margin:0 2px 12px;color:var(--ink)}
+.viral-recent-row{display:flex;gap:12px;align-items:center;border:1px solid var(--line);
+  border-radius:14px;padding:13px 16px;margin:0 0 8px;background:var(--pro-card)}
+.viral-recent-row span:first-child{flex:1;color:var(--ink);font-size:14.5px;min-width:0;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.viral-badge{flex:none;font-size:12px;font-weight:700;border:1px solid var(--line);
+  border-radius:999px;padding:4px 12px;color:var(--ink)}
+#viralVoteBar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(96px + env(safe-area-inset-bottom));
+  z-index:110;width:min(680px,calc(100vw - 24px));background:#111;border:1px solid #333;color:#fff;
+  border-radius:20px;padding:16px;box-shadow:0 18px 50px rgba(0,0,0,.55)}
+#viralVoteBar[hidden]{display:none}
+#viralVoteBar h4{margin:0 0 4px;font-size:16px}
+#viralVoteBar p{margin:0 0 14px;color:#a3a3a3;font-size:13.5px;line-height:1.5}
+.viral-vote-row{display:grid;grid-template-columns:1fr auto 1fr;gap:10px}
+.viral-vote-btn{min-height:52px;border-radius:14px;border:1px solid #333;background:#000;color:#fff;
+  font:inherit;font-size:15px;font-weight:700;cursor:pointer;padding:8px 12px}
+.viral-vote-btn:hover{border-color:#fff}
+.viral-vote-btn.tie{font-weight:500;color:#a3a3a3}
+.viral-vote-actions{display:flex;gap:10px;margin-top:12px}
+.viral-vote-actions button{flex:1;min-height:48px;border-radius:14px;border:1px solid #333;
+  background:#fff;color:#000;font:inherit;font-size:14.5px;font-weight:700;cursor:pointer}
+.viral-vote-actions button.ghost{background:transparent;color:#fff;font-weight:500}
+.viral-pers-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.viral-pers-btn{text-align:left;border:1px solid var(--line);border-radius:16px;background:var(--pro-card);
+  color:var(--ink);font:inherit;padding:16px;cursor:pointer;min-height:84px}
+.viral-pers-btn strong{display:block;font-size:15px;margin-bottom:4px}
+.viral-pers-btn span{color:var(--mut);font-size:13px;line-height:1.5;display:block}
+.viral-pers-btn[aria-pressed="true"]{border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.viral-section{margin:26px 0 0}
+.viral-section>h3{font-size:17px;margin:0 2px 6px;color:var(--ink)}
+.viral-section>p{color:var(--mut);font-size:13.5px;line-height:1.6;margin:0 2px 16px}
+.viral-save{min-height:48px;border:0;border-radius:14px;background:var(--ink);color:var(--bg);
+  font:inherit;font-size:15px;font-weight:700;padding:0 22px;cursor:pointer;margin-top:12px}
+.viral-mem-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 22px}
+.viral-mem-stat{border:1px solid var(--line);border-radius:16px;background:var(--pro-card);
+  padding:16px;text-align:center}
+.viral-mem-stat strong{display:block;font-size:24px;color:var(--ink)}
+.viral-mem-stat span{color:var(--mut);font-size:12.5px}
+.viral-mem-row{display:flex;gap:10px;align-items:center;border:1px solid var(--line);
+  border-radius:14px;padding:13px 16px;margin:0 0 8px;background:var(--pro-card)}
+.viral-mem-row .viral-mem-text{flex:1;color:var(--ink);font-size:14.5px;line-height:1.5;min-width:0}
+.viral-mem-row input{flex:1;min-width:0;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg);color:var(--ink);font:inherit;font-size:14.5px;padding:10px 12px}
+.viral-small-btn{flex:none;border:1px solid var(--line);background:transparent;color:var(--ink);
+  border-radius:999px;padding:8px 14px;font:inherit;font-size:13px;cursor:pointer}
+.viral-small-btn:hover{border-color:var(--mut)}
+.viral-mem-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+@media(max-width:640px){
+  .viral-versus{gap:8px}.viral-fighter{padding:16px 8px}.viral-fighter img{width:64px;height:64px}
+  .viral-vs{width:42px;height:42px;font-size:14px}.viral-hero h3{font-size:24px}
+  .viral-pers-grid{grid-template-columns:1fr}.viral-mem-stats{grid-template-columns:1fr 1fr 1fr}
+}
+</style>
+<script id="luna-viral-js">
+/* Luna viral + useful (no XP, games, community or video):
+   - Battle Arena: sidebar tab, Luna (creative) vs Ezra (logical), vote +
+     share card with tally.
+   - AI Council + Agent Mode: guided tools in Features.
+   - Personality System: Settings (savage / friendly / genius /
+     professional / custom) via the existing persona field; custom style
+     text rides along on /api/chat only. Honesty, homework, glaze and
+     safety rules always stay — the server enforces that.
+   - Memory Brain: see / edit / delete what Luna remembers, per workspace.
+   Fail-safe: any error leaves the previous layout untouched. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+var ICONS={
+ arena:'<path d="M6.5 3.5 20 17M17.5 3.5 4 17"/><path d="m6.5 3.5-2.8.6.6-2.8M17.5 3.5l2.8.6-.6-2.8"/><path d="m15 13.5 5.5 5.5M9 13.5 3.5 19"/>',
+ council:'<circle cx="12" cy="7" r="3"/><circle cx="5" cy="17" r="3"/><circle cx="19" cy="17" r="3"/><path d="m10 9.5-3 4.5M14 9.5l3 4.5M8 17h8"/>',
+ agent:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3.5 2"/><path d="M12 3.5v2M20.5 12h-2M12 20.5v-2M3.5 12h2"/>',
+ brain:'<path d="M9 4a3.5 3.5 0 0 0-3.4 4A4 4 0 0 0 4 15.5 3.5 3.5 0 0 0 9 18.5V6A2 2 0 0 0 9 4Z"/><path d="M15 4a3.5 3.5 0 0 1 3.4 4A4 4 0 0 1 20 15.5 3.5 3.5 0 0 1 15 18.5V6a2 2 0 0 1 0-2Z"/><path d="M12 4v16"/>',
+ mask:'<path d="M4 5h16v6a8 8 0 0 1-16 0Z"/><circle cx="8.5" cy="9" r="1" fill="currentColor"/><circle cx="15.5" cy="9" r="1" fill="currentColor"/><path d="M9.5 14.5c1.5 1.2 3.5 1.2 5 0"/>'};
+function icon(n,cls){return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.arena)+'</svg>'}
+
+/* ---------- Personality System ---------- */
+var PERSONALITIES=[
+ {id:'chill',label:'Default',meta:'Luna / Ezra as they are — honest, funny, real friend.'},
+ {id:'savage',label:'Savage',meta:'Sharper roasts of excuses and bad plans. Still never cruel about you.'},
+ {id:'friendly',label:'Friendly',meta:'Warm, supportive, encouraging. Honesty stays, edges come off.'},
+ {id:'genius',label:'Genius',meta:'Deep, precise, first-principles. For hard questions.'},
+ {id:'professional',label:'Professional',meta:'Concise, structured, work-ready. Minimal small talk.'},
+ {id:'custom',label:'Custom',meta:'Describe your own style below. Core rules always stay.'}];
+function getPersonality(){
+  var p=lsGet('luna-personality')||'chill';
+  return PERSONALITIES.some(function(x){return x.id===p})?p:'chill';
+}
+function applyPersonality(){
+  try{ vexPersona=getPersonality(); }catch(e){}
+}
+function setPersonality(p){
+  lsSet('luna-personality',p);applyPersonality();
+}
+/* Custom style text: attach to /api/chat requests only. */
+if(!window.__viralFetchWrapped&&window.fetch){
+  window.__viralFetchWrapped=true;
+  var origFetch=window.fetch;
+  window.fetch=function(url,opts){
+    try{
+      var u=typeof url==='string'?url:(url&&url.url)||'';
+      if(u.indexOf('/api/chat')>-1&&opts&&typeof opts.body==='string'&&
+         getPersonality()==='custom'){
+        var custom=(lsGet('luna-personality-custom')||'').trim().slice(0,240);
+        if(custom){
+          var body=JSON.parse(opts.body);
+          body.personalityCustom=custom;
+          opts=Object.assign({},opts,{body:JSON.stringify(body)});
+        }
+      }
+    }catch(e){}
+    return origFetch.call(this,url,opts);
+  };
+}
+applyPersonality();
+
+/* ---------- AI Council + Agent Mode (guided tools) ---------- */
+var F=function(k,label,type,ph,req,opts){return{k:k,label:label,type:type||'text',ph:ph||'',req:!!req,opts:opts||null}};
+var VIRAL_TOOLS=[
+{id:'viral-council',icon:'council',label:'AI Council',meta:'Specialist team',
+ desc:'A team of specialists attacks your task, critiques each other, and delivers one final result.',
+ fields:[F('task','The task','textarea','e.g. Plan my app launch, decide my subjects, design a study system',1),
+  F('team','Council team','select','',0,['Balanced (researcher, builder, critic, strategist)','Business (market, money, product, sceptic)','Study (tutor, examiner, planner, motivator)','Creative (writer, designer, editor, audience)']),
+  F('output','Final result should be','select','',0,['A clear plan','A decision with reasons','A finished document','All of it'])],
+ prompt:function(v){return 'Convene the AI Council for this task: '+v.task+'\nTeam: '+(v.team||'balanced').toLowerCase()+'. Run it in exactly this structure:\n## The Council\nEach specialist (name + role) gives their sharpest take in 3-5 lines — genuinely different angles, no repeating each other.\n## Cross-examination\nThe specialists critique the weakest points in each other\'s takes and fix them. Be honest about risks and unknowns; never invent facts, prices or sources.\n## Final result\nOne unified '+(v.output||'clear plan').toLowerCase()+' that uses the best of the council: concrete steps in order, what to do first today, and what would change the conclusion. If this is graded schoolwork, teach and outline instead of producing a finished piece to submit.'}},
+{id:'viral-agent',icon:'agent',label:'Agent Mode',meta:'Goal → done, step by step',
+ desc:'Give Luna a goal. She plans the steps, does the work in chat, and keeps going until it is done.',
+ fields:[F('goal','Your goal','textarea','e.g. Research and build my science presentation, plan my exam revision, organise my project',1),
+  F('deadline','Deadline (optional)','text','e.g. Friday, in 2 weeks'),
+  F('constraints','Constraints (optional)','text','Time per day, budget, tools you have, must-haves')],
+ prompt:function(v){return agentPrompt(v.goal,v.deadline,v.constraints)}}
+];
+function agentPrompt(goal,deadline,constraints){
+  return 'AGENT MODE. My goal: '+goal+(deadline?'. Deadline: '+deadline:'')+
+   (constraints?'. Constraints: '+constraints:'')+
+   '\nWork like an agent, not a chatbot:\n'+
+   '1. First reply: a numbered plan of the steps to reach the goal (max 7 steps), each with what "done" looks like.\n'+
+   '2. Then immediately DO step 1 in the same reply — produce the actual work (research summary, draft, plan, code, document), do not just describe it.\n'+
+   '3. End with a checklist showing progress (done / current / next) and the single next action.\n'+
+   '4. When I reply "continue", do the next step fully, update the checklist, and keep going until the goal is complete. Only ask me a question if you are genuinely blocked — otherwise make a sensible choice and state it.\n'+
+   'Never invent facts or sources. If a step needs live information, search. If this is graded schoolwork, coach me through it instead of producing a finished piece to submit.';
+}
+function openViralTool(tool){
+  var hook=window.__lunaUsefulTest;
+  if(hook&&hook.openTool){hook.openTool(tool);return}
+  if(typeof send==='function')send(tool.prompt({task:'',goal:''}));
+}
+
+/* ---------- Battle Arena ---------- */
+var ARENA_CATS=['Business idea','Study','Decision','Creative','Debate','Life advice'];
+function battlePrompt(question,cat){
+  return 'BATTLE ARENA'+(cat?' ('+cat+')':'')+': Luna vs Ezra on one question.\n'+
+   'Question: '+question+'\n'+
+   'Answer in exactly this structure, one message:\n'+
+   '## Luna — Creative mind\nLuna\'s best answer: bold, original, human. Max 130 words.\n'+
+   '## Ezra — Logical mind\nEzra\'s best answer: sharp, practical, numbers and trade-offs where they matter. Max 130 words.\n'+
+   '## The clash\nOne line on where they genuinely disagree.\n'+
+   'Do NOT declare a winner — I vote. Both must actually answer the question, honestly, with no filler. '+
+   'If this is homework, both teach the method and stop before the final answer.';
+}
+function getTally(){
+  try{var t=JSON.parse(lsGet('luna-arena-v1')||'{}');
+    return {luna:t.luna|0,ezra:t.ezra|0,tie:t.tie|0,recent:Array.isArray(t.recent)?t.recent.slice(0,8):[]};
+  }catch(e){return {luna:0,ezra:0,tie:0,recent:[]}}
+}
+function saveTally(t){lsSet('luna-arena-v1',JSON.stringify(t))}
+function orbitCount(){
+  try{return (history||[]).filter(function(m){return m&&m.role==='orbit'&&m.text}).length}catch(e){return 0}
+}
+function lastOrbitText(){
+  try{var msgs=(history||[]).filter(function(m){return m&&m.role==='orbit'&&m.text});
+    return msgs.length?String(msgs[msgs.length-1].reply||msgs[msgs.length-1].text||''):'';}catch(e){return ''}
+}
+function extractSections(text){
+  var luna='',ezra='';
+  var parts=String(text||'').split(/##\s*/);
+  parts.forEach(function(p){
+    if(/^Luna\b/i.test(p))luna=p.replace(/^Luna[^\n]*\n?/,'').trim();
+    if(/^Ezra\b/i.test(p))ezra=p.replace(/^Ezra[^\n]*\n?/,'').trim();
+  });
+  return {luna:luna.slice(0,420),ezra:ezra.slice(0,420)};
+}
+var pendingBattle=null;
+try{pendingBattle=JSON.parse(lsGet('luna-arena-pending')||'null')}catch(e){}
+function startBattle(question,cat){
+  pendingBattle={q:question,cat:cat||'',at:Date.now(),baseline:orbitCount()};
+  lsSet('luna-arena-pending',JSON.stringify(pendingBattle));
+  hideVoteBar();
+  if(typeof send==='function')send(battlePrompt(question,cat));
+}
+function voteBattle(winner){
+  if(!pendingBattle)return null;
+  var t=getTally();
+  if(winner==='luna')t.luna++;else if(winner==='ezra')t.ezra++;else t.tie++;
+  t.recent.unshift({q:pendingBattle.q,winner:winner,at:Date.now()});
+  t.recent=t.recent.slice(0,8);
+  saveTally(t);
+  var done={q:pendingBattle.q,cat:pendingBattle.cat,winner:winner,tally:t,
+    sections:extractSections(lastOrbitText())};
+  pendingBattle=null;lsDel('luna-arena-pending');
+  return done;
+}
+
+/* Vote bar: appears in chat once the battle reply lands. */
+var voteBar=null,lastBattleResult=null;
+function ensureVoteBar(){
+  if(voteBar)return voteBar;
+  voteBar=document.createElement('div');
+  voteBar.id='viralVoteBar';voteBar.hidden=true;
+  voteBar.setAttribute('role','dialog');voteBar.setAttribute('aria-label','Vote for the battle winner');
+  document.body.appendChild(voteBar);
+  return voteBar;
+}
+function hideVoteBar(){if(voteBar)voteBar.hidden=true}
+function showVoteBar(){
+  var bar=ensureVoteBar();
+  bar.innerHTML='<h4>Who won?</h4><p></p><div class="viral-vote-row">'+
+   '<button type="button" class="viral-vote-btn" data-vote="luna">Luna wins</button>'+
+   '<button type="button" class="viral-vote-btn tie" data-vote="tie">Tie</button>'+
+   '<button type="button" class="viral-vote-btn" data-vote="ezra">Ezra wins</button></div>'+
+   '<div class="viral-vote-actions"><button type="button" class="ghost" data-vote-close>Dismiss</button></div>';
+  bar.querySelector('p').textContent=pendingBattle?pendingBattle.q:'';
+  bar.querySelectorAll('[data-vote]').forEach(function(b){
+    b.addEventListener('click',function(){
+      lastBattleResult=voteBattle(b.getAttribute('data-vote'));
+      if(lastBattleResult)showResultBar(lastBattleResult);
+    });
+  });
+  bar.querySelector('[data-vote-close]').addEventListener('click',function(){
+    pendingBattle=null;lsDel('luna-arena-pending');hideVoteBar();
+  });
+  bar.hidden=false;
+}
+function showResultBar(result){
+  var bar=ensureVoteBar();
+  var name=result.winner==='luna'?'Luna wins':result.winner==='ezra'?'Ezra wins':'It is a tie';
+  bar.innerHTML='<h4></h4><p></p><div class="viral-vote-actions">'+
+   '<button type="button" data-share-battle>Share battle card</button>'+
+   '<button type="button" class="ghost" data-download-battle>Download</button>'+
+   '<button type="button" class="ghost" data-vote-close>Close</button></div>';
+  bar.querySelector('h4').textContent=name;
+  bar.querySelector('p').textContent='Score so far — Luna '+result.tally.luna+
+   ' · Ezra '+result.tally.ezra+' · Ties '+result.tally.tie;
+  bar.querySelector('[data-share-battle]').addEventListener('click',function(){shareBattleCard(result,false)});
+  bar.querySelector('[data-download-battle]').addEventListener('click',function(){shareBattleCard(result,true)});
+  bar.querySelector('[data-vote-close]').addEventListener('click',hideVoteBar);
+  bar.hidden=false;
+}
+function wrapText(ctx,text,maxWidth,maxLines){
+  var words=String(text||'').replace(/\s+/g,' ').trim().split(' '),lines=[],line='';
+  for(var i=0;i<words.length;i++){
+    var test=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(test).width>maxWidth&&line){lines.push(line);line=words[i];
+      if(lines.length>=maxLines)break;}
+    else line=test;
+  }
+  if(lines.length<maxLines&&line)lines.push(line);
+  if(lines.length===maxLines&&words.join(' ').length>lines.join(' ').length)
+    lines[maxLines-1]=lines[maxLines-1].replace(/\s*\S*$/,'')+'…';
+  return lines;
+}
+function loadImg(src){
+  return new Promise(function(resolve){
+    var img=new Image(),done=false;
+    var fin=function(v){if(!done){done=true;resolve(v)}};
+    img.onload=function(){fin(img)};img.onerror=function(){fin(null)};
+    setTimeout(function(){fin(null)},2500);img.src=src;
+  });
+}
+async function makeBattleCard(result){
+  var W=1080,H=1350,canvas=document.createElement('canvas');
+  canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  ctx.strokeStyle='#262626';ctx.lineWidth=2;ctx.strokeRect(36,36,W-72,H-72);
+  var logo=await loadImg('/luna-hero-logo.png');
+  if(logo){ctx.save();ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(72,64,92,92,22);else ctx.rect(72,64,92,92);
+    ctx.clip();ctx.drawImage(logo,72,64,92,92);ctx.restore();}
+  ctx.fillStyle='#fff';ctx.font='800 46px system-ui, sans-serif';
+  ctx.fillText('BATTLE ARENA',190,108);
+  ctx.fillStyle='#a3a3a3';ctx.font='500 30px system-ui, sans-serif';
+  ctx.fillText('One question. Two minds. One winner.',190,148);
+  var y=216;
+  ctx.fillStyle='#fff';ctx.font='700 44px system-ui, sans-serif';
+  wrapText(ctx,result.q,W-180,3).forEach(function(l){ctx.fillText(l,72,y);y+=56});
+  y+=18;
+  async function fighter(name,role,src,text,won){
+    var boxH=300;
+    ctx.fillStyle='#111';ctx.strokeStyle=won?'#fff':'#262626';ctx.lineWidth=won?4:2;
+    ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(72,y,W-144,boxH,28);else ctx.rect(72,y,W-144,boxH);
+    ctx.fill();ctx.stroke();
+    var img=await loadImg(src);
+    if(img){ctx.save();ctx.beginPath();ctx.arc(140,y+68,44,0,Math.PI*2);ctx.clip();
+      ctx.drawImage(img,96,y+24,88,88);ctx.restore();}
+    ctx.fillStyle='#fff';ctx.font='800 40px system-ui, sans-serif';
+    ctx.fillText(name+(won?' — WINNER':''),208,y+62);
+    ctx.fillStyle='#a3a3a3';ctx.font='500 28px system-ui, sans-serif';
+    ctx.fillText(role,208,y+102);
+    ctx.fillStyle='#e5e5e5';ctx.font='500 33px system-ui, sans-serif';
+    var ly=y+158;
+    wrapText(ctx,text||'—',W-240,4).forEach(function(l){ctx.fillText(l,96,ly);ly+=44});
+    y+=boxH+26;
+  }
+  await fighter('Luna','Creative mind','/luna.png',result.sections.luna,result.winner==='luna');
+  await fighter('Ezra','Logical mind','/ezra.png',result.sections.ezra,result.winner==='ezra');
+  ctx.fillStyle='#fff';ctx.font='700 36px system-ui, sans-serif';
+  ctx.fillText('Score — Luna '+result.tally.luna+' · Ezra '+result.tally.ezra+
+    ' · Ties '+result.tally.tie,72,y+16);
+  ctx.font='800 40px system-ui, sans-serif';
+  wrapText(ctx,'Try Luna ✨ the AI that knows when you\'re lying',W-180,2)
+    .forEach(function(l,i){ctx.fillText(l,72,H-150+i*50)});
+  ctx.fillStyle='#a3a3a3';ctx.font='700 36px system-ui, sans-serif';
+  ctx.fillText('askluna.vercel.app',72,H-58);
+  return new Promise(function(resolve){canvas.toBlob(resolve,'image/png')});
+}
+async function shareBattleCard(result,downloadOnly){
+  try{
+    var blob=await makeBattleCard(result);
+    if(!blob)throw new Error('card failed');
+    var file=new File([blob],'luna-battle-card.png',{type:'image/png'});
+    if(!downloadOnly&&navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Luna Battle Arena',
+        text:'Try Luna ✨ the AI that knows when you\'re lying — https://askluna.vercel.app'});
+    }else{
+      var url=URL.createObjectURL(blob),a=document.createElement('a');
+      a.href=url;a.download='luna-battle-card.png';document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(url)},4000);
+    }
+  }catch(e){ if(e&&e.name!=='AbortError')alert('Could not make the battle card in this browser.'); }
+}
+/* Watch for the battle reply. */
+setInterval(function(){
+  try{
+    if(pendingBattle&&orbitCount()>pendingBattle.baseline&&
+       lastOrbitText().length>60&&voteBarHidden()){
+      showVoteBar();
+    }
+  }catch(e){}
+},1200);
+function voteBarHidden(){return !voteBar||voteBar.hidden}
+
+/* ---------- Pages (Arena + Memory Brain) ---------- */
+var viralPages={},viralCurrent=null,viralLastFocus=null;
+function makeViralPage(key,title,sub){
+  var page=document.createElement('section');
+  page.className='cleanui-page viral-page';page.id='cleanui-'+key+'-page';page.hidden=true;
+  page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');
+  page.setAttribute('aria-label',title);
+  page.innerHTML='<div class="cleanui-page-head"><div class="cleanui-page-head-in">'+
+   '<button type="button" class="cleanui-back" data-viral-back>\u2190 Back</button>'+
+   '<div><h2>'+title+'</h2><p>'+sub+'</p></div>'+
+   '<img class="cleanui-page-logo" src="/luna-hero-logo.png" alt="">'+
+   '</div></div><div class="cleanui-page-body"></div>';
+  document.body.appendChild(page);
+  page.querySelector('[data-viral-back]').addEventListener('click',function(){closeViralPage(true)});
+  viralPages[key]=page;
+  return page.querySelector('.cleanui-page-body');
+}
+function openViralPage(key,push){
+  var page=viralPages[key];if(!page)return;
+  document.querySelectorAll('.cleanui-page').forEach(function(p){p.hidden=p!==page});
+  viralCurrent=key;viralLastFocus=document.activeElement;
+  document.body.classList.add('cleanui-page-open');
+  document.body.classList.remove('sidebar-open');
+  page.scrollTop=0;
+  if(key==='arena')paintArena();
+  if(key==='memory-brain')paintMemoryBrain();
+  if(push!==false){try{history.pushState({viral:key},'','#'+key)}catch(e){}}
+  var back=page.querySelector('[data-viral-back]');if(back)back.focus();
+}
+function closeViralPage(viaBack){
+  if(!viralCurrent)return;
+  if(viaBack&&location.hash==='#'+viralCurrent){try{history.back();return}catch(e){}}
+  Object.keys(viralPages).forEach(function(k){viralPages[k].hidden=true});
+  viralCurrent=null;document.body.classList.remove('cleanui-page-open');
+  if(location.hash==='#arena'||location.hash==='#memory-brain'){
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(viralLastFocus&&viralLastFocus.focus)viralLastFocus.focus();
+}
+var arenaCat='';
+function paintArena(){
+  var body=viralPages.arena.querySelector('.cleanui-page-body');
+  var t=getTally();
+  var recent=t.recent.length?
+    '<div class="viral-recent"><h4>Recent battles</h4>'+t.recent.map(function(r){
+      var w=r.winner==='luna'?'Luna won':r.winner==='ezra'?'Ezra won':'Tie';
+      return '<div class="viral-recent-row"><span></span><span class="viral-badge">'+w+'</span></div>';
+    }).join('')+'</div>':'';
+  body.innerHTML=
+   '<div class="viral-hero"><h3>One question. Two minds. One winner.</h3>'+
+   '<p>Luna and Ezra answer the same question. You vote. Share the result.</p></div>'+
+   '<div class="viral-versus">'+
+    '<div class="viral-fighter"><img src="/luna.png" alt="Luna"><h4>Luna</h4><p>Creative mind</p>'+
+    '<span class="viral-wins">'+t.luna+' wins</span></div>'+
+    '<div class="viral-vs">VS</div>'+
+    '<div class="viral-fighter"><img src="/ezra.png" alt="Ezra"><h4>Ezra</h4><p>Logical mind</p>'+
+    '<span class="viral-wins">'+t.ezra+' wins</span></div></div>'+
+   '<label class="viral-label" for="viralArenaQ">Your question</label>'+
+   '<textarea class="viral-input" id="viralArenaQ" rows="3" maxlength="500" '+
+   'placeholder="e.g. Who can create the better business idea for students?"></textarea>'+
+   '<div class="viral-chips" id="viralArenaCats">'+ARENA_CATS.map(function(c){
+      return '<button type="button" class="viral-chip" data-cat="'+c+'" aria-pressed="'+
+        (arenaCat===c?'true':'false')+'">'+c+'</button>'}).join('')+'</div>'+
+   '<button type="button" class="viral-start" id="viralArenaStart">Start battle</button>'+
+   '<p class="viral-note">Both answer in one reply — Luna bold and creative, Ezra sharp and logical. '+
+   'Then you pick the winner and get a share card with the score. Ties so far: '+t.tie+'.</p>'+recent;
+  body.querySelectorAll('.viral-recent-row span:first-child').forEach(function(el,i){
+    el.textContent=t.recent[i].q;
+  });
+  body.querySelectorAll('[data-cat]').forEach(function(b){
+    b.addEventListener('click',function(){
+      arenaCat=arenaCat===b.getAttribute('data-cat')?'':b.getAttribute('data-cat');
+      body.querySelectorAll('[data-cat]').forEach(function(x){
+        x.setAttribute('aria-pressed',x.getAttribute('data-cat')===arenaCat?'true':'false')});
+    });
+  });
+  $('viralArenaStart').addEventListener('click',function(){
+    var q=$('viralArenaQ').value.trim();
+    if(!q){$('viralArenaQ').focus();return}
+    closeViralPage(false);
+    startBattle(q,arenaCat);
+  });
+}
+/* ---------- Memory Brain ---------- */
+function brainMemory(){
+  try{return Array.isArray(memory)?memory:[]}catch(e){return []}
+}
+function brainSave(){
+  try{save()}catch(e){}
+  try{renderMemory()}catch(e){}
+}
+function brainPaused(){try{return !!memoryPaused}catch(e){return false}}
+function brainName(){try{return characterName()}catch(e){return 'Luna'}}
+function paintMemoryBrain(){
+  var body=viralPages['memory-brain'].querySelector('.cleanui-page-body');
+  var mem=brainMemory(),paused=brainPaused(),name=brainName();
+  var goal=lsGet('luna-useful-goal')||'';
+  var exams=[];try{exams=JSON.parse(lsGet('luna-useful-exams')||'[]')}catch(e){}
+  var pers=PERSONALITIES.filter(function(p){return p.id===getPersonality()})[0];
+  body.innerHTML=
+   '<div class="viral-mem-stats">'+
+    '<div class="viral-mem-stat"><strong>'+mem.length+'</strong><span>memories</span></div>'+
+    '<div class="viral-mem-stat"><strong>'+(paused?'Paused':'On')+'</strong><span>memory for '+name+'</span></div>'+
+    '<div class="viral-mem-stat"><strong>'+(pers?pers.label:'Default')+'</strong><span>personality</span></div></div>'+
+   '<p class="viral-note" style="margin:0 2px 20px">This is exactly what '+name+' remembers about you in this workspace. '+
+   'Luna, Ezra and Group each have their own separate memory. Edit or delete anything wrong — changes apply immediately'+
+   (goal?'. Your saved goal: <strong></strong>':'')+
+   (exams.length?'. Exams saved: '+exams.length:'')+'.</p>'+
+   '<div id="viralMemList"></div>'+
+   '<label class="viral-label" for="viralMemAdd" style="margin-top:22px">Add a memory</label>'+
+   '<input class="viral-input" id="viralMemAdd" maxlength="200" placeholder="e.g. I have a maths exam on Friday">'+
+   '<div class="viral-mem-actions">'+
+    '<button type="button" class="viral-small-btn" id="viralMemAddBtn">Add memory</button>'+
+    '<button type="button" class="viral-small-btn" id="viralMemPause">'+(paused?'Resume memory':'Pause memory')+'</button>'+
+    '<button type="button" class="viral-small-btn" id="viralMemWipe">Forget everything</button></div>';
+  if(goal){var strong=body.querySelector('.viral-note strong');if(strong)strong.textContent=goal}
+  var list=$('viralMemList');
+  if(!mem.length){
+    list.innerHTML='<p class="viral-note">Nothing saved yet. Chat normally and '+name+
+      ' will remember the important stuff — or add a memory below.</p>';
+  }
+  mem.forEach(function(m,i){
+    var row=document.createElement('div');row.className='viral-mem-row';
+    var span=document.createElement('span');span.className='viral-mem-text';span.textContent=m;
+    var edit=document.createElement('button');edit.type='button';edit.className='viral-small-btn';
+    edit.textContent='Edit';edit.setAttribute('aria-label','Edit memory: '+m);
+    var del=document.createElement('button');del.type='button';del.className='viral-small-btn';
+    del.textContent='Delete';del.setAttribute('aria-label','Delete memory: '+m);
+    edit.addEventListener('click',function(){
+      row.innerHTML='';
+      var input=document.createElement('input');input.value=m;input.maxLength=200;
+      input.setAttribute('aria-label','Edit memory');
+      var saveBtn=document.createElement('button');saveBtn.type='button';
+      saveBtn.className='viral-small-btn';saveBtn.textContent='Save';
+      var cancel=document.createElement('button');cancel.type='button';
+      cancel.className='viral-small-btn';cancel.textContent='Cancel';
+      saveBtn.addEventListener('click',function(){
+        var v=input.value.trim().slice(0,200);
+        if(v){try{memory[i]=v}catch(e){}brainSave()}
+        paintMemoryBrain();
+      });
+      cancel.addEventListener('click',paintMemoryBrain);
+      row.append(input,saveBtn,cancel);input.focus();
+    });
+    del.addEventListener('click',function(){
+      try{memory.splice(i,1)}catch(e){}
+      brainSave();paintMemoryBrain();
+    });
+    row.append(span,edit,del);list.appendChild(row);
+  });
+  $('viralMemAddBtn').addEventListener('click',function(){
+    var v=$('viralMemAdd').value.trim().slice(0,200);
+    if(v&&!brainMemory().some(function(x){return String(x).toLowerCase()===v.toLowerCase()})){
+      try{memory.push(v)}catch(e){}
+      brainSave();
+    }
+    paintMemoryBrain();
+  });
+  $('viralMemPause').addEventListener('click',function(){
+    try{
+      memoryPaused=!memoryPaused;
+      localStorage.setItem(workspaceKey('memoryPaused'),memoryPaused?'1':'0');
+    }catch(e){}
+    brainSave();paintMemoryBrain();
+  });
+  $('viralMemWipe').addEventListener('click',function(){
+    if(!confirm('Forget everything '+name+' remembers in this workspace?'))return;
+    try{memory=[]}catch(e){}
+    brainSave();paintMemoryBrain();
+  });
+}
+
+/* ---------- Settings: Personality System ---------- */
+function buildPersonalitySection(settingsBody){
+  if(!settingsBody||$('viralPersonalitySection'))return;
+  var section=document.createElement('div');
+  section.className='viral-section';section.id='viralPersonalitySection';
+  section.innerHTML='<h3>Personality</h3>'+
+   '<p>How Luna and Ezra talk to you. Honesty, homework and safety rules stay on in every personality.</p>'+
+   '<div class="viral-pers-grid">'+PERSONALITIES.map(function(p){
+      return '<button type="button" class="viral-pers-btn" data-pers="'+p.id+'" aria-pressed="false">'+
+       '<strong>'+p.label+'</strong><span>'+p.meta+'</span></button>'}).join('')+'</div>'+
+   '<label class="viral-label" for="viralPersCustom">Custom style</label>'+
+   '<textarea class="viral-input" id="viralPersCustom" rows="2" maxlength="240" '+
+   'placeholder="e.g. Talk like a calm coach who gives short answers and one action step"></textarea>'+
+   '<button type="button" class="viral-save" id="viralPersSave">Use custom personality</button>'+
+   '<p class="viral-note" id="viralPersStatus" role="status" aria-live="polite"></p>';
+  /* Keep the Settings page open while choosing. */
+  section.addEventListener('click',function(e){e.stopPropagation()});
+  settingsBody.appendChild(section);
+  var customBox=$('viralPersCustom');
+  customBox.value=lsGet('luna-personality-custom')||'';
+  function paint(){
+    var cur=getPersonality();
+    section.querySelectorAll('[data-pers]').forEach(function(b){
+      b.setAttribute('aria-pressed',b.getAttribute('data-pers')===cur?'true':'false')});
+    var label=PERSONALITIES.filter(function(p){return p.id===cur})[0];
+    $('viralPersStatus').textContent='Current personality: '+(label?label.label:'Default')+'.';
+  }
+  section.querySelectorAll('[data-pers]').forEach(function(b){
+    b.addEventListener('click',function(){
+      setPersonality(b.getAttribute('data-pers'));paint();
+      if(b.getAttribute('data-pers')==='custom')customBox.focus();
+    });
+  });
+  $('viralPersSave').addEventListener('click',function(){
+    lsSet('luna-personality-custom',customBox.value.trim().slice(0,240));
+    setPersonality('custom');paint();
+  });
+  paint();
+}
+/* ---------- Features cards + sidebar Arena ---------- */
+function featureCard(id,iconName,label,meta,onClick){
+  var b=document.createElement('button');b.type='button';b.className='side-btn';b.id=id;
+  b.innerHTML='<span class="polish-tool-ic">'+icon(iconName)+'</span>'+
+   '<span class="btn-label"></span><span class="btn-meta"></span>';
+  b.querySelector('.btn-label').textContent=label;
+  b.querySelector('.btn-meta').textContent=meta;
+  b.addEventListener('click',onClick);
+  return b;
+}
+function build(){
+  var sidebar=$('sidebar');
+  var nav=sidebar?sidebar.querySelector('.cleanui-nav'):null;
+  var featuresPage=$('cleanui-features-page');
+  var settingsPage=$('cleanui-settings-page');
+  if(!sidebar||!nav||!featuresPage||!settingsPage||sidebar.dataset.viral)return false;
+  /* Wait for Work/Study regrouping so Features order stays clean. */
+  if(!sidebar.dataset.workstudy||!$('cleanuiStudyBtn'))return false;
+  sidebar.dataset.viral='1';
+  makeViralPage('arena','Battle Arena','Luna vs Ezra — you pick the winner.');
+  makeViralPage('memory-brain','Memory Brain','See, edit and delete what Luna remembers.');
+  /* Sidebar: Arena first, then Study / Work / Features / Settings. */
+  var arenaBtn=document.createElement('button');
+  arenaBtn.type='button';arenaBtn.className='cleanui-nav-btn';arenaBtn.id='cleanuiArenaBtn';
+  arenaBtn.setAttribute('aria-haspopup','dialog');
+  arenaBtn.innerHTML=icon('arena','ui-icon')+'<span>Arena</span>'+
+   '<span class="cleanui-chev" aria-hidden="true">\u203A</span>';
+  arenaBtn.addEventListener('click',function(){openViralPage('arena')});
+  nav.insertBefore(arenaBtn,nav.firstChild);
+  nav.setAttribute('aria-label','Arena, study, work, features and settings');
+  /* Features: viral + useful group at the top. */
+  var grid=featuresPage.querySelector('.clean-accordion[data-clean-section="tools"] .clean-body');
+  if(grid&&!$('viralCouncilBtn')){
+    var label=document.createElement('div');
+    label.className='clean-sublabel';label.textContent='Viral & useful';
+    var council=VIRAL_TOOLS[0],agent=VIRAL_TOOLS[1];
+    var cards=[
+      featureCard('viralCouncilBtn','council','AI Council','Specialist team, one final result',
+        function(){openViralTool(council)}),
+      featureCard('viralAgentBtn','agent','Agent Mode','Goal to done, step by step',
+        function(){openViralTool(agent)}),
+      featureCard('viralAgentResumeBtn','agent','Continue Agent','Resume your last goal',
+        function(){
+          var saved={};try{saved=JSON.parse(lsGet('luna-useful-viral-agent')||'{}')}catch(e){}
+          if(saved.goal&&typeof send==='function'){
+            send('AGENT MODE — continue my goal: '+saved.goal+
+             '. Show the checklist with progress, then do the next step fully. '+
+             'Keep going until the goal is complete; only ask if genuinely blocked.');
+          }else{openViralTool(agent)}
+        }),
+      featureCard('viralMemoryBrainBtn','brain','Memory Brain','See and edit what Luna remembers',
+        function(){setTimeout(function(){openViralPage('memory-brain')},60)}),
+      featureCard('viralPersonalityBtn','mask','Personality','Savage, friendly, genius, custom',
+        function(){setTimeout(function(){
+          var s=$('cleanuiSettingsBtn');if(s)s.click();
+          setTimeout(function(){
+            var sec=$('viralPersonalitySection');
+            if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'});
+          },350);
+        },60)})
+    ];
+    grid.insertBefore(label,grid.firstChild);
+    cards.reverse().forEach(function(c){grid.insertBefore(c,label.nextSibling)});
+  }
+  /* Settings: personality section. */
+  var settingsBody=settingsPage.querySelector('.clean-body.settings-body')||
+    settingsPage.querySelector('.cleanui-page-body');
+  buildPersonalitySection(settingsBody);
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&viralCurrent)closeViralPage(true)});
+  window.addEventListener('popstate',function(){
+    var h=location.hash.replace('#','');
+    if(viralPages[h])openViralPage(h,false);
+    else if(viralCurrent)closeViralPage(false);
+  });
+  var h=location.hash.replace('#','');
+  if(viralPages[h])openViralPage(h,false);
+  try{window.__lunaViralTest={
+    personalities:PERSONALITIES.map(function(p){return p.id}),
+    getPersonality:getPersonality,setPersonality:setPersonality,
+    battlePrompt:battlePrompt,agentPrompt:agentPrompt,
+    councilPrompt:function(v){return VIRAL_TOOLS[0].prompt(v||{})},
+    tools:VIRAL_TOOLS.map(function(t){return t.id}),
+    tally:getTally,extractSections:extractSections,
+    openPage:openViralPage,closePage:closeViralPage,
+    pages:Object.keys(viralPages)}}catch(e){}
+  return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;var done=false;
+  try{done=build()}catch(e){done=true}
+  if(done||tries>80)clearInterval(iv);
+},150);
+})();
+</script>
+
 </body>
 </html>
