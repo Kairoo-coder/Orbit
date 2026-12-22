@@ -11127,5 +11127,289 @@ if(document.readyState==='loading')
 })();
 </script>
 
+<style id="luna-workstudy-css">
+/* Luna Work + Study tabs: Study and Work are their own clean pages beside
+   Features. True black, spaced, same card grid. Fail-safe append. */
+html[data-theme] .cleanui-page .ws-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;padding:0}
+html[data-theme] .cleanui-page .ws-grid .side-btn{min-height:120px;padding:18px;border-radius:16px;gap:10px}
+html[data-theme] .cleanui-page .ws-grid .side-btn .btn-label{font-size:14.5px}
+html[data-theme] .cleanui-page .ws-grid .side-btn .btn-meta{font-size:12.5px;line-height:1.5}
+.cleanui-page .ws-grid .clean-sublabel{grid-column:1/-1;margin:24px 2px 2px;font-size:12px}
+.cleanui-page .ws-grid .clean-sublabel:first-child{margin-top:0}
+.cleanui-page .ws-grid>*:not(.side-btn):not(.clean-sublabel){grid-column:1/-1}
+@media(max-width:760px){
+  html[data-theme] .cleanui-page .ws-grid{grid-template-columns:1fr 1fr;gap:10px}
+  html[data-theme] .cleanui-page .ws-grid .side-btn{min-height:112px;padding:16px}
+}
+</style>
+<script id="luna-workstudy-js">
+/* Luna Work + Study: sidebar tabs Study / Work / Features / Settings.
+   Study page = every study tool, Work page = every work tool (12 new guided
+   forms + existing Resume/Presentation), Features keeps the rest.
+   Existing buttons are moved, handlers intact. New work forms reuse the
+   existing useful-tool modal + send/attach flows. Fail-safe: any error
+   leaves the previous layout untouched. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var ICONS={
+ study:'<path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V4H6.5A2.5 2.5 0 0 0 4 6.5v13Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/>',
+ work:'<rect x="3" y="7.5" width="18" height="12.5" rx="2.5"/><path d="M9 7.5V6a3 3 0 0 1 3-3h0a3 3 0 0 1 3 3v1.5M3 13h18"/>',
+ mail:'<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+ users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.2 3.4-5 6.5-5s5.7 1.8 6.5 5M16 5.2a3.5 3.5 0 0 1 0 5.9M17.8 15.4c2 .7 3.3 2.2 3.8 4.6"/>',
+ doc:'<path d="M6 2.5h8L19 7.5v14H6z"/><path d="M14 2.5v5h5M9 13h6M9 17h6"/>',
+ sheet:'<rect x="3.5" y="3.5" width="17" height="17" rx="2"/><path d="M3.5 9.5h17M3.5 15h17M9.5 3.5v17M15.5 3.5v17"/>',
+ file:'<path d="M6 2.5h8L19 7.5v14H6z"/><path d="M14 2.5v5h5"/>',
+ receipt:'<path d="M6 2.5h12V21l-2-1.5L14 21l-2-1.5L10 21l-2-1.5L6 21z"/><path d="M9 8h6M9 12h6"/>',
+ share:'<circle cx="6" cy="12" r="2.5"/><circle cx="17.5" cy="5.5" r="2.5"/><circle cx="17.5" cy="18.5" r="2.5"/><path d="m8.2 10.8 7-4M8.2 13.2l7 4"/>',
+ chat:'<path d="M21 12a8 8 0 0 1-8 8H4l-1 1V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8.5 11h7M8.5 14.5h4"/>',
+ scale:'<path d="M12 3v18M5 21h14M12 6H5m7 0h7M5 6l-2.5 6a3.5 3.5 0 0 0 5 0L5 6Zm14 0-2.5 6a3.5 3.5 0 0 0 5 0L19 6Z"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ bulb:'<path d="M9 18h6M10 21h4M12 3a6 6 0 0 1 3.5 10.9c-.7.5-1 1.2-1 2.1h-5c0-.9-.3-1.6-1-2.1A6 6 0 0 1 12 3Z"/>',
+ pen:'<path d="M17 3.5 20.5 7 9 18.5H5.5V15Z"/><path d="m14.5 6 3.5 3.5"/>',
+ cards:'<rect x="3" y="6" width="13" height="15" rx="2"/><path d="M8 6V5a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2h-1"/>',
+ grid:'<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'};
+function icon(n){return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(ICONS[n]||ICONS.grid)+'</svg>'}
+function navIcon(n){return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'}
+var F=function(k,label,type,ph,req,opts){return{k:k,label:label,type:type||'text',ph:ph||'',req:!!req,opts:opts||null}};
+var WORK_TOOLS=[
+{id:'work-email',icon:'mail',label:'Email writer',meta:'Professional email',desc:'Turn a rough idea into a clear professional email, with a subject line and a shorter version.',
+ fields:[F('to','Who is it to?','text','e.g. My manager, a client, admissions',1),F('point','What do you need to say?','textarea','Rough notes are fine — Luna will structure it',1),F('tone','Tone','select','',0,['Professional','Friendly','Firm but polite','Apologetic','Short and direct']),F('details','Must include (optional)','text','Dates, names, deadlines')],
+ prompt:function(v){return 'Write a professional email document for me. To: '+v.to+'. Tone: '+(v.tone||'professional').toLowerCase()+'. What I need to say: '+v.point+(v.details?'. Must include: '+v.details:'')+'. Give a clear subject line, the full email ready to copy, and one shorter version. Do not invent facts, dates or names I did not give you — mark anything missing as [to fill in].'}},
+{id:'work-meeting',icon:'users',label:'Meeting notes to tasks',meta:'Owners + deadlines',desc:'Paste meeting notes. Luna extracts decisions, tasks, owners and deadlines into a clean table.',
+ fields:[F('notes','Meeting notes','textarea','Paste messy notes or a transcript',1),F('context','Meeting context (optional)','text','e.g. Weekly team sync, 22 Dec')],
+ prompt:function(v){return 'Turn these meeting notes'+(v.context?' ('+v.context+')':'')+' into a document: a 3-line summary, decisions made, then a task table with columns Task | Owner | Deadline | Notes. Only use what is in the notes — write "not stated" where an owner or deadline is missing, and list open questions at the end.\n\nNotes:\n'+v.notes}},
+{id:'work-doc-summary',icon:'doc',label:'Document summariser',meta:'Key points + actions',desc:'Attach a PDF or document, or paste text. Get key points, numbers that matter, and action items.',attach:true,attachLabel:'Attach document and start',
+ fields:[F('text','Or paste the text here','textarea','Leave blank if you are attaching a file'),F('focus','What do you need from it?','select','',0,['Summary + action items','Key numbers and dates','Risks and problems','Explain it simply','All of it'])],
+ prompt:function(v){return 'Summarise '+(v.text?'this document':'the attached document')+' for work. I need: '+(v.focus||'summary + action items').toLowerCase()+'. Give the main point in 2 lines, key points with the exact numbers/dates that matter, action items with owners if stated, and anything unclear or risky. Do not invent details that are not in the document.'+(v.text?'\n\nDocument:\n'+v.text:'')}},
+{id:'work-excel',icon:'sheet',label:'Excel helper',meta:'Formulas + sheets',desc:'Formulas explained, messy data cleaned up, or a ready-to-download spreadsheet built for you.',
+ fields:[F('need','What do you need?','select','',0,['A formula','Clean up my data','Build a spreadsheet','Explain this formula / error']),F('details','Details','textarea','e.g. Sum column B only where column A says "Paid". Or paste your data / formula',1),F('app','App','select','',0,['Excel','Google Sheets','Either'])],
+ prompt:function(v){return 'Help me with '+(v.app||'Excel')+'. I need: '+(v.need||'a formula').toLowerCase()+'. Details: '+v.details+'\nIf it is a formula, give the exact formula to copy, explain each part in plain language, and show a tiny example. If you are building or cleaning a spreadsheet, return it as a document with ## Sheet: sections and markdown tables using plain numbers and real Excel formulas, so I can download it as .xlsx. Warn me about common mistakes (text vs numbers, dates, merged cells).'}},
+{id:'work-proposal',icon:'file',label:'Proposal / quote builder',meta:'Win the work',desc:'A clean proposal or price quote document from your offer, scope and price.',
+ fields:[F('client','Client / who it is for','text','',1),F('offer','What you are offering','textarea','Service or product, what is included',1),F('price','Price','text','e.g. 2,500 SAR total, or 500/day'),F('timeline','Timeline','text','e.g. 2 weeks from approval'),F('terms','Terms (optional)','text','Payment terms, revisions, validity')],
+ prompt:function(v){return 'Build a professional proposal document for '+v.client+'. Offer: '+v.offer+(v.price?'. Price: '+v.price:'')+(v.timeline?'. Timeline: '+v.timeline:'')+(v.terms?'. Terms: '+v.terms:'')+'. Structure: short intro, what is included (and what is not), timeline, price table, terms, and a clear next step. Use only what I gave you — mark missing details as [to fill in], never invent prices or promises.'}},
+{id:'work-invoice',icon:'receipt',label:'Invoice maker',meta:'Ready to send',desc:'A tidy invoice document with items, totals and payment details. Download or copy it.',
+ fields:[F('from','From (you / your business)','text','Name, contact',1),F('to','Billed to','text','Client name',1),F('items','Items','textarea','One per line: description — quantity — price',1),F('currency','Currency','text','e.g. SAR, USD'),F('due','Due date / payment details','text','e.g. Due 30 Dec, bank transfer')],
+ prompt:function(v){return 'Make me an invoice document. From: '+v.from+'. Billed to: '+v.to+'. Currency: '+(v.currency||'as given')+'. Items:\n'+v.items+'\n'+(v.due?'Payment: '+v.due+'. ':'')+'Build a table with item, quantity, unit price and line total, then subtotal, tax only if I mentioned it, and grand total — show your maths so I can check it. Add an invoice number placeholder and today\'s date. Do not invent tax rates or bank details.'}},
+{id:'work-social',icon:'share',label:'Social post writer',meta:'For your business',desc:'Posts that sound like a human, not an ad. A few options per platform, ready to copy.',
+ fields:[F('business','Business / account','text','What you sell or do',1),F('post','What is this post about?','textarea','Offer, launch, tip, behind the scenes…',1),F('platform','Platform','select','',0,['Instagram','TikTok','X / Twitter','LinkedIn','WhatsApp status']),F('tone','Tone','select','',0,['Friendly','Professional','Funny','Bold'])],
+ prompt:function(v){return 'Write social media posts for my business: '+v.business+'. Platform: '+(v.platform||'Instagram')+'. Tone: '+(v.tone||'friendly').toLowerCase()+'. This post is about: '+v.post+'. Give 3 different options ready to copy, each with a strong first line, a clear call to action, and hashtags only if they fit the platform. No cringe, no fake claims, no invented prices or results.'}},
+{id:'work-customer',icon:'chat',label:'Customer reply helper',meta:'Calm, clear replies',desc:'Paste a customer message — even an angry one — and get a calm reply that solves it.',
+ fields:[F('message','Customer message','textarea','Paste what they sent',1),F('facts','The facts / what you can offer','textarea','e.g. Order was late, we can refund delivery or resend'),F('tone','Tone','select','',0,['Professional','Friendly','Apologetic','Firm'])],
+ prompt:function(v){return 'Help me reply to this customer message. Tone: '+(v.tone||'professional').toLowerCase()+'. '+(v.facts?'Facts and what I can offer: '+v.facts+'. ':'')+'Give one ready-to-send reply that acknowledges the problem without over-apologising, states clearly what happens next, and ends politely. Then a one-line note on what NOT to say here. Do not promise anything beyond what I told you.\n\nCustomer message:\n'+v.message}},
+{id:'work-contract',icon:'scale',label:'Contract explainer',meta:'Plain English',desc:'Paste or attach a contract. Luna explains what it means, what to watch, and questions to ask. Not legal advice.',attach:true,attachLabel:'Attach contract and start',
+ fields:[F('text','Or paste the contract text','textarea','Leave blank if you are attaching a file'),F('side','Your side','text','e.g. I am the freelancer signing this')],
+ prompt:function(v){return 'Explain '+(v.text?'this contract':'the attached contract')+' in plain English'+(v.side?' — '+v.side:'')+'. Cover: what each side must do, money and payment terms, deadlines, how either side can exit, penalties or auto-renewals, and the clauses I should question before signing. Quote the exact wording for anything risky. This is an explanation, not legal advice — say so, and tell me when a real lawyer is worth it.'+(v.text?'\n\nContract:\n'+v.text:'')}},
+{id:'work-interview',icon:'mic',label:'Interview prep',meta:'Mock questions',desc:'Practice for a real interview: likely questions, honest feedback on your answers, one at a time.',
+ fields:[F('role','Role you are interviewing for','text','e.g. Junior designer, sales assistant',1),F('background','Your background','textarea','Experience, strengths, gaps — honestly'),F('style','How do you want to practice?','select','',0,['Mock interview, one question at a time','Likely questions + strong answer outlines','Help me fix my answers'])],
+ prompt:function(v){return 'Prepare me for an interview for: '+v.role+'. '+(v.background?'My background: '+v.background+'. ':'')+'Mode: '+(v.style||'mock interview').toLowerCase()+'. If mock: ask ONE realistic question at a time, wait for my answer, then give honest feedback (what landed, what to cut, a stronger version of my answer using only my real experience) before the next question. Never invent experience for me.'}},
+{id:'work-business',icon:'bulb',label:'Business idea validator',meta:'Honest verdict',desc:'Luna stress-tests your idea: who pays, why now, what kills it, and the cheapest test this week.',
+ fields:[F('idea','The idea','textarea','What it is, who it is for',1),F('money','How it makes money','text','Price, who pays, how often'),F('edge','Why you / why now?','text','Your unfair advantage, honestly')],
+ prompt:function(v){return 'Validate this business idea honestly — no hype. Idea: '+v.idea+(v.money?'. How it makes money: '+v.money:'')+(v.edge?'. Why me / why now: '+v.edge:'')+'. Cover: who exactly pays and why, the strongest reason it fails, existing alternatives, rough numbers I should check, and the cheapest real test I can run this week to prove or kill it. End with a clear verdict: pursue, pivot, or drop — and why.'}},
+{id:'work-report',icon:'pen',label:'Report writer',meta:'Structured document',desc:'Turn notes and data into a structured report document with findings and recommendations.',
+ fields:[F('topic','Report topic / title','text','',1),F('audience','Audience','text','e.g. My manager, a client, investors'),F('notes','Notes, data, findings','textarea','Paste everything you have — messy is fine',1),F('length','Length','select','',0,['One page','Short (2-3 pages)','Detailed'])],
+ prompt:function(v){return 'Write a report document: '+v.topic+(v.audience?', for '+v.audience:'')+'. Length: '+(v.length||'short').toLowerCase()+'. Structure: executive summary, findings (with the numbers from my notes), analysis, and clear recommendations. Use only facts from my notes — flag gaps as [data needed] instead of inventing figures.\n\nMy notes:\n'+v.notes}}
+];
+/* Where existing buttons live now. Anything unmapped stays in Features. */
+var STUDY=[
+ ['Learn',['usefulStudyPlanBtn','usefulHomeworkCoachBtn','usefulMathCheckerBtn','usefulEssayFeedbackBtn','usefulPdfCheatsheetBtn','usefulVoiceNotesBtn','usefulLanguageBtn']],
+ ['Test yourself',['usefulNotesQuizBtn','flashcardsBtn','mindVoiceTutorBtn','wsEli5Btn','wsQuizBtn']],
+ ['Plan your study',['usefulExamCountdownBtn','usefulTimetableBtn','studyBtn','studyPanel']]];
+var WORK_EXISTING=['usefulResumeBtn','usefulPresentationBtn'];
+var FEATURES=[
+ ['Advanced',['mindFutureYouBtn','mindAppBuilderBtn','mindResearchAgentBtn','mindDailyBriefBtn']],
+ ['Plan & decide',['usefulScreenshotActionBtn','usefulDecisionBtn','usefulDailyPlannerBtn','usefulGoalAccountabilityBtn']],
+ ['Create',['usefulCodeDebuggerBtn','upgShareToolBtn']],
+ ['More',['memoryBtn','memoryBox','deepResearchSide','liveBtnSide']]];
+var KEEP_OPEN={studyBtn:1,memoryBtn:1,deepResearchSide:1};
+var pages={},current=null,lastFocus=null;
+function openWorkTool(tool){
+  var hook=window.__lunaUsefulTest;
+  if(hook&&hook.openTool){hook.openTool(tool);return}
+  var input=$('input');
+  if(input){input.value='Help me with: '+tool.label+'. ';input.dispatchEvent(new Event('input',{bubbles:true}));input.focus()}
+}
+function makePage(key,title,sub,searchLabel){
+  var page=document.createElement('section');
+  page.className='cleanui-page';page.id='cleanui-'+key+'-page';page.hidden=true;
+  page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');
+  page.setAttribute('aria-label',title);
+  page.innerHTML='<div class="cleanui-page-head"><div class="cleanui-page-head-in">'+
+   '<button type="button" class="cleanui-back" data-ws-back>\u2190 Back</button>'+
+   '<div><h2>'+title+'</h2><p>'+sub+'</p></div>'+
+   '<img class="cleanui-page-logo" src="/luna-hero-logo.png" alt="">'+
+   '</div></div><div class="cleanui-page-body"></div>';
+  document.body.appendChild(page);
+  var body=page.querySelector('.cleanui-page-body');
+  var search=document.createElement('input');
+  search.type='search';search.className='cleanui-search';search.id='ws'+key+'Search';
+  search.placeholder=searchLabel;search.setAttribute('aria-label',searchLabel);
+  search.addEventListener('input',function(){
+    var q=search.value.trim().toLowerCase();
+    body.querySelectorAll('.side-btn').forEach(function(b){
+      b.style.display=!q||b.textContent.toLowerCase().indexOf(q)>-1?'':'none'});
+    body.querySelectorAll('.clean-sublabel').forEach(function(l){
+      l.style.display=q?'none':''});
+  });
+  body.appendChild(search);
+  var grid=document.createElement('div');
+  grid.className='clean-body polish-grid ws-grid';grid.id='ws'+key+'Grid';
+  body.appendChild(grid);
+  page.querySelector('[data-ws-back]').addEventListener('click',function(){closePage(true)});
+  page.addEventListener('click',function(e){
+    var b=e.target.closest('button,a');
+    if(!b||b.hasAttribute('data-ws-back'))return;
+    if(b.id&&KEEP_OPEN[b.id])return;
+    setTimeout(function(){closePage(false)},0);
+  });
+  pages[key]=page;
+  return grid;
+}
+function openPage(key,push){
+  var page=pages[key];if(!page)return;
+  document.querySelectorAll('.cleanui-page').forEach(function(p){p.hidden=p!==page});
+  current=key;lastFocus=document.activeElement;
+  document.body.classList.add('cleanui-page-open');
+  document.body.classList.remove('sidebar-open');
+  page.scrollTop=0;
+  if(push!==false){try{history.pushState({workstudy:key},'','#'+key)}catch(e){}}
+  var back=page.querySelector('[data-ws-back]');if(back)back.focus();
+}
+function closePage(viaBack){
+  if(!current)return;
+  if(viaBack&&location.hash==='#'+current){try{history.back();return}catch(e){}}
+  Object.keys(pages).forEach(function(k){pages[k].hidden=true});
+  current=null;document.body.classList.remove('cleanui-page-open');
+  if(location.hash==='#study'||location.hash==='#work'){
+    try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function sublabel(grid,text){
+  var el=document.createElement('div');el.className='clean-sublabel';el.textContent=text;
+  grid.appendChild(el);
+}
+function moveIds(grid,ids){ids.forEach(function(id){var el=$(id);if(el)grid.appendChild(el)})}
+function proxyCard(id,label,meta,iconName,targetId){
+  var b=document.createElement('button');b.type='button';b.className='side-btn';b.id=id;
+  b.innerHTML='<span class="polish-tool-ic">'+icon(iconName)+'</span>'+
+   '<span class="btn-label"></span><span class="btn-meta"></span>';
+  b.querySelector('.btn-label').textContent=label;
+  b.querySelector('.btn-meta').textContent=meta;
+  b.addEventListener('click',function(){
+    var t=$(targetId);
+    if(t&&t.getAttribute('aria-pressed')!=='true')t.click();
+    var input=$('input');if(input)setTimeout(function(){input.focus()},80);
+  });
+  return b;
+}
+function workCard(tool){
+  var b=document.createElement('button');b.type='button';
+  b.className='side-btn work-tool-btn';
+  b.id='work'+tool.id.replace(/^work-/,'').replace(/(^|-)([a-z])/g,function(m,d,c){return c.toUpperCase()})+'Btn';
+  b.innerHTML='<span class="polish-tool-ic">'+icon(tool.icon)+'</span>'+
+   '<span class="btn-label"></span><span class="btn-meta"></span>';
+  b.querySelector('.btn-label').textContent=tool.label;
+  b.querySelector('.btn-meta').textContent=tool.meta;
+  b.addEventListener('click',function(){openWorkTool(tool)});
+  return b;
+}
+function navButton(key,label){
+  var b=document.createElement('button');
+  b.type='button';b.className='cleanui-nav-btn';b.id='cleanui'+label+'Btn';
+  b.setAttribute('aria-haspopup','dialog');
+  b.innerHTML=navIcon(key)+'<span>'+label+'</span><span class="cleanui-chev" aria-hidden="true">\u203A</span>';
+  b.addEventListener('click',function(){openPage(key)});
+  return b;
+}
+function build(){
+  var sidebar=$('sidebar');
+  var nav=sidebar?sidebar.querySelector('.cleanui-nav'):null;
+  var featuresPage=$('cleanui-features-page');
+  if(!sidebar||!nav||!featuresPage||sidebar.dataset.workstudy)return false;
+  /* Wait until useful + mind tools exist so nothing is left behind. */
+  if(!$('usefulStudyPlanBtn')||!$('mindFutureYouBtn')||!$('upgShareToolBtn'))return false;
+  sidebar.dataset.workstudy='1';
+  var studyGrid=makePage('study','Study','Plans, coaching and quizzes \u2014 homework taught, never just answered.','Search study tools');
+  var workGrid=makePage('work','Work','Emails, documents, spreadsheets and business tools that save real time.','Search work tools');
+  /* Study proxies for the composer modes. */
+  var eli5=proxyCard('wsEli5Btn',"Explain like I'm 5",'Simple words, one example','bulb','essEli5');
+  var quiz=proxyCard('wsQuizBtn','Quiz me','One question at a time','cards','essQuiz');
+  STUDY.forEach(function(group){
+    sublabel(studyGrid,group[0]);
+    group[1].forEach(function(id){
+      if(id==='wsEli5Btn')studyGrid.appendChild(eli5);
+      else if(id==='wsQuizBtn')studyGrid.appendChild(quiz);
+      else moveIds(studyGrid,[id]);
+    });
+  });
+  /* Work: write, then documents & money, then grow. */
+  sublabel(workGrid,'Write');
+  ['work-email','work-customer','work-social','work-report'].forEach(function(id){
+    workGrid.appendChild(workCard(WORK_TOOLS.filter(function(t){return t.id===id})[0]))});
+  sublabel(workGrid,'Documents & money');
+  ['work-doc-summary','work-meeting','work-excel','work-proposal','work-invoice','work-contract'].forEach(function(id){
+    workGrid.appendChild(workCard(WORK_TOOLS.filter(function(t){return t.id===id})[0]))});
+  moveIds(workGrid,WORK_EXISTING);
+  sublabel(workGrid,'Career & business');
+  ['work-interview','work-business'].forEach(function(id){
+    workGrid.appendChild(workCard(WORK_TOOLS.filter(function(t){return t.id===id})[0]))});
+  /* Features keeps the rest, regrouped; drop old group labels. */
+  var fBody=featuresPage.querySelector('.clean-accordion[data-clean-section="tools"] .clean-body');
+  if(fBody){
+    var head=featuresPage.querySelector('.cleanui-page-head p');
+    if(head)head.textContent='Advanced tools, decisions and everything else.';
+    var leftover=[];
+    Array.prototype.forEach.call(fBody.children,function(el){leftover.push(el)});
+    leftover.forEach(function(el){
+      if(el.classList&&el.classList.contains('clean-sublabel'))el.remove()});
+    FEATURES.forEach(function(group){
+      var label=document.createElement('div');
+      label.className='clean-sublabel';label.textContent=group[0];
+      fBody.appendChild(label);
+      moveIds(fBody,group[1]);
+    });
+    /* Anything unmapped stays reachable at the end of Features. */
+    var rest=[];
+    Array.prototype.forEach.call(fBody.children,function(el){
+      if(el.classList&&el.classList.contains('clean-sublabel'))return;
+      var mapped=FEATURES.some(function(g){return g[1].indexOf(el.id)>-1});
+      if(!mapped)rest.push(el);
+    });
+    if(rest.length){
+      var more=document.createElement('div');
+      more.className='clean-sublabel';more.textContent='More tools';
+      fBody.appendChild(more);
+      rest.forEach(function(el){fBody.appendChild(el)});
+    }
+  }
+  /* Sidebar order: Study, Work, Features, Settings (pinned above Account). */
+  var featuresBtn=$('cleanuiFeaturesBtn');
+  nav.insertBefore(navButton('study','Study'),featuresBtn);
+  nav.insertBefore(navButton('work','Work'),featuresBtn);
+  nav.setAttribute('aria-label','Study, work, features and settings');
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&current)closePage(true)});
+  window.addEventListener('popstate',function(){
+    var h=location.hash.replace('#','');
+    if(pages[h])openPage(h,false);else if(current)closePage(false);
+  });
+  var h=location.hash.replace('#','');
+  if(pages[h])openPage(h,false);
+  try{window.__lunaWorkStudyTest={pages:Object.keys(pages),
+    workTools:WORK_TOOLS.map(function(t){return t.id}),
+    prompt:function(id,v){var t=WORK_TOOLS.filter(function(x){return x.id===id})[0];
+      return t?t.prompt(v||{}):''},
+    openPage:openPage,closePage:closePage}}catch(e){}
+  return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;var done=false;
+  try{done=build()}catch(e){done=true}
+  if(done||tries>60)clearInterval(iv);
+},150);
+})();
+</script>
+
 </body>
 </html>
