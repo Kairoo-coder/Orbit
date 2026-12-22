@@ -13369,5 +13369,182 @@ var iv=setInterval(function(){
 })();
 </script>
 
+<style id="luna-simplefirst-css">
+/* Luna Simple First: new users see one promise, one ask box, three
+   ways in. Clutter (Command Center, sidebar nav, bottom composer,
+   Live) stays hidden until their first chat; returning users are
+   untouched. Fail-safe append. */
+body.luna-first-run #premiumHome,
+body.luna-first-run #greet,
+body.luna-first-run #chips,
+body.luna-first-run #polishDash,
+body.luna-first-run #proactiveCard,
+body.luna-first-run #form,
+body.luna-first-run #liveBtn,
+body.luna-first-run #syncPill,
+body.luna-first-run #sidebar .cleanui-nav,
+body.luna-first-run #sidebar .chat-search,
+body.luna-first-run #premiumSearchBtn{display:none!important}
+.sf-hero{max-width:720px;margin:6vh auto 30px;width:100%;text-align:center;
+ animation:sfUp .5s cubic-bezier(.22,.8,.3,1) both;padding:0 4px}
+@keyframes sfUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.sf-logo{width:76px;height:76px;border-radius:20px;object-fit:cover;margin:0 auto 20px;display:block}
+.sf-eyebrow{font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--mut);margin:0 0 12px}
+.sf-hero h2{font-size:clamp(38px,8vw,58px);line-height:1.04;letter-spacing:-.04em;margin:0 0 14px;color:var(--ink)}
+.sf-hero h2 em{font-style:normal;background:linear-gradient(90deg,#8b5cf6,#ec4899);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.sf-sub{color:var(--mut);font-size:16.5px;line-height:1.55;margin:0 auto 28px;max-width:520px}
+.sf-ask{display:flex;gap:10px;align-items:flex-end;text-align:left;border:1px solid var(--line);
+ border-radius:26px;background:var(--pro-card,#111);padding:12px;
+ box-shadow:0 22px 60px rgba(0,0,0,.4);transition:border-color .2s,box-shadow .2s}
+.sf-ask:focus-within{border-color:#8b5cf6;box-shadow:0 0 0 3px rgba(139,92,246,.22),0 22px 60px rgba(0,0,0,.4)}
+.sf-ask textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);
+ font:inherit;font-size:17px;line-height:1.45;resize:none;padding:10px 8px;max-height:140px}
+.sf-ask textarea::placeholder{color:var(--mut)}
+.sf-ask-btn{flex:none;border:0;border-radius:17px;background:#fff;color:#000;font:inherit;
+ font-weight:700;font-size:15px;padding:14px 22px;cursor:pointer;transition:transform .15s}
+.sf-ask-btn:hover{transform:translateY(-1px)} .sf-ask-btn:active{transform:scale(.97)}
+.sf-chips{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:20px 0 8px}
+.sf-chip{border:1px solid var(--line);background:transparent;color:var(--ink);border-radius:999px;
+ padding:11px 18px;font:inherit;font-size:14.5px;font-weight:600;cursor:pointer;
+ transition:transform .15s,border-color .15s,background .15s}
+.sf-chip:hover{transform:translateY(-1px);border-color:var(--mut);background:var(--hover)}
+.sf-chip small{display:block;font-size:12px;font-weight:400;color:var(--mut);margin-top:2px}
+.sf-note{color:var(--mut);font-size:13.5px;margin:22px 0 0}
+.sf-explore{border:0;background:none;color:var(--mut);font:inherit;font-size:13.5px;
+ text-decoration:underline;text-underline-offset:3px;cursor:pointer;padding:6px}
+.sf-explore:hover{color:var(--ink)}
+@media(max-width:560px){.sf-hero{margin-top:3vh}.sf-chips{flex-direction:column;align-items:stretch}
+ .sf-chip{border-radius:16px;text-align:left;padding:13px 18px}}
+@media(prefers-reduced-motion:reduce){.sf-hero{animation:none}.sf-chip,.sf-ask-btn{transition:none}}
+</style>
+<script id="luna-simplefirst-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var CHAT_KEYS=['astra-chats','luna-ezra-ezra-chats','luna-group-chats'];
+var MEM_KEYS=['astra-memory','luna-ezra-ezra-memory','luna-group-memory'];
+function countStored(keys){
+  var n=0;
+  keys.forEach(function(k){
+    try{
+      var v=JSON.parse(lsGet(k)||'null');
+      if(!Array.isArray(v))return;
+      if(k.indexOf('memory')>-1){n+=v.length;return}
+      v.forEach(function(c){
+        if(c&&Array.isArray(c.messages))
+          n+=c.messages.filter(function(m){return m&&m.role==='user'&&m.text}).length;
+      });
+    }catch(e){}
+  });
+  return n;
+}
+/* New = never chatted on this device, in any workspace, and has not
+   finished a first chat before. Signed-in history syncing in later
+   makes countStored() > 0, so the hero steps aside on its own. */
+function isNewUser(){
+  if(lsGet('luna-first-chat-done')==='1')return false;
+  return countStored(CHAT_KEYS)===0&&countStored(MEM_KEYS)===0;
+}
+function characterName(){
+  var c=lsGet('luna-ezra-character');
+  return c==='ezra'?'Ezra':c==='group'?'Luna + Ezra':'Luna';
+}
+function ask(text){
+  text=String(text||'').trim(); if(!text)return;
+  finishFirstRun();
+  var input=$('input'),sendBtn=$('send');
+  if(input){input.value=text;input.dispatchEvent(new Event('input',{bubbles:true}))}
+  try{ if(typeof send==='function'){send(text);return} }catch(e){}
+  if(sendBtn)sendBtn.click();
+}
+function finishFirstRun(){
+  lsSet('luna-first-chat-done','1');
+  document.body.classList.remove('luna-first-run');
+  var hero=$('simpleFirstHero'); if(hero)hero.remove();
+}
+function explore(){
+  /* Escape hatch: reveal everything without marking them returning,
+     so a reload before chatting still gets the simple hero. */
+  document.body.classList.remove('luna-first-run');
+  var hero=$('simpleFirstHero'); if(hero)hero.remove();
+}
+var CHIPS=[
+ {id:'sfLie',label:'Try a lie check',meta:'Say something. Luna will judge it.',
+  prompt:'I studied for five hours today and I definitely did not game at all. Believe me?'},
+ {id:'sfDebate',label:'Watch a debate',meta:'Luna vs Ezra. You pick the winner.',arena:true},
+ {id:'sfStudy',label:'Help me study',meta:'Taught properly, never just answers.',
+  prompt:'Help me study a topic I am stuck on. Ask me what it is, then teach me step by step.'}
+];
+function build(){
+  var wrap=$('wrap'); if(!wrap)return false;
+  if($('simpleFirstHero'))return true;
+  if(wrap.querySelector('.msg'))return true; /* mid-chat: never intrude */
+  if(!isNewUser())return true; /* returning: Command Center as-is */
+  var name=characterName();
+  document.body.classList.add('luna-first-run');
+  var hero=document.createElement('section');
+  hero.className='sf-hero'; hero.id='simpleFirstHero';
+  hero.setAttribute('aria-label','Welcome to Luna');
+  hero.innerHTML=
+   '<img class="sf-logo" src="/luna-hero-logo.png" alt="" aria-hidden="true" '+
+   'onerror="this.src=\'/luna.png\'">'+
+   '<p class="sf-eyebrow">Luna</p>'+
+   '<h2>Honest, <em>not polite.</em></h2>'+
+   '<p class="sf-sub">The AI that knows when you are lying. Ask anything — '+
+   'you will get the truth, study help that actually teaches, and no flattery.</p>'+
+   '<div class="sf-ask"><textarea id="simpleFirstAsk" rows="2" maxlength="4000" '+
+   'placeholder="Message '+name+'…  e.g. I will start tomorrow, honest" '+
+   'aria-label="Message '+name+'"></textarea>'+
+   '<button type="button" class="sf-ask-btn" id="simpleFirstAskBtn">Ask</button></div>'+
+   '<div class="sf-chips">'+CHIPS.map(function(c){
+      return '<button type="button" class="sf-chip" id="'+c.id+'">'+c.label+
+       '<small>'+c.meta+'</small></button>'}).join('')+'</div>'+
+   '<p class="sf-note">Free to try — no sign-up needed.</p>'+
+   '<button type="button" class="sf-explore" id="simpleFirstExplore">'+
+   'Explore everything instead</button>';
+  wrap.insertBefore(hero,wrap.firstChild);
+  var box=$('simpleFirstAsk');
+  function submit(){ask(box.value)}
+  $('simpleFirstAskBtn').addEventListener('click',submit);
+  box.addEventListener('keydown',function(e){
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();submit()}
+  });
+  CHIPS.forEach(function(c){
+    $(c.id).addEventListener('click',function(){
+      if(c.arena){
+        finishFirstRun();
+        var b=$('cleanuiArenaBtn');
+        if(b){b.click();return}
+        ask('Luna vs Ezra debate: is honesty always the best policy? Argue both sides, then I will vote.');
+        return;
+      }
+      ask(c.prompt);
+    });
+  });
+  $('simpleFirstExplore').addEventListener('click',explore);
+  /* If a message lands any other way (chooser prompt, sync, voice),
+     the first chat has happened: reveal the full app. */
+  if(window.MutationObserver){
+    var mo=new MutationObserver(function(){
+      if(wrap.querySelector('.msg')){finishFirstRun();mo.disconnect()}
+    });
+    mo.observe(wrap,{childList:true});
+  }
+  try{window.__lunaSimpleFirstTest={isNewUser:isNewUser,countStored:countStored,
+    chips:CHIPS.map(function(c){return c.id})}}catch(e){}
+  return true;
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;var done=false;
+  try{done=build()}catch(e){done=true}
+  if(done||tries>80)clearInterval(iv);
+},150);
+})();
+</script>
+
 </body>
 </html>
