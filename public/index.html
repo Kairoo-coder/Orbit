@@ -14734,5 +14734,430 @@ try{window.__lunaGapsTest={folderNames:folderNames,folderCount:folderCount,
 })();
 </script>
 
+<style id="luna-trending-css">
+/* Luna Trending Prompts: curated prompts, rotating daily picks.
+   No fake counts, no fake rankings — saved counts are the user's own. */
+.trend-hero h3{font-size:34px;letter-spacing:-.03em;margin:0 0 8px;color:var(--ink)}
+.trend-hero h3 em{font-style:normal;color:#a78bfa}
+.trend-hero p{color:var(--mut);font-size:15px;line-height:1.6;margin:0 0 18px;max-width:640px}
+.trend-search{width:100%;box-sizing:border-box;border:1px solid var(--line);
+ border-radius:15px;background:var(--bg);color:var(--ink);font:inherit;
+ font-size:15px;padding:14px 16px;margin:0 0 14px}
+.trend-search:focus{outline:2px solid #8b5cf6;outline-offset:1px}
+.trend-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 20px}
+.trend-chip{border:1px solid var(--line);border-radius:999px;background:transparent;
+ color:var(--ink);font:inherit;font-size:13.5px;font-weight:650;cursor:pointer;
+ padding:9px 15px;min-height:40px}
+.trend-chip small{color:var(--mut);font-weight:600;margin-left:5px}
+.trend-chip[aria-pressed="true"]{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+.trend-chip[aria-pressed="true"] small{color:#e9d5ff}
+.trend-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.trend-card{border:1px solid var(--line);border-radius:18px;
+ background:var(--pro-card,#111);padding:18px;display:flex;flex-direction:column;gap:8px}
+.trend-card.pick{border-color:#8b5cf666}
+.trend-card small{color:#a78bfa;font-size:11.5px;font-weight:750;
+ letter-spacing:.13em;text-transform:uppercase}
+.trend-card h4{margin:0;font-size:17px;letter-spacing:-.01em;color:var(--ink);line-height:1.3}
+.trend-card p{margin:0;color:var(--mut);font-size:14px;line-height:1.55;flex:1}
+.trend-actions{display:flex;gap:8px;margin-top:6px}
+.trend-btn{border:1px solid var(--line);border-radius:12px;background:transparent;
+ color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;cursor:pointer;
+ padding:10px 14px;min-height:44px}
+.trend-btn.primary{background:var(--ink);color:var(--bg);border-color:var(--ink);flex:1}
+.trend-btn[aria-pressed="true"]{background:#8b5cf6;border-color:#8b5cf6;color:#fff}
+.trend-btn:hover{border-color:var(--mut)}
+.trend-empty{border:1px dashed var(--line);border-radius:16px;padding:22px;
+ color:var(--mut);font-size:14.5px;line-height:1.6;text-align:center}
+.trend-note{color:var(--mut);font-size:13.5px;line-height:1.6;margin:18px 2px 0}
+@media (max-width:640px){.trend-grid{grid-template-columns:1fr}
+ .trend-hero h3{font-size:28px}}
+@media (prefers-reduced-motion:reduce){.trend-chip,.trend-btn{transition:none}}
+</style>
+<script id="luna-trending-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function escT(s){return String(s==null?'':s).replace(/[&<>\"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function toastT(msg){try{if(typeof toast==='function'){toast(msg);return}}catch(e){}}
+var SHARE_LINE='Try Luna ✨ the AI that knows when you\'re lying';
+var SITE='https://askluna.vercel.app';
+var SAVED_KEY='luna-trending-saved-v1';
+
+/* Curated prompts. [brackets] = the user fills that bit in first.
+   Study prompts teach the method — homework answers stay banned. */
+var CATS=['Honest check','Study','Debate','Create','Work','Fun'];
+var PROMPTS=[
+ {id:'hc1',cat:'Honest check',title:'Call out my excuse',
+  text:'Here is my excuse: [your excuse]. Be brutally honest — am I lying to myself, and what should I actually do?'},
+ {id:'hc2',cat:'Honest check',title:'Rate my plan, no mercy',
+  text:'Here is my plan: [your plan]. Rate it out of 10, tell me the weakest part, and give me the one fix that matters most.'},
+ {id:'hc3',cat:'Honest check',title:'Am I the goat?',
+  text:'Am I the goat? Be honest but do not deflate me.'},
+ {id:'hc4',cat:'Honest check',title:'Future me check-in',
+  text:'Based on what you remember about me, what would future me say about how I am spending my time right now?'},
+ {id:'hc5',cat:'Honest check',title:'Decision, decided',
+  text:'I am stuck between [option A] and [option B]. Ask me nothing — pick one, defend it, and tell me what would change your mind.'},
+ {id:'hc6',cat:'Honest check',title:'Spot the lie',
+  text:'I will tell you three things about my week and one is a lie. Guess which: [thing one], [thing two], [thing three].'},
+ {id:'hc7',cat:'Honest check',title:'Habit audit',
+  text:'My daily routine is: [your routine]. Audit it honestly — what is helping me, what is quietly wasting my time?'},
+
+ {id:'st1',cat:'Study',title:'Teach me like I am 5',
+  text:'Explain [topic] like I am 5, then like I am preparing for an exam. Teach me, do not just give answers.'},
+ {id:'st2',cat:'Study',title:'Quiz me properly',
+  text:'Quiz me on [subject], one question at a time. Keep score, teach me after each answer, and do not reveal answers before I try.'},
+ {id:'st3',cat:'Study',title:'Homework coach',
+  text:'Coach me through this homework question step by step and stop before the final answer so I do the last step myself: [your question]'},
+ {id:'st4',cat:'Study',title:'Exam countdown plan',
+  text:'My [subject] exam is in [number] days and I have [hours] hours a day. Build me a realistic revision plan I will actually follow.'},
+ {id:'st5',cat:'Study',title:'Notes to flashcards',
+  text:'Turn these notes into flashcards I can revise from: [paste your notes]'},
+ {id:'st6',cat:'Study',title:'Why am I stuck?',
+  text:'I keep getting [topic] wrong. Diagnose why from this attempt and teach me the missing idea: [your attempt]'},
+ {id:'st7',cat:'Study',title:'Teach-back test',
+  text:'I will explain [topic] in my own words. Grade my explanation, fix my mistakes, and ask me one harder question.'},
+
+ {id:'db1',cat:'Debate',title:'Luna vs Ezra: school edition',
+  text:'Luna and Ezra, debate this properly: homework should be banned. Luna argues for, Ezra argues against, then give a verdict.'},
+ {id:'db2',cat:'Debate',title:'Phones at the table',
+  text:'Debate: phones should be banned at the dinner table. Luna for, Ezra against, verdict at the end.'},
+ {id:'db3',cat:'Debate',title:'Convince Ezra',
+  text:'Ezra, I believe [unpopular opinion]. I have three messages to convince you. Push back hard but fair.'},
+ {id:'db4',cat:'Debate',title:'Best era ever?',
+  text:'Luna vs Ezra: is today the best time in history to be a teenager? Argue opposing sides, then a verdict.'},
+ {id:'db5',cat:'Debate',title:'AI Council on my idea',
+  text:'AI Council: judge this idea like investors, teachers and friends would. Idea: [your idea]. One final verdict at the end.'},
+ {id:'db6',cat:'Debate',title:'Cats vs dogs, final answer',
+  text:'Luna argues cats, Ezra argues dogs. Three rounds, no sitting on the fence, verdict at the end.'},
+ {id:'db7',cat:'Debate',title:'Money vs free time',
+  text:'Debate: free time is worth more than money. Luna for, Ezra against, then tell me which side won and why.'},
+
+ {id:'cr1',cat:'Create',title:'Draw my idea',
+  text:'Draw [what you want to see] — make it look premium, no text in the image.'},
+ {id:'cr2',cat:'Create',title:'Business idea in 60 seconds',
+  text:'Give me a business idea I could start with [amount] and a phone. Name, who pays, first three steps, honest risks.'},
+ {id:'cr3',cat:'Create',title:'Story starter, your move',
+  text:'Write the first paragraph of a story about [character] who discovers [secret]. End on a cliffhanger and ask me what happens next.'},
+ {id:'cr4',cat:'Create',title:'Build me a mini app',
+  text:'Build me a small web app that [what it should do]. One HTML file I can preview and download.'},
+ {id:'cr5',cat:'Create',title:'Name my thing',
+  text:'I need a name for [your project, channel or team]. Give me 10 options: 3 safe, 4 bold, 3 weird. Tell me your favourite and why.'},
+ {id:'cr6',cat:'Create',title:'Roast my playlist',
+  text:'Roast my music taste honestly, then recommend three songs I will actually like. My playlist: [your songs or artists]'},
+ {id:'cr7',cat:'Create',title:'Presentation, sorted',
+  text:'Make me a presentation about [topic] for [audience]. Slides with speaker notes, downloadable.'},
+
+ {id:'wk1',cat:'Work',title:'Email that gets a reply',
+  text:'Write a short professional email to [who] asking for [what you need]. Polite, clear, no fluff. Give me two versions: friendly and firm.'},
+ {id:'wk2',cat:'Work',title:'Summarise this document',
+  text:'Summarise the document I am about to attach: key points, decisions, deadlines, and anything I should worry about.'},
+ {id:'wk3',cat:'Work',title:'Meeting notes to tasks',
+  text:'Turn these meeting notes into tasks with owners and deadlines. Flag anything unclear instead of inventing it: [paste notes]'},
+ {id:'wk4',cat:'Work',title:'Invoice maker',
+  text:'Make me an invoice: [who it is for], [items and prices], due [date]. Show the maths clearly, downloadable.'},
+ {id:'wk5',cat:'Work',title:'Interview prep, honest mode',
+  text:'I am interviewing for [role]. Ask me the hardest likely questions one at a time and grade my answers honestly.'},
+ {id:'wk6',cat:'Work',title:'Resume glow-up',
+  text:'Improve my resume for [role]. Keep every fact true, make the impact clearer, and tell me what is missing: [paste resume]'},
+ {id:'wk7',cat:'Work',title:'Explain this contract',
+  text:'Explain this contract in plain English: what I am agreeing to, the risky parts, and questions to ask before signing. Not legal advice, just clarity: [paste text]'},
+
+ {id:'fn1',cat:'Fun',title:'Two truths about Luna',
+  text:'Tell me two true things and one lie about yourself, Luna. I will guess the lie.'},
+ {id:'fn2',cat:'Fun',title:'Would you rather, extreme',
+  text:'Play would-you-rather with me: hard choices only, keep score of my answers, and judge my personality at the end.'},
+ {id:'fn3',cat:'Fun',title:'Rate my day',
+  text:'Here is how my day went: [your day]. Rate it out of 10, roast the worst part, hype the best part.'},
+ {id:'fn4',cat:'Fun',title:'Guess my age from my taste',
+  text:'Guess my age and vibe from this: my favourite song is [song], my favourite game is [game], my most-used app is [app]. Defend your guess.'},
+ {id:'fn5',cat:'Fun',title:'Compliment battle',
+  text:'Luna and Ezra: compliment battle. Take turns hyping me up, each round stronger. I pick the winner.'},
+ {id:'fn6',cat:'Fun',title:'If I were a character',
+  text:'Based on what you know about me, cast me as a character in a film: name, role, one iconic line, and my fatal flaw.'},
+ {id:'fn7',cat:'Fun',title:'One-minute hype speech',
+  text:'I have [big thing] coming up and I am nervous. Give me a one-minute hype speech, honest not cheesy.'}
+];
+function byId(id){for(var i=0;i<PROMPTS.length;i++)if(PROMPTS[i].id===id)return PROMPTS[i];return null}
+
+/* Daily picks: deterministic rotation by local date — same picks for
+   everyone that day, one per category, no server, no fake counts. */
+function dayNumber(d){
+ d=d||new Date();
+ return Math.floor(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate())/86400000);
+}
+function seededShuffle(list,seed){
+ var a=list.slice(),s=seed>>>0||1;
+ function rnd(){s=(s*1664525+1013904223)>>>0;return s/4294967296}
+ for(var i=a.length-1;i>0;i--){var j=Math.floor(rnd()*(i+1));
+  var t=a[i];a[i]=a[j];a[j]=t}
+ return a;
+}
+function picksFor(d){
+ var seed=dayNumber(d)*2654435761>>>0;
+ return CATS.map(function(cat,i){
+  var inCat=PROMPTS.filter(function(p){return p.cat===cat});
+  return seededShuffle(inCat,seed+i*97)[0];
+ });
+}
+
+/* Saved prompts (this device only). */
+function loadSaved(){
+ try{var v=JSON.parse(lsGet(SAVED_KEY)||'[]');
+  return Array.isArray(v)?v.filter(function(id){return !!byId(id)}):[]}
+ catch(e){return[]}
+}
+function isSaved(id){return loadSaved().indexOf(id)>=0}
+function toggleSaved(id){
+ var list=loadSaved(),i=list.indexOf(id);
+ if(i>=0)list.splice(i,1);else list.unshift(id);
+ lsSet(SAVED_KEY,JSON.stringify(list.slice(0,100)));
+ return i<0;
+}
+
+function hasPlaceholder(text){return /\[[^\]]+\]/.test(String(text||''))}
+
+function usePrompt(p){
+ closePage(false);
+ var input=$('input'),sendBtn=$('send');
+ var busy=sendBtn&&sendBtn.disabled;
+ if(hasPlaceholder(p.text)||busy||typeof send!=='function'){
+  if(input){
+   input.value=p.text;
+   try{input.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}
+   input.focus();
+   var m=p.text.match(/\[[^\]]+\]/);
+   if(m&&input.setSelectionRange){
+    try{input.setSelectionRange(m.index,m.index+m[0].length)}catch(e){}
+   }
+  }
+  toastT(busy?'Luna is replying — prompt is in the box, send it when she finishes.'
+    :'Fill in the highlighted bit, then send.');
+  return 'filled';
+ }
+ send(p.text);
+ return 'sent';
+}
+
+async function sharePrompt(p){
+ var text='"'+p.text+'"\n\n'+SHARE_LINE+'\n'+SITE;
+ try{
+  if(navigator.share){
+   await navigator.share({title:'Trending prompt on Luna',text:text,url:SITE});
+   return 'shared';
+  }
+  throw new Error('no share');
+ }catch(e){
+  if(e&&e.name==='AbortError')return 'cancelled';
+  try{
+   await navigator.clipboard.writeText(text);
+   toastT('Prompt copied — paste it anywhere.');
+   return 'copied';
+  }catch(err){
+   toastT('Sharing is not supported in this browser.');
+   return 'failed';
+  }
+ }
+}
+
+/* ---------- Page ---------- */
+var page=null,current=false,lastFocus=null,filter='picks',query='';
+function makePage(){
+ if(page)return page;
+ page=document.createElement('section');
+ page.className='cleanui-page';page.id='cleanui-trending-page';page.hidden=true;
+ page.setAttribute('role','dialog');page.setAttribute('aria-modal','true');
+ page.setAttribute('aria-label','Trending prompts');
+ page.innerHTML='<div class="cleanui-page-head"><div class="cleanui-page-head-in">'+
+  '<button type="button" class="cleanui-back" data-trend-back>← Back</button>'+
+  '<div><h2>Trending prompts</h2><p>Curated prompts, fresh picks every day.</p></div>'+
+  '<img class="cleanui-page-logo" src="/luna-hero-logo.png" alt="">'+
+  '</div></div><div class="cleanui-page-body"></div>';
+ document.body.appendChild(page);
+ page.querySelector('[data-trend-back]').addEventListener('click',function(){closePage(true)});
+ return page;
+}
+function openPage(push){
+ makePage();
+ document.querySelectorAll('.cleanui-page').forEach(function(p){p.hidden=p!==page});
+ current=true;lastFocus=document.activeElement;
+ document.body.classList.add('cleanui-page-open');
+ document.body.classList.remove('sidebar-open');
+ page.scrollTop=0;
+ paint();
+ if(push!==false){try{history.pushState({trending:1},'','#trending')}catch(e){}}
+ var back=page.querySelector('[data-trend-back]');if(back)back.focus();
+}
+function closePage(viaBack){
+ if(!current)return;
+ if(viaBack&&location.hash==='#trending'){try{history.back();return}catch(e){}}
+ if(page)page.hidden=true;
+ current=false;document.body.classList.remove('cleanui-page-open');
+ if(location.hash==='#trending'){
+  try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}
+ if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function visiblePrompts(){
+ var picks=picksFor(),pickIds=picks.map(function(p){return p.id});
+ var saved=loadSaved();
+ var list;
+ if(filter==='picks')list=picks;
+ else if(filter==='saved')list=saved.map(byId).filter(Boolean);
+ else if(filter==='all')list=PROMPTS.slice();
+ else list=PROMPTS.filter(function(p){return p.cat===filter});
+ if(query){
+  var q=query.toLowerCase();
+  list=list.filter(function(p){
+   return (p.title+' '+p.text+' '+p.cat).toLowerCase().indexOf(q)>=0});
+ }
+ return {list:list,pickIds:pickIds,savedCount:saved.length};
+}
+function paint(){
+ if(!page)return;
+ var scroll=page.scrollTop;
+ var v=visiblePrompts();
+ var chips=[{k:'picks',label:"Today's picks",n:6},
+            {k:'all',label:'All',n:PROMPTS.length},
+            {k:'saved',label:'Saved',n:v.savedCount}]
+  .concat(CATS.map(function(c){return{k:c,label:c,
+   n:PROMPTS.filter(function(p){return p.cat===c}).length}}));
+ var html='<div class="trend-hero"><h3>Trending <em>prompts</em></h3>'+
+  '<p>Hand-picked prompts worth trying, with fresh picks every day. '+
+  'Tap Use and Luna takes it from there — prompts with [brackets] '+
+  'let you fill in your bit first.</p></div>'+
+  '<input class="trend-search" id="trendSearch" type="search" '+
+  'placeholder="Search prompts…" aria-label="Search prompts" value="'+escT(query)+'">'+
+  '<div class="trend-chips" role="group" aria-label="Prompt categories">'+
+  chips.map(function(c){
+   return '<button type="button" class="trend-chip" data-trend-filter="'+escT(c.k)+
+    '" aria-pressed="'+(filter===c.k?'true':'false')+'">'+escT(c.label)+
+    '<small>'+c.n+'</small></button>'}).join('')+'</div>';
+ if(!v.list.length){
+  html+='<div class="trend-empty">'+
+   (filter==='saved'&&!query
+     ?'No saved prompts yet. Tap Save on any prompt and it will wait for you here.'
+     :'Nothing matches that search. Try a shorter word.')+'</div>';
+ }else{
+  html+='<div class="trend-grid">'+v.list.map(function(p){
+   var saved=isSaved(p.id),pick=v.pickIds.indexOf(p.id)>=0;
+   return '<article class="trend-card'+(pick?' pick':'')+'">'+
+    '<small>'+escT(p.cat)+(pick&&filter!=='picks'?' · Today\'s pick':'')+'</small>'+
+    '<h4>'+escT(p.title)+'</h4><p>'+escT(p.text)+'</p>'+
+    '<div class="trend-actions">'+
+    '<button type="button" class="trend-btn primary" data-trend-use="'+p.id+'">Use prompt</button>'+
+    '<button type="button" class="trend-btn" data-trend-save="'+p.id+
+     '" aria-pressed="'+(saved?'true':'false')+'">'+(saved?'Saved':'Save')+'</button>'+
+    '<button type="button" class="trend-btn" data-trend-share="'+p.id+'">Share</button>'+
+    '</div></article>'}).join('')+'</div>';
+ }
+ html+='<p class="trend-note">Curated by Luna and rotated by the date — '+
+  'same picks for everyone today, new ones tomorrow. No fake counts, '+
+  'no bought rankings. Saved prompts stay on this device.</p>';
+ var body=page.querySelector('.cleanui-page-body');
+ body.innerHTML=html;
+ page.scrollTop=scroll;
+ var search=$('trendSearch');
+ if(search){
+  search.addEventListener('input',function(){
+   query=search.value.trim();
+   var pos=search.selectionStart;
+   paint();
+   var s2=$('trendSearch');
+   if(s2){s2.focus();try{s2.setSelectionRange(pos,pos)}catch(e){}}
+  });
+ }
+ body.querySelectorAll('[data-trend-filter]').forEach(function(b){
+  b.addEventListener('click',function(){
+   filter=b.getAttribute('data-trend-filter');paint();
+  });
+ });
+ body.querySelectorAll('[data-trend-use]').forEach(function(b){
+  b.addEventListener('click',function(){usePrompt(byId(b.getAttribute('data-trend-use')))});
+ });
+ body.querySelectorAll('[data-trend-save]').forEach(function(b){
+  b.addEventListener('click',function(){
+   var now=toggleSaved(b.getAttribute('data-trend-save'));
+   toastT(now?'Prompt saved. Find it under Saved.':'Removed from Saved.');
+   paint();
+  });
+ });
+ body.querySelectorAll('[data-trend-share]').forEach(function(b){
+  b.addEventListener('click',function(){sharePrompt(byId(b.getAttribute('data-trend-share')))});
+ });
+}
+
+/* ---------- Entry points ---------- */
+var ICON='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" '+
+ 'stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+
+ '<path d="M4 17l5-5 4 4 7-8"/><path d="M15 8h5v5"/></svg>';
+function buildSidebarBtn(){
+ if($('cleanuiTrendingBtn'))return true;
+ var main=$('luna2SecBody-main');
+ if(!main)return false;
+ var b=document.createElement('button');
+ b.type='button';b.className='cleanui-nav-btn';b.id='cleanuiTrendingBtn';
+ b.setAttribute('aria-haspopup','dialog');
+ b.innerHTML=ICON+'<span>Trending</span><span class="cleanui-chev" aria-hidden="true">›</span>';
+ b.addEventListener('click',function(){openPage()});
+ main.appendChild(b);
+ return true;
+}
+function buildFeatureCard(){
+ if($('trendingBtn'))return true;
+ var anchor=$('inviteBtn')||$('viralCouncilBtn');
+ if(!anchor||!anchor.parentNode)return false;
+ var b=document.createElement('button');
+ b.type='button';b.className='side-btn';b.id='trendingBtn';
+ b.innerHTML='<span class="polish-tool-ic"><svg viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '+
+  'stroke-linejoin="round" aria-hidden="true"><path d="M4 17l5-5 4 4 7-8"/>'+
+  '<path d="M15 8h5v5"/></svg></span>'+
+  '<span class="btn-label">Trending prompts</span>'+
+  '<span class="btn-meta">Fresh curated picks every day</span>';
+ b.addEventListener('click',function(){setTimeout(function(){openPage()},60)});
+ anchor.parentNode.insertBefore(b,anchor.nextSibling);
+ return true;
+}
+function paintTodayCard(){
+ var strip=$('wrapToday');
+ if(!strip||$('trendTodayCard'))return;
+ var pick=picksFor()[0];
+ var b=document.createElement('button');
+ b.type='button';b.id='trendTodayCard';
+ b.innerHTML='<small>Trending prompts</small><b></b>'+
+  '<span>Fresh picks today — tap to use</span>';
+ b.querySelector('b').textContent=pick.title;
+ b.addEventListener('click',function(){openPage()});
+ strip.appendChild(b);
+}
+function build(){
+ makePage();
+ var a=buildSidebarBtn(),c=buildFeatureCard();
+ paintTodayCard();
+ return a&&c;
+}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'&&current)closePage(true)});
+window.addEventListener('popstate',function(){
+ if(location.hash==='#trending')openPage(false);
+ else if(current)closePage(false);
+});
+if(location.hash==='#trending')openPage(false);
+var tries=0;
+var iv=setInterval(function(){
+ tries++;var done=false;
+ try{done=build()}catch(e){done=true}
+ if(done||tries>80)clearInterval(iv);
+},150);
+setInterval(paintTodayCard,900);
+try{window.__lunaTrendingTest={PROMPTS:PROMPTS,CATS:CATS,picksFor:picksFor,
+ dayNumber:dayNumber,seededShuffle:seededShuffle,hasPlaceholder:hasPlaceholder,
+ loadSaved:loadSaved,toggleSaved:toggleSaved,isSaved:isSaved,
+ openPage:openPage,closePage:closePage}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
