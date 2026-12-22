@@ -29,6 +29,13 @@
 <meta name="twitter:title" content="Luna — Honest, not polite.">
 <meta name="twitter:description" content="Try Luna ✨ the AI that knows when you're lying.">
 <meta name="twitter:image" content="https://askluna.vercel.app/og-luna-hero.jpg?v=1">
+<meta name="robots" content="index,follow,max-image-preview:large">
+<meta property="og:locale" content="en_GB">
+<link rel="alternate" hreflang="en" href="https://askluna.vercel.app/">
+<link rel="alternate" hreflang="x-default" href="https://askluna.vercel.app/">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Luna","alternateName":"Ask Luna","url":"https://askluna.vercel.app/","applicationCategory":"ChatApplication","operatingSystem":"Web","browserRequirements":"Requires JavaScript","description":"Try Luna, the AI that knows when you're lying. Honest, not polite — Luna and Ezra chat, study and work tools, debate arena, voice and memory.","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Honest chat with Luna and Ezra","Battle Arena debates","Study and work tools","Flashcards","Deep research with sources","Voice conversation","Image generation and understanding","Documents, PDF and file analysis"]}
+</script>
 <script>
 (function(){try{var t=localStorage.getItem('vex-theme');
 /* Black appearance: migrate everyone to true-black dark once; light stays a Settings choice after. */
@@ -6914,7 +6921,9 @@ function renderChatList(){
     if(String(c.title||'').toLowerCase().includes(q)) return true;
     return (c.messages||[]).some(m=>String(m.text||'').toLowerCase().includes(q));
   }) : projectFiltered;
-  const visible=(showAllChats || q) ? filtered : filtered.slice(0,CHAT_PREVIEW_COUNT);
+  filtered.sort((a,b)=>(b.pinned?1:0)-(a.pinned?1:0));
+  const pinnedCount=filtered.filter(c=>c.pinned).length;
+  const visible=(showAllChats || q) ? filtered : filtered.slice(0,Math.max(CHAT_PREVIEW_COUNT,pinnedCount));
   const count=document.getElementById('chatCount');
   if(count) count.textContent=q ? filtered.length+' found' : chats.length+' chat'+(chats.length===1?'':'s');
   const toggle=document.getElementById('showAllChats');
@@ -6929,20 +6938,26 @@ function renderChatList(){
     list.appendChild(empty); return;
   }
   for(const c of visible){
-    const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'');
+    const row=document.createElement('div'); row.className='chat-item'+(c.id===activeId?' active':'')+(c.pinned?' is-pinned':'');
     row.setAttribute('role','button'); row.tabIndex=0; row.setAttribute('aria-label','Open chat '+(c.title||'New chat'));
     const main=document.createElement('span'); main.className='chat-main';
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
     const date=document.createElement('span'); date.className='chat-date';
     const last=(c.messages||[]).filter(m=>m&&m.text).slice(-1)[0];
-    date.textContent=(c.project?c.project+' · ':'')+chatDateLabel(c.updated);
+    date.textContent=(c.pinned?'Pinned · ':'')+(c.project?c.project+' · ':'')+chatDateLabel(c.updated);
     main.append(title);
     const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat'; del.setAttribute('aria-label','Delete chat '+(c.title||'New chat'));
     const open=()=>{ try{ cancelIdleFollowup(); }catch(e){} activeId=c.id; history=active().messages; save(); location.reload(); };
     row.addEventListener('click',open);
     row.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); open(); }});
     del.addEventListener('click',e=>{ e.stopPropagation(); deleteChat(c.id); });
-    row.append(main,date,del); list.appendChild(row);
+    const pin=document.createElement('button'); pin.className='pin-btn'+(c.pinned?' pinned':'');
+    pin.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6l-1 6 3 3H7l3-3-1-6Z"/><path d="M12 13v7"/></svg>';
+    pin.title=c.pinned?'Unpin chat':'Pin chat';
+    pin.setAttribute('aria-label',(c.pinned?'Unpin chat ':'Pin chat ')+(c.title||'New chat'));
+    pin.setAttribute('aria-pressed',c.pinned?'true':'false');
+    pin.addEventListener('click',e=>{ e.stopPropagation(); c.pinned=!c.pinned; save(); renderChatList(); });
+    row.append(main,date,pin,del); list.appendChild(row);
   }
 }
 (function initChatSearch(){
@@ -14327,6 +14342,397 @@ html[data-theme] #sidebar input[type="range"]{touch-action:pan-x}
     height:100vh;height:100dvh;max-height:100vh;max-height:100dvh}
 }
 </style>
+
+<!-- Luna gaps: pinned chats (renderChatList patch in index), folders/projects
+     panel on the existing project data, saved custom assistants (applied via
+     the existing custom-personality path, 240-char server cap), SEO head tags.
+     No fake community/monetisation. Fail-safe append. -->
+<style id="luna-gaps-css">
+/* Pinned chats */
+html[data-theme] .chat-item .pin-btn{flex:none;display:grid;place-items:center;
+ width:26px;height:26px;padding:0;border:0;border-radius:7px;background:none;
+ color:var(--mut);cursor:pointer;opacity:.55;transition:opacity .15s,background .15s,color .15s}
+html[data-theme] .chat-item .pin-btn .ui-icon{width:14px;height:14px}
+html[data-theme] .chat-item:hover .pin-btn{opacity:1}
+html[data-theme] .chat-item .pin-btn:hover{background:var(--hover)}
+html[data-theme] .chat-item .pin-btn.pinned{opacity:1;color:#a78bfa}
+html[data-theme] .chat-item .pin-btn.pinned .ui-icon{fill:#a78bfa}
+html[data-theme="light"] .chat-item .pin-btn.pinned{color:#7c3aed}
+html[data-theme="light"] .chat-item .pin-btn.pinned .ui-icon{fill:#7c3aed}
+html[data-theme] .chat-item.is-pinned{box-shadow:inset 2px 0 0 #8b5cf6}
+/* Folders panel (Library) */
+#gapsFolders{margin:2px 0 12px;padding:10px;border:1px solid var(--line);
+ border-radius:14px;background:var(--pro-card,#111)}
+#sidebar.luna2-library-closed #gapsFolders{display:none!important}
+body.luna-first-run #gapsFolders{display:none!important}
+.gaps-fold-head{display:flex;align-items:center;justify-content:space-between;
+ gap:8px;margin:0 0 8px}
+.gaps-fold-head b{font-size:12px;font-weight:700;letter-spacing:.1em;
+ text-transform:uppercase;color:var(--mut)}
+.gaps-chips{display:flex;flex-wrap:wrap;gap:6px}
+.gaps-chip{display:inline-flex;align-items:center;gap:5px;border:1px solid var(--line);
+ background:transparent;color:var(--ink);border-radius:999px;padding:6px 10px;
+ font:inherit;font-size:12.5px;cursor:pointer;max-width:100%}
+.gaps-chip span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gaps-chip small{color:var(--mut);font-size:11px}
+.gaps-chip[aria-pressed="true"]{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.gaps-chip[aria-pressed="true"] small{color:#e9d5ff}
+.gaps-chip .gaps-x{border:0;background:none;color:inherit;cursor:pointer;
+ padding:0 0 0 2px;font-size:13px;line-height:1;opacity:.7}
+.gaps-chip .gaps-x:hover{opacity:1}
+.gaps-fold-row{display:flex;gap:6px;margin-top:8px}
+.gaps-fold-row input,.gaps-fold-row select{flex:1;min-width:0;border:1px solid var(--line);
+ border-radius:10px;background:transparent;color:var(--ink);font:inherit;
+ font-size:13px;padding:8px 10px}
+.gaps-fold-row select option{background:#111;color:#f5f5f5}
+html[data-theme="light"] .gaps-fold-row select option{background:#fff;color:#111}
+.gaps-btn{flex:none;border:1px solid var(--line);background:transparent;
+ color:var(--ink);border-radius:10px;padding:8px 12px;font:inherit;
+ font-size:13px;font-weight:600;cursor:pointer}
+.gaps-btn:hover{border-color:#8b5cf6}
+.gaps-btn.primary{background:#7c3aed;border-color:#7c3aed;color:#fff}
+.gaps-note{color:var(--mut);font-size:11.5px;line-height:1.45;margin:8px 0 0}
+/* Custom assistants page */
+#gapsAssistants{position:fixed;inset:0;z-index:340;overflow-y:auto;
+ background:#000;color:#f5f3ff;padding:20px 16px 48px}
+#gapsAssistants[hidden]{display:none}
+html[data-theme="light"] #gapsAssistants{background:#fff;color:#111}
+.gaps-page-in{max-width:720px;margin:0 auto}
+.gaps-page-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:6px}
+.gaps-page-head h2{font-size:26px;letter-spacing:-.02em;margin:0}
+.gaps-page-head p{color:var(--mut);font-size:14px;line-height:1.5;margin:4px 0 0}
+.gaps-back{flex:none;border:1px solid var(--line);background:transparent;
+ color:inherit;border-radius:999px;padding:8px 14px;font:inherit;font-size:13.5px;cursor:pointer}
+.gaps-card{border:1px solid var(--line);border-radius:16px;padding:14px;
+ margin:12px 0;background:var(--pro-card,#111)}
+html[data-theme="light"] .gaps-card{background:#fafafa}
+.gaps-card h3{margin:0 0 4px;font-size:16px}
+.gaps-card p{margin:0;color:var(--mut);font-size:13.5px;line-height:1.55;
+ white-space:pre-wrap;word-break:break-word}
+.gaps-card .gaps-meta{font-size:11.5px;text-transform:uppercase;
+ letter-spacing:.08em;margin-bottom:6px}
+.gaps-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.gaps-form label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+.gaps-form input[type="text"],.gaps-form textarea,.gaps-form select{
+ width:100%;box-sizing:border-box;border:1px solid var(--line);border-radius:12px;
+ background:transparent;color:inherit;font:inherit;font-size:14.5px;padding:11px 12px}
+.gaps-form select option{background:#111;color:#f5f5f5}
+html[data-theme="light"] .gaps-form select option{background:#fff;color:#111}
+.gaps-count{color:var(--mut);font-size:12px;text-align:right;margin-top:4px}
+.gaps-empty{border:1px dashed var(--line);border-radius:16px;padding:18px;
+ color:var(--mut);font-size:14px;line-height:1.55;margin:12px 0}
+@media (prefers-reduced-motion:reduce){.chat-item .pin-btn{transition:none}}
+</style>
+<script id="luna-gaps-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function escG(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){
+ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function character(){try{return vexCharacter||'luna'}catch(e){return 'luna'}}
+function toastG(msg){try{if(typeof toast==='function'){toast(msg);return}}catch(e){}}
+
+/* ---------- Folders / projects (existing c.project data) ---------- */
+function folderNames(){
+ var names=[];
+ try{names=projectNames()}catch(e){}
+ try{(chats||[]).forEach(function(c){if(c&&c.project)names.push(c.project)})}catch(e){}
+ return Array.from(new Set(names.filter(Boolean))).slice(0,30);
+}
+function folderCount(name){
+ try{return (chats||[]).filter(function(c){
+  return name==='__none'?!c.project:c.project===name}).length}catch(e){return 0}
+}
+function currentFilter(){try{return activeProjectFilter||''}catch(e){return ''}}
+function setFilter(name){
+ try{activeProjectFilter=name}catch(e){}
+ try{localStorage.setItem(workspaceKey('projectFilter'),name)}catch(e){}
+ try{save()}catch(e){}
+ try{renderChatList()}catch(e){}
+ try{paintProjects()}catch(e){}
+ paintFolders();
+}
+function paintFolders(){
+ var panel=$('gapsFolders');if(!panel)return;
+ var cur=currentFilter();
+ var names=folderNames();
+ var chips=[{v:'',label:'All chats'},{v:'__none',label:'No folder'}]
+  .concat(names.map(function(n){return{v:n,label:n}}));
+ var html='<div class="gaps-fold-head"><b>Folders</b></div><div class="gaps-chips">';
+ chips.forEach(function(ch){
+  html+='<button type="button" class="gaps-chip" data-gaps-filter="'+escG(ch.v)+
+   '" aria-pressed="'+(cur===ch.v?'true':'false')+'"><span>'+escG(ch.label)+
+   '</span><small>'+(ch.v===''?folderCount('__all')||totalChats():folderCount(ch.v))+'</small>'+
+   (ch.v&&ch.v!=='__none'
+     ?'<span class="gaps-x" role="button" tabindex="0" data-gaps-del="'+escG(ch.v)+
+      '" aria-label="Delete folder '+escG(ch.label)+'">×</span>':'')+'</button>';
+ });
+ html+='</div>';
+ var curChat=null;try{curChat=active()}catch(e){}
+ html+='<div class="gaps-fold-row"><select id="gapsMoveSelect" '+
+  'aria-label="Move current chat to folder">'+
+  '<option value="">Current chat: '+(curChat&&curChat.project?escG(curChat.project):'No folder')+' — move to…</option>'+
+  '<option value="__none">No folder</option>'+
+  names.map(function(n){return '<option value="'+escG(n)+'">'+escG(n)+'</option>'}).join('')+
+  '</select></div>';
+ html+='<div class="gaps-fold-row"><input id="gapsFolderName" type="text" '+
+  'maxlength="40" placeholder="New folder name" aria-label="New folder name">'+
+  '<button type="button" class="gaps-btn" id="gapsFolderCreate">Create</button></div>';
+ html+='<p class="gaps-note">Create moves the current chat into the new folder. '+
+  'Folders are per assistant (Luna / Ezra / Group stay separate).</p>';
+ panel.innerHTML=html;
+ panel.querySelectorAll('[data-gaps-filter]').forEach(function(b){
+  b.addEventListener('click',function(e){
+   if(e.target.closest&&e.target.closest('[data-gaps-del]'))return;
+   setFilter(b.getAttribute('data-gaps-filter'));
+  });
+ });
+ panel.querySelectorAll('[data-gaps-del]').forEach(function(x){
+  function del(e){
+   e.stopPropagation();e.preventDefault();
+   var name=x.getAttribute('data-gaps-del');
+   if(!confirm('Delete folder "'+name+'"? Chats stay, they just leave the folder.'))return;
+   try{saveProjectNames(projectNames().filter(function(n){return n!==name}))}catch(err){}
+   try{(chats||[]).forEach(function(c){if(c.project===name)delete c.project})}catch(err){}
+   if(currentFilter()===name){setFilter('');return}
+   try{save();renderChatList();paintProjects()}catch(err){}
+   paintFolders();
+  }
+  x.addEventListener('click',del);
+  x.addEventListener('keydown',function(e){if(e.key==='Enter'||e.key===' ')del(e)});
+ });
+ var move=$('gapsMoveSelect');
+ if(move)move.addEventListener('change',function(){
+  var v=move.value;if(!v)return;
+  try{var c=active();if(c){if(v==='__none')delete c.project;else c.project=v}}catch(e){}
+  try{save();renderChatList();paintProjects()}catch(e){}
+  paintFolders();
+  toastG(v==='__none'?'Chat moved out of its folder':'Chat moved to '+v);
+ });
+ var create=$('gapsFolderCreate'),nameBox=$('gapsFolderName');
+ function doCreate(){
+  var name=(nameBox.value||'').trim().slice(0,40);if(!name)return;
+  try{saveProjectNames([].concat(projectNames(),[name]))}catch(e){}
+  try{var c=active();if(c)c.project=name}catch(e){}
+  setFilter(name);
+  toastG('Folder "'+name+'" created');
+ }
+ if(create)create.addEventListener('click',doCreate);
+ if(nameBox)nameBox.addEventListener('keydown',function(e){
+  if(e.key==='Enter'){e.preventDefault();doCreate()}});
+}
+function totalChats(){try{return (chats||[]).length}catch(e){return 0}}
+function buildFolders(){
+ if($('gapsFolders'))return true;
+ var list=$('chatList');if(!list||!list.parentNode)return false;
+ var panel=document.createElement('div');
+ panel.id='gapsFolders';panel.setAttribute('aria-label','Chat folders');
+ list.parentNode.insertBefore(panel,list.nextSibling);
+ paintFolders();
+ /* Repaint counts/current-chat after chat list changes (debounced). */
+ var t=null;
+ if(window.MutationObserver){
+  new MutationObserver(function(){
+   clearTimeout(t);t=setTimeout(paintFolders,250);
+  }).observe(list,{childList:true});
+ }
+ return true;
+}
+
+/* ---------- Custom assistants (saved, applied via custom personality) ---------- */
+var ASSIST_KEY='luna-custom-assistants-v1';
+var ACTIVE_KEY='luna-custom-assistant-active';
+function loadAssistants(){
+ try{var v=JSON.parse(lsGet(ASSIST_KEY)||'[]');
+  return Array.isArray(v)?v.filter(function(a){return a&&a.name&&a.instructions}).slice(0,20):[]}
+ catch(e){return[]}
+}
+function saveAssistants(list){lsSet(ASSIST_KEY,JSON.stringify(list.slice(0,20)))}
+function applyAssistant(a){
+ var instr=String(a.instructions||'').trim().slice(0,240);
+ var c=character();
+ lsSet('luna-personality','custom');
+ lsSet('luna-personality-custom',instr);
+ lsSet('luna-personality-'+c,'custom');
+ lsSet('luna-personality-custom-'+c,instr);
+ lsSet(ACTIVE_KEY,a.id);
+ try{vexPersona='custom'}catch(e){}
+ var box=$('viralPersCustom');if(box)box.value=instr;
+ document.querySelectorAll('[data-pers]').forEach(function(b){
+  b.setAttribute('aria-pressed',b.getAttribute('data-pers')==='custom'?'true':'false')});
+}
+function clearAssistant(){
+ lsSet(ACTIVE_KEY,'');
+ var c=character();
+ lsSet('luna-personality','chill');
+ lsSet('luna-personality-'+c,'chill');
+ try{vexPersona='chill'}catch(e){}
+ document.querySelectorAll('[data-pers]').forEach(function(b){
+  b.setAttribute('aria-pressed',b.getAttribute('data-pers')==='chill'?'true':'false')});
+}
+var editingId=null;
+function paintAssistants(){
+ var page=$('gapsAssistants');if(!page)return;
+ var list=loadAssistants();
+ var activeId=lsGet(ACTIVE_KEY)||'';
+ var editing=list.filter(function(a){return a.id===editingId})[0]||null;
+ var html='<div class="gaps-page-in"><div class="gaps-page-head">'+
+  '<button type="button" class="gaps-back" id="gapsAssistBack">← Back</button>'+
+  '<div><h2>Custom assistants</h2><p>Save your own Luna or Ezra style and '+
+  'switch in one tap. Honesty, homework and safety rules always stay on top.</p></div></div>';
+ if(!list.length){
+  html+='<div class="gaps-empty">No custom assistants yet. Make one below — '+
+   'for example a strict study coach, a business mentor, or a storyteller.</div>';
+ }
+ list.forEach(function(a){
+  var isActive=a.id===activeId;
+  html+='<article class="gaps-card"><div class="gaps-meta">'+
+   (isActive?'Active now · ':'')+'Saved on this device</div>'+
+   '<h3>'+escG(a.name)+'</h3><p>'+escG(a.instructions)+'</p>'+
+   '<div class="gaps-actions">'+
+   (isActive
+     ?'<button type="button" class="gaps-btn" data-gaps-off="1">Turn off</button>'
+     :'<button type="button" class="gaps-btn primary" data-gaps-use="'+escG(a.id)+'">Use assistant</button>')+
+   '<button type="button" class="gaps-btn" data-gaps-edit="'+escG(a.id)+'">Edit</button>'+
+   '<button type="button" class="gaps-btn" data-gaps-del-a="'+escG(a.id)+'">Delete</button>'+
+   '</div></article>';
+ });
+ html+='<form class="gaps-form" id="gapsAssistForm"><h3 style="margin:22px 0 0">'+
+  (editing?'Edit assistant':'New assistant')+'</h3>'+
+  '<label for="gapsAssistName">Name</label>'+
+  '<input type="text" id="gapsAssistName" maxlength="40" placeholder="e.g. Study Coach" value="'+
+   escG(editing?editing.name:'')+'">'+
+  '<label for="gapsAssistInstr">How should they act?</label>'+
+  '<textarea id="gapsAssistInstr" rows="4" maxlength="240" '+
+  'placeholder="e.g. Strict but kind study coach. Short answers, quiz me after explaining, no small talk.">'+
+   escG(editing?editing.instructions:'')+'</textarea>'+
+  '<div class="gaps-count"><span id="gapsAssistCount">0</span>/240 — the server cap, kept honest</div>'+
+  '<div class="gaps-actions"><button type="submit" class="gaps-btn primary">'+
+   (editing?'Save changes':'Save assistant')+'</button>'+
+  (editing?'<button type="button" class="gaps-btn" id="gapsAssistCancel">Cancel edit</button>':'')+
+  '</div></form></div>';
+ page.innerHTML=html;
+ $('gapsAssistBack').addEventListener('click',closeAssistants);
+ var instr=$('gapsAssistInstr'),count=$('gapsAssistCount');
+ function paintCount(){count.textContent=String(instr.value.length)}
+ instr.addEventListener('input',paintCount);paintCount();
+ page.querySelectorAll('[data-gaps-use]').forEach(function(b){
+  b.addEventListener('click',function(){
+   var a=loadAssistants().filter(function(x){
+    return x.id===b.getAttribute('data-gaps-use')})[0];
+   if(!a)return;
+   applyAssistant(a);
+   closeAssistants();
+   toastG(a.name+' is on — say something');
+   var input=$('input');if(input)input.focus();
+  });
+ });
+ page.querySelectorAll('[data-gaps-off]').forEach(function(b){
+  b.addEventListener('click',function(){clearAssistant();paintAssistants();
+   toastG('Back to default personality')});
+ });
+ page.querySelectorAll('[data-gaps-edit]').forEach(function(b){
+  b.addEventListener('click',function(){
+   editingId=b.getAttribute('data-gaps-edit');paintAssistants();
+   var n=$('gapsAssistName');if(n)n.focus();
+  });
+ });
+ page.querySelectorAll('[data-gaps-del-a]').forEach(function(b){
+  b.addEventListener('click',function(){
+   var id=b.getAttribute('data-gaps-del-a');
+   var a=loadAssistants().filter(function(x){return x.id===id})[0];
+   if(!confirm('Delete assistant "'+(a?a.name:'')+'"?'))return;
+   saveAssistants(loadAssistants().filter(function(x){return x.id!==id}));
+   if(lsGet(ACTIVE_KEY)===id)clearAssistant();
+   if(editingId===id)editingId=null;
+   paintAssistants();
+  });
+ });
+ var cancel=$('gapsAssistCancel');
+ if(cancel)cancel.addEventListener('click',function(){editingId=null;paintAssistants()});
+ $('gapsAssistForm').addEventListener('submit',function(e){
+  e.preventDefault();
+  var name=$('gapsAssistName').value.trim().slice(0,40);
+  var instructions=instr.value.trim().slice(0,240);
+  if(!name||!instructions){toastG('Give it a name and a style first');return}
+  var list2=loadAssistants();
+  if(editingId){
+   list2=list2.map(function(a){return a.id===editingId
+    ?{id:a.id,name:name,instructions:instructions}:a});
+   var wasActive=lsGet(ACTIVE_KEY)===editingId;
+   saveAssistants(list2);
+   if(wasActive)applyAssistant({id:editingId,name:name,instructions:instructions});
+   editingId=null;
+  }else{
+   if(list2.length>=20){toastG('20 assistants max — delete one first');return}
+   list2.push({id:'a'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),
+    name:name,instructions:instructions});
+   saveAssistants(list2);
+  }
+  paintAssistants();
+  toastG('Assistant saved');
+ });
+}
+function openAssistants(){
+ var page=$('gapsAssistants');
+ if(!page){
+  page=document.createElement('section');
+  page.id='gapsAssistants';page.setAttribute('role','dialog');
+  page.setAttribute('aria-modal','true');
+  page.setAttribute('aria-label','Custom assistants');
+  document.body.appendChild(page);
+ }
+ editingId=null;
+ paintAssistants();
+ page.hidden=false;page.scrollTop=0;
+ document.body.classList.remove('sidebar-open');
+ var back=$('gapsAssistBack');if(back)back.focus();
+}
+function closeAssistants(){
+ var page=$('gapsAssistants');if(page)page.hidden=true;
+}
+document.addEventListener('keydown',function(e){
+ if(e.key==='Escape'){var p=$('gapsAssistants');if(p&&!p.hidden)closeAssistants()}
+});
+function buildAssistantsCard(){
+ if($('gapsAssistantsBtn'))return true;
+ var grid=document.querySelector(
+  '#cleanui-features-page .clean-accordion[data-clean-section="tools"] .clean-body');
+ if(!grid)return false;
+ var card=document.createElement('button');
+ card.type='button';card.className='side-btn';card.id='gapsAssistantsBtn';
+ card.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" '+
+  'stroke="currentColor" stroke-width="1.8" stroke-linecap="round" '+
+  'stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/>'+
+  '<path d="M4 21c0-4 3.6-6 8-6s8 2 8 6"/></svg>'+
+  '<span class="btn-label">Custom assistants</span>'+
+  '<span class="btn-meta">Save your own Luna / Ezra style</span>';
+ card.addEventListener('click',function(){setTimeout(openAssistants,60)});
+ var label=null;
+ grid.querySelectorAll('.clean-sublabel').forEach(function(l){
+  if(/Viral/.test(l.textContent))label=l});
+ if(label&&label.nextSibling)grid.insertBefore(card,label.nextSibling);
+ else grid.insertBefore(card,grid.firstChild);
+ return true;
+}
+
+/* ---------- build loop ---------- */
+var tries=0;
+var iv=setInterval(function(){
+ tries++;
+ var a=false,b=false;
+ try{a=buildFolders()}catch(e){a=true}
+ try{b=buildAssistantsCard()}catch(e){b=true}
+ if((a&&b)||tries>80)clearInterval(iv);
+},200);
+try{window.__lunaGapsTest={folderNames:folderNames,folderCount:folderCount,
+ loadAssistants:loadAssistants,applyAssistant:applyAssistant,
+ clearAssistant:clearAssistant,openAssistants:openAssistants,
+ paintFolders:paintFolders}}catch(e){}
+})();
+</script>
 
 </body>
 </html>
