@@ -15377,5 +15377,319 @@ try{window.__lunaJsonfixTest={clean:clean,cleanRecord:cleanRecord}}catch(e){}
 })();
 </script>
 
+<style id="luna-onboard-css">
+/* Luna interactive onboarding: 3 steps (Luna / Ezra / Group),
+   first visit only, Skip always available. True-black, violet/pink
+   for Luna, blue for Ezra, both for Group. Fail-safe append: if
+   anything here errors, the normal chooser + hero still work. */
+.lob-overlay{position:fixed;inset:0;z-index:210;display:grid;place-items:center;
+ padding:16px;background:rgba(0,0,0,.88);overflow-y:auto}
+html[data-theme="light"] .lob-overlay{background:rgba(0,0,0,.45)}
+.lob-overlay[hidden]{display:none!important}
+.lob-card{width:100%;max-width:520px;background:var(--bg,#000);color:var(--ink,#fff);
+ border:1px solid var(--line,#262626);border-radius:24px;padding:26px 24px 22px;
+ box-shadow:0 30px 80px rgba(0,0,0,.55);animation:lobUp .45s cubic-bezier(.22,.8,.3,1) both}
+@keyframes lobUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+.lob-top{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.lob-eyebrow{font-size:11px;font-weight:700;letter-spacing:.16em;
+ text-transform:uppercase;color:var(--mut,#999);margin:0}
+.lob-skip{border:0;background:none;color:var(--mut,#999);font:inherit;font-size:14px;
+ font-weight:600;cursor:pointer;padding:8px 4px}
+.lob-skip:hover{color:var(--ink,#fff)}
+.lob-dots{display:flex;gap:7px;margin:16px 0 22px}
+.lob-dot{height:5px;flex:1;border-radius:99px;background:var(--line,#262626);
+ transition:background .25s}
+.lob-dot.on{background:linear-gradient(90deg,#8b5cf6,#ec4899)}
+.lob-dot.done{background:#8b5cf6}
+.lob-avatars{display:flex;justify-content:center;margin:0 0 18px}
+.lob-avatars img{width:104px;height:104px;border-radius:50%;object-fit:cover;
+ border:2px solid var(--line,#262626)}
+.lob-avatars img.lob-luna{border-color:#ec4899;box-shadow:0 14px 40px rgba(219,39,119,.35)}
+.lob-avatars img.lob-ezra{border-color:#60a5fa;box-shadow:0 14px 40px rgba(37,99,235,.35)}
+.lob-avatars.duo img{width:88px;height:88px}
+.lob-avatars.duo img+img{margin-left:-22px}
+.lob-card h2{font-size:clamp(28px,7vw,36px);line-height:1.08;letter-spacing:-.03em;
+ margin:0 0 8px;text-align:center}
+.lob-card h2 em{font-style:normal;background:linear-gradient(90deg,#8b5cf6,#ec4899);
+ -webkit-background-clip:text;background-clip:text;color:transparent}
+.lob-card h2 em.blue{background:linear-gradient(90deg,#60a5fa,#8b5cf6);
+ -webkit-background-clip:text;background-clip:text}
+.lob-role{text-align:center;color:var(--mut,#999);font-size:13px;font-weight:700;
+ letter-spacing:.12em;text-transform:uppercase;margin:0 0 14px}
+.lob-sub{text-align:center;color:var(--mut,#999);font-size:15.5px;line-height:1.6;
+ margin:0 auto 20px;max-width:430px}
+.lob-demo{border:1px solid var(--line,#262626);border-radius:18px;
+ background:var(--pro-card,#111);padding:16px;margin:0 0 20px;text-align:left}
+.lob-demo p{margin:0;font-size:14.5px;line-height:1.55;color:var(--ink,#fff)}
+.lob-demo .lob-you{color:var(--mut,#999);margin-bottom:10px}
+.lob-badge{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.1em;
+ text-transform:uppercase;color:#f0abfc;margin-bottom:6px}
+.lob-badge.blue{color:#93c5fd}
+.lob-try{width:100%;border:1px dashed var(--line,#262626);background:none;
+ color:var(--ink,#fff);font:inherit;font-size:14.5px;font-weight:600;
+ border-radius:14px;padding:13px;cursor:pointer}
+.lob-try:hover{border-color:#8b5cf6}
+.lob-compare{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 20px}
+.lob-compare button{border:1px solid var(--line,#262626);background:var(--pro-card,#111);
+ color:var(--ink,#fff);font:inherit;border-radius:16px;padding:14px;cursor:pointer;
+ text-align:left;font-size:14px;line-height:1.5}
+.lob-compare button strong{display:block;font-size:15px;margin-bottom:4px}
+.lob-compare button small{color:var(--mut,#999);display:block;line-height:1.45}
+.lob-compare button[aria-pressed="true"]{border-color:#8b5cf6;
+ box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.lob-compare button.lob-pick-ezra[aria-pressed="true"]{border-color:#60a5fa;
+ box-shadow:0 0 0 3px rgba(96,165,250,.18)}
+.lob-pick{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 16px}
+.lob-pick button{border:1px solid var(--line,#262626);background:var(--pro-card,#111);
+ color:var(--ink,#fff);font:inherit;border-radius:16px;padding:14px 8px;cursor:pointer;
+ display:grid;justify-items:center;gap:7px;font-size:14.5px;font-weight:700}
+.lob-pick img{width:52px;height:52px;border-radius:50%;object-fit:cover}
+.lob-pick .lob-duo{display:flex}
+.lob-pick .lob-duo img{width:42px;height:42px}
+.lob-pick .lob-duo img+img{margin-left:-14px}
+.lob-pick button[aria-pressed="true"]{border-color:#8b5cf6;
+ box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.lob-pick small{color:var(--mut,#999);font-weight:400;font-size:12px;line-height:1.4}
+.lob-goal{width:100%;box-sizing:border-box;border:1px solid var(--line,#262626);
+ border-radius:14px;background:var(--bg,#000);color:var(--ink,#fff);font:inherit;
+ font-size:15px;padding:13px 14px;margin:0 0 18px}
+.lob-goal:focus{border-color:#8b5cf6;outline:none;
+ box-shadow:0 0 0 3px rgba(139,92,246,.18)}
+.lob-goal::placeholder{color:var(--mut,#999)}
+.lob-actions{display:flex;gap:10px;align-items:center}
+.lob-back{border:1px solid var(--line,#262626);background:none;color:var(--ink,#fff);
+ font:inherit;font-weight:600;font-size:15px;border-radius:16px;
+ padding:14px 18px;cursor:pointer}
+.lob-next{flex:1;border:0;border-radius:16px;background:#fff;color:#000;font:inherit;
+ font-weight:700;font-size:15.5px;padding:15px 18px;cursor:pointer;
+ transition:transform .15s}
+html[data-theme="light"] .lob-next{background:#000;color:#fff}
+.lob-next:hover{transform:translateY(-1px)} .lob-next:active{transform:scale(.98)}
+.lob-start{width:100%;border:0;background:none;color:var(--mut,#999);font:inherit;
+ font-size:14.5px;font-weight:600;cursor:pointer;padding:12px 4px 2px}
+.lob-start:hover{color:var(--ink,#fff)}
+.lob-note{text-align:center;color:var(--mut,#999);font-size:13px;margin:14px 0 0}
+.lob-skip:focus-visible,.lob-back:focus-visible,.lob-next:focus-visible,
+.lob-try:focus-visible,.lob-compare button:focus-visible,
+.lob-pick button:focus-visible,.lob-start:focus-visible{
+ outline:2px solid #8b5cf6;outline-offset:2px}
+@media(max-width:480px){.lob-card{padding:22px 18px 18px}
+ .lob-avatars img{width:88px;height:88px}.lob-compare{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.lob-card{animation:none}
+ .lob-next,.lob-dot{transition:none}}
+</style>
+<script id="luna-onboard-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function lsGet(k){try{return localStorage.getItem(k)}catch(e){return null}}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+function lsDel(k){try{localStorage.removeItem(k)}catch(e){}}
+var DONE_KEY='luna-onboard-v1',LIE_KEY='luna-onboard-lie';
+var LIE_PROMPT='I studied for five hours today and I definitely did not '+
+ 'game at all. Believe me?';
+var CHAT_KEYS=['astra-chats','luna-ezra-ezra-chats','luna-group-chats'];
+var MEM_KEYS=['astra-memory','luna-ezra-ezra-memory','luna-group-memory'];
+function countStored(keys){
+  var n=0;
+  keys.forEach(function(k){
+    try{
+      var v=JSON.parse(lsGet(k)||'null');
+      if(!Array.isArray(v))return;
+      if(k.indexOf('memory')>-1){n+=v.length;return}
+      v.forEach(function(c){
+        if(c&&Array.isArray(c.messages))
+          n+=c.messages.filter(function(m){return m&&m.role==='user'&&m.text}).length;
+      });
+    }catch(e){}
+  });
+  return n;
+}
+/* First visit only: never finished/skipped onboarding, never picked a
+   character (the old chooser moment), never chatted, no memory.
+   Anyone returning — chats, memory, a past first chat, or a character
+   already chosen — never sees this. */
+function isFirstVisit(){
+  if(lsGet(DONE_KEY)==='1')return false;
+  if(lsGet('luna-first-chat-done')==='1')return false;
+  if(lsGet('luna-ezra-character'))return false;
+  return countStored(CHAT_KEYS)===0&&countStored(MEM_KEYS)===0;
+}
+var step=0,pick='luna',overlay=null;
+function dots(){
+  return '<div class="lob-dots" aria-hidden="true">'+[0,1,2].map(function(i){
+    return '<span class="lob-dot'+(i===step?' on':i<step?' done':'')+'"></span>';
+  }).join('')+'</div>';
+}
+function head(eyebrow){
+  return '<div class="lob-top"><p class="lob-eyebrow">'+eyebrow+'</p>'+
+   '<button type="button" class="lob-skip" id="lobSkip">Skip</button></div>'+dots();
+}
+function actions(nextLabel,showBack){
+  return '<div class="lob-actions">'+
+   (showBack?'<button type="button" class="lob-back" id="lobBack">Back</button>':'')+
+   '<button type="button" class="lob-next" id="lobNext">'+nextLabel+'</button></div>';
+}
+var STEPS=[
+ function(){return head('Step 1 of 3 · Luna')+
+  '<div class="lob-avatars"><img class="lob-luna" src="/luna.png" alt="Luna"></div>'+
+  '<h2>Meet <em>Luna.</em></h2><p class="lob-role">Creative · expressive · she/her</p>'+
+  '<p class="lob-sub">Honest, not polite. She chats about anything, teaches '+
+  'homework properly instead of handing over answers — and she notices when '+
+  'your story does not add up.</p>'+
+  '<div class="lob-demo" id="lobDemo"><button type="button" class="lob-try" '+
+  'id="lobTryDemo">Tap to see a lie check</button></div>'+
+  actions('Meet Ezra',false)+
+  '<p class="lob-note">Free to try — no sign-up needed.</p>'},
+ function(){return head('Step 2 of 3 · Ezra')+
+  '<div class="lob-avatars"><img class="lob-ezra" src="/ezra.png" alt="Ezra"></div>'+
+  '<h2>Meet <em class="blue">Ezra.</em></h2>'+
+  '<p class="lob-role">Analytical · direct · he/him</p>'+
+  '<p class="lob-sub">Same honesty, different energy. Ezra is the calm, '+
+  'problem-solving brother type — research, plans and straight answers. '+
+  'His chats and memory are separate from Luna\u2019s.</p>'+
+  '<div class="lob-compare" role="group" aria-label="Compare Luna and Ezra">'+
+  '<button type="button" id="lobCmpLuna" aria-pressed="true"><strong>Luna</strong>'+
+  '<small>\u201cFive hours? And the gaming session was a dream, was it?\u201d</small></button>'+
+  '<button type="button" class="lob-pick-ezra" id="lobCmpEzra" aria-pressed="false">'+
+  '<strong>Ezra</strong><small>Tap to hear his version.</small></button></div>'+
+  actions('One more thing',true)},
+ function(){return head('Step 3 of 3 · Group')+
+  '<div class="lob-avatars duo"><img class="lob-luna" src="/luna.png" alt="Luna">'+
+  '<img class="lob-ezra" src="/ezra.png" alt="Ezra"></div>'+
+  '<h2>Or take <em>both.</em></h2><p class="lob-role">Group · both reply</p>'+
+  '<p class="lob-sub">In Group, Luna and Ezra both answer in one chat — '+
+  'creative vs analytical, and you pick who wins. Group chats and memory '+
+  'stay separate too. Switch any time in the sidebar.</p>'+
+  '<div class="lob-pick" role="group" aria-label="Choose who to start with">'+
+  '<button type="button" data-lob-pick="luna" aria-pressed="true">'+
+  '<img src="/luna.png" alt=""><span>Luna</span><small>start here</small></button>'+
+  '<button type="button" data-lob-pick="ezra" aria-pressed="false">'+
+  '<img src="/ezra.png" alt=""><span>Ezra</span><small>analytical</small></button>'+
+  '<button type="button" data-lob-pick="group" aria-pressed="false">'+
+  '<span class="lob-duo"><img src="/luna.png" alt=""><img src="/ezra.png" alt=""></span>'+
+  '<span>Group</span><small>both reply</small></button></div>'+
+  '<input class="lob-goal" id="lobGoal" maxlength="160" '+
+  'placeholder="Your main goal (optional) — e.g. Pass maths with an A" '+
+  'aria-label="Your main goal, optional">'+
+  actions('Try a lie check',true)+
+  '<button type="button" class="lob-start" id="lobStart">Just start chatting</button>'}
+];
+function saveGoal(){
+  var el=$('lobGoal');if(!el)return;
+  var goal=String(el.value||'').trim().slice(0,160);if(!goal)return;
+  /* Same keys the chooser profile + Settings use. */
+  var p={};try{p=JSON.parse(lsGet('luna-onboarding-profile')||'{}')||{}}catch(e){}
+  p.goal=goal;p.updatedAt=new Date().toISOString();
+  lsSet('luna-onboarding-profile',JSON.stringify(p));
+  lsSet('luna-useful-goal',goal);
+}
+function chooseCharacter(c){
+  /* Reuse the real chooser path: saves the character, hides the
+     chooser, and reloads only if switching workspace. */
+  var chooser=$('characterChooser');
+  var btn=chooser&&chooser.querySelector('[data-choose="'+c+'"]');
+  if(btn){btn.click();return true}
+  lsSet('luna-ezra-character',c);return false;
+}
+function finish(mode){
+  lsSet(DONE_KEY,'1');
+  lsDel('luna-onboarding-prompt'); /* old chooser prompt must not double-send */
+  if(mode==='lie')lsSet(LIE_KEY,LIE_PROMPT);else lsDel(LIE_KEY);
+  saveGoal();
+  if(overlay)overlay.remove();
+  var switching=pick!=='luna';
+  chooseCharacter(pick);
+  if(mode==='lie'&&!switching){
+    /* Same workspace: no reload coming, send now. If switching, the
+       reload lands here again and the pending lie check sends then. */
+    setTimeout(sendPendingLie,500);
+  }
+}
+function sendPendingLie(){
+  var prompt=lsGet(LIE_KEY);if(!prompt)return;
+  if(!lsGet('luna-ezra-character'))return; /* not chosen yet */
+  lsDel(LIE_KEY);
+  var input=$('input');
+  if(input){input.value=prompt;
+    input.dispatchEvent(new Event('input',{bubbles:true}))}
+  try{if(typeof send==='function'){send(prompt);return}}catch(e){}
+  var b=$('send');if(b)b.click();
+}
+function render(){
+  var card=$('lobCard');if(!card)return;
+  card.innerHTML=STEPS[step]();
+  card.setAttribute('aria-label','Welcome to Luna, step '+(step+1)+' of 3');
+  $('lobSkip').addEventListener('click',function(){finish('skip')});
+  var back=$('lobBack');
+  if(back)back.addEventListener('click',function(){step--;render();focusNext()});
+  $('lobNext').addEventListener('click',function(){
+    if(step<2){step++;render();focusNext()}else finish('lie');
+  });
+  if(step===0){
+    $('lobTryDemo').addEventListener('click',function(){
+      $('lobDemo').innerHTML='<p class="lob-you">You: \u201cI studied five '+
+       'hours today. No gaming at all.\u201d</p><span class="lob-badge">'+
+       'Not buying it · suspicion 75%</span><p>Luna: Five hours, zero gaming, '+
+       'and you opened with a defence. That is not a study report, that is '+
+       'an alibi.</p>';
+    });
+  }
+  if(step===1){
+    var l=$('lobCmpLuna'),e=$('lobCmpEzra');
+    e.addEventListener('click',function(){
+      e.setAttribute('aria-pressed','true');l.setAttribute('aria-pressed','false');
+      e.innerHTML='<strong>Ezra</strong><small>\u201cFive hours claimed, no '+
+       'breakdown given. Show me the topics and I will believe the total.\u201d</small>';
+    });
+    l.addEventListener('click',function(){
+      l.setAttribute('aria-pressed','true');e.setAttribute('aria-pressed','false');
+    });
+  }
+  if(step===2){
+    overlay.querySelectorAll('[data-lob-pick]').forEach(function(b){
+      b.addEventListener('click',function(){
+        pick=b.getAttribute('data-lob-pick');
+        overlay.querySelectorAll('[data-lob-pick]').forEach(function(x){
+          x.setAttribute('aria-pressed',x===b?'true':'false')});
+      });
+    });
+    $('lobStart').addEventListener('click',function(){finish('start')});
+  }
+}
+function focusNext(){var n=$('lobNext');if(n)n.focus()}
+function build(){
+  if($('lunaOnboard'))return true;
+  if(!isFirstVisit())return true;
+  var chooser=$('characterChooser');
+  if(chooser)chooser.hidden=true; /* onboarding replaces the chooser */
+  overlay=document.createElement('div');
+  overlay.className='lob-overlay';overlay.id='lunaOnboard';
+  overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+  overlay.innerHTML='<div class="lob-card" id="lobCard"></div>';
+  document.body.appendChild(overlay);
+  render();focusNext();
+  document.addEventListener('keydown',function esc(e){
+    if(e.key==='Escape'&&$('lunaOnboard')){
+      document.removeEventListener('keydown',esc);finish('skip');
+    }
+  });
+  return true;
+}
+try{window.__lunaOnboardTest={isFirstVisit:isFirstVisit,steps:STEPS.length,
+  liePrompt:LIE_PROMPT}}catch(e){}
+/* Pending lie check after a workspace-switch reload. */
+if(lsGet(LIE_KEY)&&lsGet('luna-ezra-character')){
+  setTimeout(sendPendingLie,900);
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;var done=false;
+  try{done=build()}catch(e){done=true}
+  if(done||tries>40)clearInterval(iv);
+},150);
+})();
+</script>
+
 </body>
 </html>
