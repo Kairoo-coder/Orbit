@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
-<meta name="theme-color" content="#212121">
+<meta name="theme-color" content="#000000">
 <link rel="manifest" href="/manifest.webmanifest?v=hero1">
 <link rel="apple-touch-icon" sizes="180x180" href="/luna-hero-apple-touch.png">
 <meta name="application-name" content="Luna">
@@ -30,9 +30,11 @@
 <meta name="twitter:image" content="https://askvex.vercel.app/og-luna-hero.jpg?v=1">
 <script>
 (function(){try{var t=localStorage.getItem('vex-theme');
+/* Black appearance: migrate everyone to true-black dark once; light stays a Settings choice after. */
+if(!localStorage.getItem('vex-black-default-v1')){t='dark';localStorage.setItem('vex-theme','dark');localStorage.setItem('vex-black-default-v1','1');}
 if(t!=='light'&&t!=='dark'){t='dark';}
 document.documentElement.dataset.theme=t;
-var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#212121':'#ffffff');
+var m=document.querySelector('meta[name="theme-color"]'); if(m)m.setAttribute('content',t==='dark'?'#000000':'#ffffff');
 }catch(e){document.documentElement.dataset.theme='dark';}})();
 </script>
 <style>
@@ -2031,7 +2033,7 @@ html[data-theme] .splash-duo img.app-logo{width:88px;height:88px;border-radius:2
       </div>
       <p class="rating-note">Saved on this device. If you’re signed in, Luna also tries to send it to the feedback table — if that isn’t set up yet, copy or email it instead. Don’t put passwords or private stuff in feedback.</p>
     </div>
-    <button class="side-btn" id="installBtn" hidden><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Luna</span></button>
+    <button class="side-btn" id="installBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m0 0 4-4m-4 4-4-4M4 19h16"/></svg><span class="btn-label">Install Luna</span></button>
     <button class="side-btn" id="shareBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 15V4m0 0L8 8m4-4 4 4"/><path d="M5 13v6a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-6"/></svg><span class="btn-label">Share Luna</span></button>
     <button class="side-btn" id="aboutBtn"><svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-9h.01"/></svg><span class="btn-label">About Luna</span></button>
     <div class="about" id="aboutBox">Luna is an AI assistant for study, writing, images, documents and everyday questions. She is designed to be direct: if a claim does not add up, she will say so. Ezra, an alternative assistant, is available in the sidebar.</div>
@@ -7313,7 +7315,7 @@ function currentTheme(){ return document.documentElement.dataset.theme==='dark' 
 function applyTheme(t, save){
   document.documentElement.dataset.theme=t;
   const m=document.querySelector('meta[name="theme-color"]');
-  if(m) m.setAttribute('content', t==='dark' ? '#050506' : '#fafafa');
+  if(m) m.setAttribute('content', t==='dark' ? '#000000' : '#ffffff');
   const b=document.getElementById('themeBtn');
   if(b) b.innerHTML = t==='dark' ? UI_ICONS.sun + '<span class="btn-label">Light mode</span>' : UI_ICONS.moon + '<span class="btn-label">Dark mode</span>';
   if(save){ try{ localStorage.setItem('vex-theme', t); }catch(e){} }
@@ -10277,6 +10279,186 @@ var iv=setInterval(function(){
  try{done=build()}catch(e){done=true}
  if(done||tries>40)clearInterval(iv);
 },150);
+})();
+</script>
+
+<style id="luna-blackinstall-css">
+/* Luna black + install: true-black professional appearance (dark default),
+   Install Luna always visible. Luna A logo keeps its own colours; UI stays
+   black/white. Light theme remains available in Settings. */
+html[data-theme="dark"],html[data-theme="dark"][data-character]{
+  --bg:#000000;--panel:#0a0a0a;--panel2:#111111;--ink:#ffffff;--mut:#a3a3a3;
+  --line:#262626;--hover:#1a1a1a;--glass:#0a0a0a;--glass-line:#262626;--shadow:none;
+  --accent:#ffffff;--accent2:#a3a3a3;--violet:#ffffff;--pink:#ffffff;--sky:#a3a3a3;
+  --red:#ffffff;--red2:#a3a3a3;--user-bg:#1c1c1c;--user-ink:#ffffff;
+  --pro-side:#0a0a0a;--pro-card:#111111;--pro-invert:#ffffff;--pro-invert-ink:#000000;
+}
+html[data-theme="dark"] body,html[data-theme="dark"] main,
+html[data-theme="dark"] header,html[data-theme="dark"] #splash,
+html[data-theme="dark"] .cleanui-page,html[data-theme="dark"] .cleanui-page-head,
+html[data-theme="dark"] .live-overlay{background:#000000}
+html[data-theme="dark"] #sidebar{background:#0a0a0a;border-right:1px solid #262626}
+html[data-theme="dark"] .polish-theme.dark{background:#000000;color:#ffffff}
+html[data-theme="dark"] .polish-theme.dark .mock{background:#111111;border-color:#262626}
+/* Install Luna: prominent, always shown at sidebar bottom */
+html[data-theme] #sidebar #installBtn{display:flex !important;align-items:center;gap:10px;
+  width:100%;flex:none;min-height:50px;margin-top:14px;padding:0 16px;border:0;border-radius:999px;
+  background:var(--pro-invert);color:var(--pro-invert-ink);font:inherit;font-size:15px;font-weight:600;
+  cursor:pointer;text-align:left}
+html[data-theme] #sidebar #installBtn:hover{opacity:.88}
+html[data-theme] #sidebar #installBtn .ui-icon{width:20px;height:20px;flex:none}
+html[data-theme] #sidebar #installBtn .install-sub{margin-left:auto;font-size:11.5px;font-weight:500;opacity:.65}
+/* Settings install card */
+.blackinstall-card{border:1px solid var(--line);border-radius:16px;background:var(--pro-card);
+  padding:18px;margin:0 0 14px;display:flex;align-items:center;gap:14px}
+.blackinstall-card img{width:44px;height:44px;border-radius:12px;flex:none}
+.blackinstall-card b{display:block;font-size:15px}
+.blackinstall-card small{display:block;color:var(--mut);font-size:13px;margin-top:2px;line-height:1.45}
+.blackinstall-btn{margin-left:auto;flex:none;min-height:44px;padding:0 18px;border:0;border-radius:999px;
+  background:var(--pro-invert);color:var(--pro-invert-ink);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.blackinstall-btn:hover{opacity:.88}
+/* Install instructions modal */
+.blackinstall-overlay{position:fixed;inset:0;z-index:200;background:rgba(0,0,0,.72);
+  display:flex;align-items:center;justify-content:center;padding:20px}
+.blackinstall-overlay[hidden]{display:none}
+.blackinstall-modal{width:min(440px,100%);background:var(--bg);color:var(--ink);
+  border:1px solid var(--line);border-radius:20px;padding:26px}
+.blackinstall-modal img{width:56px;height:56px;border-radius:15px;display:block;margin-bottom:16px}
+.blackinstall-modal h3{font-size:20px;font-weight:600;letter-spacing:-.02em;margin:0 0 8px}
+.blackinstall-modal p{color:var(--mut);font-size:14.5px;line-height:1.6;margin:0 0 14px}
+.blackinstall-modal ol{margin:0 0 20px;padding-left:20px;font-size:14.5px;line-height:1.75}
+.blackinstall-close{width:100%;min-height:48px;border:0;border-radius:999px;background:var(--pro-invert);
+  color:var(--pro-invert-ink);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
+@media(max-width:520px){.blackinstall-card{flex-wrap:wrap}.blackinstall-btn{margin-left:0;width:100%}}
+</style>
+<script id="luna-blackinstall-js">
+/* Install Luna always visible (sidebar bottom + Settings). Uses the native
+   install prompt when the browser offers one; otherwise shows exact steps
+   for this device. Fail-safe: errors leave chat untouched. */
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id)};
+var standalone=false;
+try{standalone=window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}catch(e){}
+var promptEvent=null;
+window.addEventListener('beforeinstallprompt',function(e){
+  try{e.preventDefault()}catch(err){}
+  promptEvent=e;paint();
+});
+window.addEventListener('appinstalled',function(){promptEvent=null;standalone=true;paint()});
+function platform(){
+  var ua=navigator.userAgent||'';
+  if(/iPhone|iPad|iPod/i.test(ua)||(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1))return'ios';
+  if(/Android/i.test(ua))return'android';
+  return'desktop';
+}
+function steps(){
+  if(standalone)return{title:'Luna is installed',
+    body:'You are already using the installed app. Updates arrive automatically when you reopen Luna.',
+    list:[]};
+  var p=platform();
+  if(p==='ios')return{title:'Install Luna',
+    body:'On iPhone and iPad, Safari adds Luna to your Home Screen:',
+    list:['Tap the Share button in Safari','Scroll down and tap “Add to Home Screen”','Tap “Add” — Luna appears like a normal app']};
+  if(p==='android')return{title:'Install Luna',
+    body:'In Chrome on Android:',
+    list:['Tap the ⋮ menu at the top right','Tap “Install app” or “Add to Home screen”','Tap “Install” — Luna appears like a normal app']};
+  return{title:'Install Luna',
+    body:'In Chrome or Edge on desktop:',
+    list:['Click the install icon in the address bar','Or open the ⋮ menu and choose “Install Luna”','Click “Install” — Luna opens in its own window']};
+}
+var overlay=null,lastFocus=null;
+function showSteps(){
+  if(!overlay){
+    overlay=document.createElement('div');
+    overlay.className='blackinstall-overlay';overlay.id='blackinstallOverlay';overlay.hidden=true;
+    overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');
+    overlay.setAttribute('aria-label','Install Luna');
+    overlay.innerHTML='<div class="blackinstall-modal"><img src="/luna-hero-logo.png" alt="">'+
+      '<h3 id="blackinstallTitle"></h3><p id="blackinstallBody"></p>'+
+      '<ol id="blackinstallList"></ol>'+
+      '<button type="button" class="blackinstall-close" id="blackinstallClose">Got it</button></div>';
+    document.body.appendChild(overlay);
+    overlay.addEventListener('click',function(e){
+      if(e.target===overlay||e.target.id==='blackinstallClose')hideSteps()});
+    document.addEventListener('keydown',function(e){
+      if(e.key==='Escape'&&overlay&&!overlay.hidden)hideSteps()});
+  }
+  var s=steps();
+  $('blackinstallTitle').textContent=s.title;
+  $('blackinstallBody').textContent=s.body;
+  var ol=$('blackinstallList');ol.innerHTML='';
+  s.list.forEach(function(t){var li=document.createElement('li');li.textContent=t;ol.appendChild(li)});
+  ol.style.display=s.list.length?'':'none';
+  lastFocus=document.activeElement;
+  overlay.hidden=false;
+  var c=$('blackinstallClose');if(c)c.focus();
+}
+function hideSteps(){
+  if(overlay)overlay.hidden=true;
+  if(lastFocus&&lastFocus.focus)lastFocus.focus();
+}
+function install(e){
+  if(e){e.preventDefault();e.stopPropagation()}
+  if(standalone||!promptEvent){showSteps();return}
+  var ev=promptEvent;promptEvent=null;
+  try{
+    ev.prompt();
+    if(ev.userChoice&&ev.userChoice.then)ev.userChoice.then(function(){paint()},function(){paint()});
+  }catch(err){showSteps()}
+  paint();
+}
+function label(){return standalone?'Luna installed':'Install Luna'}
+function paint(){
+  var b=$('installBtn');
+  if(b){
+    b.hidden=false;b.removeAttribute('hidden');
+    var l=b.querySelector('.btn-label');if(l)l.textContent=label();
+    var sub=b.querySelector('.install-sub');
+    if(sub)sub.textContent=standalone?'✓':(promptEvent?'Tap to install':'');
+  }
+  var s=$('blackinstallSettingsBtn');
+  if(s)s.textContent=label();
+  var t=$('blackinstallSettingsTitle');if(t)t.textContent=label();
+}
+function build(){
+  var sidebar=$('sidebar');if(!sidebar)return false;
+  var old=$('installBtn');
+  if(old&&!old.dataset.blackinstall){
+    /* Clone to drop the old hide-until-prompt click handler. */
+    var b=old.cloneNode(true);
+    b.dataset.blackinstall='1';b.hidden=false;b.removeAttribute('hidden');
+    if(!b.querySelector('.install-sub')){
+      var sub=document.createElement('span');sub.className='install-sub';b.appendChild(sub);
+    }
+    b.setAttribute('aria-label','Install Luna');
+    b.addEventListener('click',install);
+    old.parentNode.replaceChild(b,old);
+    sidebar.appendChild(b); /* pinned at sidebar bottom */
+  }
+  /* Settings card (settings accordion lives in the Settings page). */
+  var body=document.querySelector('.clean-accordion[data-clean-section="settings"] .clean-body');
+  if(body&&!$('blackinstallCard')){
+    var card=document.createElement('div');
+    card.className='blackinstall-card';card.id='blackinstallCard';
+    card.innerHTML='<img src="/luna-hero-logo.png" alt="">'+
+      '<div><b id="blackinstallSettingsTitle">Install Luna</b>'+
+      '<small>Add Luna to your home screen for the full app experience.</small></div>'+
+      '<button type="button" class="blackinstall-btn" id="blackinstallSettingsBtn">Install Luna</button>';
+    card.querySelector('button').addEventListener('click',install);
+    body.prepend(card);
+  }
+  paint();
+  return !!($('installBtn')&&$('blackinstallCard'));
+}
+var tries=0;
+var iv=setInterval(function(){
+  tries++;var done=false;
+  try{done=build()}catch(e){done=true}
+  if(done||tries>40)clearInterval(iv);
+},150);
+try{window.__lunaBlackinstallTest={platform:platform,steps:steps,paint:paint,
+  isStandalone:function(){return standalone}}}catch(e){}
 })();
 </script>
 
