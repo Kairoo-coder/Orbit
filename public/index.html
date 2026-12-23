@@ -2877,7 +2877,7 @@ function scrollDown(force, instant){
     paintJumpLatest(false);
     const reduced = window.matchMedia &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    chat.scrollTo({top:chat.scrollHeight, behavior:(instant || reduced) ? 'auto' : 'smooth'});
+    try{chat.scrollTo({top:chat.scrollHeight, behavior:(instant || reduced) ? 'auto' : 'smooth'});}catch(e){chat.scrollTop=chat.scrollHeight;}
   } else {
     updateJumpLatest();
   }
@@ -5011,7 +5011,7 @@ function paintNotificationsButton(){
   if(meta) meta.textContent = label;
   b.setAttribute('aria-pressed', pressed ? 'true' : 'false');
   b.setAttribute('aria-label', label === 'Enable' ? 'Enable notifications' : 'Notifications ' + label);
-  b.title = (notificationsEnabled && Notification.permission === 'granted' &&
+  b.title = (notificationsEnabled && notificationSupported() && Notification.permission === 'granted' &&
     pushServerConfigured === false)
     ? 'Local notifications on. True Web Push needs the one-time VAPID setup (see SETUP.md).'
     : title;
@@ -5445,8 +5445,8 @@ window.addEventListener('storage', e=>{
 });
 document.addEventListener('visibilitychange', paintNotificationsButton);
 window.addEventListener('focus', paintNotificationsButton);
-paintIdleFollowupToggle();
-paintNotificationsButton();
+try{paintIdleFollowupToggle();}catch(e){}
+try{paintNotificationsButton();}catch(e){}
 try{
   if(notificationsEnabled && notificationSupported() && Notification.permission === 'granted')
     ensurePushSubscription();
@@ -15747,8 +15747,25 @@ function hasAttachment(){
   var p=$('imgPreview');
   return !!(p&&p.classList.contains('show'));
 }
-function busy(){var b=$('send');return !!(b&&b.disabled)}
-function onboardingOpen(){return !!$('lunaOnboard')}
+var lastDispatchAt=0;
+function busy(){
+  var b=$('send'); if(!b||!b.disabled)return false;
+  /* Busy-stuck guard: disabled with no typing bubble and no recent
+     dispatch = a previous send died without re-enabling. Unstick
+     instead of blocking every future send with a toast. */
+  var typing=document.querySelector('.msg.typing');
+  if(!typing&&Date.now()-lastDispatchAt>75000){b.disabled=false;return false}
+  return true;
+}
+function onboardingOpen(){
+  var o=$('lunaOnboard'); if(!o)return false;
+  /* Stale/hidden overlay must not block send forever. */
+  try{
+    if(localStorage.getItem('luna-onboard-v1')==='1'||o.hidden||
+       getComputedStyle(o).display==='none'){o.remove();return false}
+  }catch(e){}
+  return true;
+}
 function userBubbles(){return document.querySelectorAll('.msg.user').length}
 function restore(input,box,text){
   if(input&&!input.value)input.value=text;
@@ -15776,12 +15793,12 @@ function dispatch(text,box,allowEmpty){
     restore(input,box,text);
     return false;
   }
-  var before=userBubbles();
+  var before=userBubbles(); lastDispatchAt=Date.now();
   if(input){input.value=text;
     try{input.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
   var result;
   try{result=window.send(text)}
-  catch(e){
+  catch(e){ try{console.error('[luna send] sync failure',e)}catch(_){}
     restore(input,box,text);
     toast("Couldn't send — your text is still here. Try again.");
     return false;
@@ -15791,7 +15808,7 @@ function dispatch(text,box,allowEmpty){
   var hero=$('simpleFirstHero'); if(hero)hero.remove();
   if(box&&box!==input)box.value='';
   if(result&&typeof result.catch==='function'){
-    result.catch(function(){
+    result.catch(function(err){ try{console.error('[luna send] async failure',err)}catch(_){}
       var b=$('send'); if(b)b.disabled=false;
       if(userBubbles()<=before)restore(input,box,text);
       toast("Couldn't send — your text is still here. Try again.");
@@ -15879,7 +15896,15 @@ window.addEventListener('click',function(e){
     },350);
   },1200);
 },true);
-try{window.__lunaSendfix2Test={dispatch:dispatch,toast:toast}}catch(e){}
+/* A disabled button never fires click, so dispatch-level unstick
+   alone cannot recover a stuck-busy send. Poll: disabled + no typing
+   bubble + no recent dispatch = stuck; re-enable. Dispatch still
+   re-checks busy(), so a genuinely in-flight reply stays protected. */
+setInterval(function(){try{busy()}catch(e){}},2000);
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='input'){try{busy()}catch(_){}}
+},true);
+try{window.__lunaSendfix2Test={dispatch:dispatch,toast:toast,busy:busy}}catch(e){}
 })();
 </script>
 
