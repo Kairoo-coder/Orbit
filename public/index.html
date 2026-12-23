@@ -15691,5 +15691,197 @@ var iv=setInterval(function(){
 })();
 </script>
 
+<style id="luna-sendfix2-css">
+/* Luna sendfix2: a failed/empty send is never silent. */
+.luna-send-toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);
+ z-index:400;max-width:min(92vw,440px);background:#1c1c1e;color:#fff;
+ border:1px solid #8b5cf6;border-radius:14px;padding:12px 16px;
+ font-size:14.5px;font-weight:600;line-height:1.45;text-align:center;
+ box-shadow:0 18px 50px rgba(0,0,0,.55);animation:lunaToastUp .25s ease both}
+@keyframes lunaToastUp{from{opacity:0;transform:translate(-50%,8px)}
+ to{opacity:1;transform:translate(-50%,0)}}
+.luna-invalid{border-color:#f87171!important;
+ box-shadow:0 0 0 3px rgba(248,113,113,.22)!important}
+@media(prefers-reduced-motion:reduce){.luna-send-toast{animation:none}}
+</style>
+<script id="luna-sendfix2-js">
+/* Luna sendfix2. Diagnosis of the silent send failure:
+   - The vex-v36 guard swallowed every failure: dispatch() caught the
+     sync throw, returned false, and the click handler ignored it
+     (stopPropagation had already killed the original handler);
+     async rejections were r.catch(()=>{}). Empty Ask boxes and an
+     empty composer returned with no feedback at all, and the hero
+     was removed before send() was even known to exist.
+   - Arena closed its page BEFORE startBattle()->send(), so a throw
+     or early return discarded the typed question (repaint = empty
+     textarea) with pendingBattle saved but no battle sent.
+   - Onboarding overlay (z-210) can sit over send/Arena with no
+     explanation for programmatic/keyboard activation underneath.
+   Fix: window-capture interception (runs before the document guard),
+   empty/busy/onboarding validation with a visible toast, text is
+   preserved on any failure, a watchdog detects a send that produced
+   no user bubble, and the Arena question is drafted + restored. */
+(function(){
+'use strict';
+if(window.__lunaSendfix2)return; window.__lunaSendfix2=true;
+function $(id){return document.getElementById(id)}
+function toast(msg){
+  var old=$('lunaSendToast'); if(old)old.remove();
+  var t=document.createElement('div');
+  t.id='lunaSendToast'; t.className='luna-send-toast';
+  t.setAttribute('role','alert'); t.textContent=msg;
+  document.body.appendChild(t);
+  setTimeout(function(){try{t.remove()}catch(e){}},5200);
+}
+function invalid(box,msg){
+  toast(msg);
+  if(box){
+    box.classList.add('luna-invalid');
+    box.setAttribute('aria-invalid','true');
+    try{box.focus()}catch(e){}
+    setTimeout(function(){box.classList.remove('luna-invalid');
+      box.removeAttribute('aria-invalid')},2600);
+  }
+}
+function hasAttachment(){
+  var p=$('imgPreview');
+  return !!(p&&p.classList.contains('show'));
+}
+function busy(){var b=$('send');return !!(b&&b.disabled)}
+function onboardingOpen(){return !!$('lunaOnboard')}
+function userBubbles(){return document.querySelectorAll('.msg.user').length}
+function restore(input,box,text){
+  if(input&&!input.value)input.value=text;
+  if(box&&box!==input&&!box.value)box.value=text;
+}
+function dispatch(text,box,allowEmpty){
+  text=String(text||'').trim();
+  var input=$('input');
+  if(onboardingOpen()){
+    toast('Finish or skip the intro first — then send.');
+    var skip=document.querySelector('#lunaOnboard .lob-skip');
+    if(skip)try{skip.focus()}catch(e){}
+    return false;
+  }
+  if(!text&&!(allowEmpty&&hasAttachment())){
+    invalid(box||input,'Type a message first.');
+    return false;
+  }
+  if(busy()){
+    toast('Luna is still replying — wait a sec. Your text is saved.');
+    return false;
+  }
+  if(typeof window.send!=='function'){
+    toast("Couldn't send — Luna is still loading. Your text is saved, try again.");
+    restore(input,box,text);
+    return false;
+  }
+  var before=userBubbles();
+  if(input){input.value=text;
+    try{input.dispatchEvent(new Event('input',{bubbles:true}))}catch(e){}}
+  var result;
+  try{result=window.send(text)}
+  catch(e){
+    restore(input,box,text);
+    toast("Couldn't send — your text is still here. Try again.");
+    return false;
+  }
+  /* Only now is it safe to drop the first-run hero / clear Ask. */
+  document.body.classList.remove('luna-first-run');
+  var hero=$('simpleFirstHero'); if(hero)hero.remove();
+  if(box&&box!==input)box.value='';
+  if(result&&typeof result.catch==='function'){
+    result.catch(function(){
+      var b=$('send'); if(b)b.disabled=false;
+      if(userBubbles()<=before)restore(input,box,text);
+      toast("Couldn't send — your text is still here. Try again.");
+    });
+  }
+  /* Watchdog: send() returning early (no bubble, not busy, text
+     untouched) used to look like the message vanished. */
+  setTimeout(function(){
+    if(userBubbles()>before||busy())return;
+    if(input&&input.value.trim()!==text)return;
+    toast("That didn't send — your text is still here. Tap send again.");
+  },1200);
+  return true;
+}
+/* Window capture beats the vex-v36 document-capture guard. */
+window.addEventListener('submit',function(e){
+  if(e.target&&e.target.id==='form'){
+    e.preventDefault(); e.stopPropagation();
+    dispatch($('input')?$('input').value:'',$('input'),true);
+  }
+},true);
+window.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?
+    e.target.closest('#send,#premiumAskBtn,#simpleFirstAskBtn'):null;
+  if(!t)return;
+  e.preventDefault(); e.stopPropagation();
+  var box=t.id==='premiumAskBtn'?$('premiumAsk')
+        :t.id==='simpleFirstAskBtn'?$('simpleFirstAsk'):$('input');
+  dispatch(box?box.value:'',box,t.id==='send');
+},true);
+window.addEventListener('keydown',function(e){
+  if(e.key!=='Enter'||e.shiftKey)return;
+  var id=e.target&&e.target.id;
+  if(id==='premiumAsk'||id==='simpleFirstAsk'){
+    e.preventDefault(); e.stopPropagation();
+    dispatch(e.target.value,e.target,false);
+  }
+},true);
+/* ---------- Arena: never discard the question ---------- */
+var DRAFT='luna-arena-draft';
+function saveDraft(q){try{localStorage.setItem(DRAFT,q)}catch(e){}}
+function loadDraft(){try{return localStorage.getItem(DRAFT)||''}catch(e){return ''}}
+function clearDraft(){try{localStorage.removeItem(DRAFT)}catch(e){}}
+document.addEventListener('input',function(e){
+  if(e.target&&e.target.id==='viralArenaQ')saveDraft(e.target.value);
+},true);
+/* Restore after every Arena repaint (paintArena rebuilds the page). */
+setInterval(function(){
+  var q=$('viralArenaQ');
+  if(q&&!q.value&&loadDraft())q.value=loadDraft();
+},600);
+window.addEventListener('click',function(e){
+  var t=e.target&&e.target.closest?e.target.closest('#viralArenaStart'):null;
+  if(!t)return;
+  var box=$('viralArenaQ');
+  var q=box?box.value.trim():'';
+  if(onboardingOpen()){
+    e.preventDefault(); e.stopPropagation();
+    toast('Finish or skip the intro first — then start the battle.');
+    return;
+  }
+  if(!q){
+    e.preventDefault(); e.stopPropagation();
+    invalid(box,'Type a battle question first.');
+    return;
+  }
+  if(busy()){
+    e.preventDefault(); e.stopPropagation();
+    saveDraft(q);
+    toast('Luna is still replying — wait a sec. Your battle question is saved.');
+    return;
+  }
+  /* Let the original handler close + startBattle, but keep the
+     question until a user bubble proves the battle actually sent. */
+  saveDraft(q);
+  var before=userBubbles();
+  setTimeout(function(){
+    if(userBubbles()>before){clearDraft();return}
+    toast("Battle didn't start — your question is saved. Tap Start battle again.");
+    var btn=$('cleanuiArenaBtn');
+    if(btn)btn.click();
+    setTimeout(function(){
+      var again=$('viralArenaQ');
+      if(again&&!again.value)again.value=loadDraft();
+    },350);
+  },1200);
+},true);
+try{window.__lunaSendfix2Test={dispatch:dispatch,toast:toast}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
