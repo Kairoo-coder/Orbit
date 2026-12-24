@@ -2808,7 +2808,7 @@ window.addEventListener('storage',e=>{
   try{
     const ws=readWorkspace(vexCharacter);
     chats=ws.chats; memory=ws.memory; activeId=ws.activeId; history=active().messages;
-    try{ memoryPaused=ws.memoryPaused; activeProjectFilter=ws.projectFilter; }catch(_){}
+    try{ memoryPaused=ws.memoryPaused; activeProjectFilter=''; /* sidebarclean */ }catch(_){}
     render(); renderChatList(); renderMemory(); try{paintProjects();}catch(_){}
   }catch(_){}
 });
@@ -6659,7 +6659,7 @@ let pendingFile = null; // {name,kind,text,truncated} CSV/JSON/code/ZIP excerpt,
 let deepResearchEnabled=false; try{deepResearchEnabled=localStorage.getItem('vex-deep-research')==='1'}catch(e){}
 let imageEditMode=false;
 let memoryPaused=!!initialWorkspace.memoryPaused;
-let activeProjectFilter=initialWorkspace.projectFilter||'';
+let activeProjectFilter=''; /* sidebarclean v43: folders hidden, always All chats */
 let pendingVoiceTone = null; // Live pacing metadata for the next send only
 const SEND_ICON = sendBtn.innerHTML;
 const SEND_SPINNER = '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M21 12a9 9 0 1 1-6.2-8.56"/></svg>';
@@ -6919,7 +6919,7 @@ function chatDateLabel(ts){
 function renderChatList(){
   const list=document.getElementById('chatList'); if(!list) return; list.innerHTML='';
   const q=chatSearchQuery.trim().toLowerCase();
-  const projectFiltered=activeProjectFilter==='__none' ? chats.filter(c=>!c.project) : activeProjectFilter ? chats.filter(c=>c.project===activeProjectFilter) : chats.slice();
+  const projectFiltered=chats.slice(); /* sidebarclean v43: no folder filter, every chat shows */
   const filtered=q ? projectFiltered.filter(c=>{
     if(String(c.title||'').toLowerCase().includes(q)) return true;
     return (c.messages||[]).some(m=>String(m.text||'').toLowerCase().includes(q));
@@ -6947,7 +6947,7 @@ function renderChatList(){
     const title=document.createElement('span'); title.className='title'; title.textContent=c.title||'New chat';
     const date=document.createElement('span'); date.className='chat-date';
     const last=(c.messages||[]).filter(m=>m&&m.text).slice(-1)[0];
-    date.textContent=(c.pinned?'Pinned · ':'')+(c.project?c.project+' · ':'')+chatDateLabel(c.updated);
+    date.textContent=(c.pinned?'Pinned · ':'')+chatDateLabel(c.updated); /* sidebarclean: no folder label */
     main.append(title);
     const del=document.createElement('button'); del.className='del'; del.innerHTML='<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>'; del.title='Delete chat'; del.setAttribute('aria-label','Delete chat '+(c.title||'New chat'));
     const open=()=>{ try{ cancelIdleFollowup(); }catch(e){} activeId=c.id; history=active().messages; save(); location.reload(); };
@@ -6998,7 +6998,7 @@ document.getElementById('memoryBtn').addEventListener('click',()=>{
 });
 document.getElementById('newChat').addEventListener('click',()=>{
   try{ cancelIdleFollowup(); }catch(e){}
-  const c={id:'c'+Date.now()+'-'+vexCharacter,title:'New chat',messages:[],updated:Date.now(),character:vexCharacter,...(activeProjectFilter&&activeProjectFilter!=='__none'?{project:activeProjectFilter}:{})};
+  const c={id:'c'+Date.now()+'-'+vexCharacter,title:'New chat',messages:[],updated:Date.now(),character:vexCharacter,};
   chats.unshift(c); activeId=c.id; history=c.messages; save(); location.reload();
 });
 document.getElementById('clearBtn').addEventListener('click',()=>deleteChat(activeId));
@@ -7515,7 +7515,7 @@ async function pullCloud(){
       writeWorkspace(character,merged);
       if(character===vexCharacter){
         chats=merged.chats; memory=merged.memory; activeId=merged.activeId; history=active().messages;
-        agentState=merged.agent; memoryPaused=merged.memoryPaused; activeProjectFilter=merged.projectFilter;
+        agentState=merged.agent; memoryPaused=merged.memoryPaused; activeProjectFilter=''; /* sidebarclean */
       }
     }
     renderChatList(); renderMemory(); try{renderAgent();renderProactiveCard();paintProjects();}catch(e){}
@@ -14528,6 +14528,7 @@ function paintFolders(){
 }
 function totalChats(){try{return (chats||[]).length}catch(e){return 0}}
 function buildFolders(){
+ return true; /* sidebarclean v43: folders UI removed, data preserved */
  if($('gapsFolders'))return true;
  var list=$('chatList');if(!list||!list.parentNode)return false;
  var panel=document.createElement('div');
@@ -16421,5 +16422,49 @@ h1,h2,h3,h4{font-family:var(--luna-font)!important}
 code,pre,kbd,samp,.code-block,.code-block *, .code-output,
 .phase2-panel textarea{font-family:var(--luna-mono)!important}
 </style>
+<!-- Luna sidebar clean (vex-v43): folders panel removed from sidebar.
+     Folder/project DATA (chats' project field, saved project names) is
+     preserved untouched — only the sidebar UI is gone and any active
+     folder filter resets to All chats so no chat can hide. -->
+<style id="luna-sidebarclean-css">
+#gapsFolders,
+#sidebar [data-gaps-filter],#sidebar [data-gaps-del],
+#gapsMoveSelect,#gapsFolderName,#gapsFolderCreate,
+label[for="projectFilter"],#projectFilter,#currentProject,
+#projectName,#projectCreate,#projectAssign,.project-tag
+{display:none!important}
+</style>
+<script id="luna-sidebarclean-js">
+(function(){
+'use strict';
+/* Reset every workspace's folder filter to All chats (filter only —
+   project names and each chat's project field stay exactly as saved). */
+var FILTER_KEYS=['vex-project-filter','luna-ezra-ezra-project-filter',
+ 'luna-group-project-filter'];
+function resetFilter(){
+ try{activeProjectFilter=''}catch(e){}
+ FILTER_KEYS.forEach(function(k){
+  try{localStorage.setItem(k,'')}catch(e){}});
+}
+function removeFolderUi(){
+ var p=document.getElementById('gapsFolders');
+ if(p&&p.parentNode)p.parentNode.removeChild(p);
+}
+resetFilter();
+removeFolderUi();
+try{if(typeof renderChatList==='function')renderChatList()}catch(e){}
+/* Belt and braces: if anything re-inserts the panel, take it back out.
+   buildFolders() is also patched to a no-op in this build. */
+try{
+ var sidebar=document.getElementById('sidebar');
+ if(sidebar&&window.MutationObserver){
+  new MutationObserver(function(){removeFolderUi()})
+   .observe(sidebar,{childList:true,subtree:true});
+ }
+}catch(e){}
+try{window.__lunaSidebarCleanTest={resetFilter:resetFilter,
+ removeFolderUi:removeFolderUi,filterKeys:FILTER_KEYS.slice()}}catch(e){}
+})();
+</script>
 </body>
 </html>
