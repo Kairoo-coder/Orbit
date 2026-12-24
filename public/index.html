@@ -15908,5 +15908,484 @@ try{window.__lunaSendfix2Test={dispatch:dispatch,toast:toast,busy:busy}}catch(e)
 })();
 </script>
 
+<style id="luna-five-css">
+/* Luna Five pack (vex-v41) ELEGANT revision: 1 visual identity,
+   2 first-time try, 3 share cards, 5 mobile. (4 personality in
+   lib/orbit.js.) True-black, refined violet, serif display,
+   generous spacing, hairlines — premium, instantly Luna.
+   Fail-safe: core send never depends on this layer. */
+:root{--five-violet:#a78bfa;--five-violet-soft:#c4b5fd;
+ --five-ink:#eceaf2;--five-mut:#a49fb3;
+ --five-line:rgba(167,139,250,.28);--five-surface:#0c0c11;
+ --five-serif:Georgia,"Times New Roman",Times,serif}
+/* 1 — recognisable, classy: letterspaced wordmark + quiet moon */
+.brand h1{letter-spacing:.34em;text-transform:uppercase;font-size:19px;
+ font-weight:600;line-height:1.1;color:var(--five-ink)}
+.brand h1::after{content:" \263E";color:var(--five-violet);letter-spacing:0;font-size:15px}
+.brand p{color:var(--five-mut)!important;font-weight:500;letter-spacing:.14em;
+ text-transform:uppercase;font-size:10.5px!important}
+.brand .app-logo,.sf-logo{border-radius:26%;
+ box-shadow:0 0 0 1px var(--five-line),0 14px 40px rgba(0,0,0,.6)}
+.sf-logo{width:84px!important;height:84px!important;margin-bottom:26px!important}
+.sf-eyebrow{display:inline-block;background:none;color:var(--five-violet-soft)!important;
+ font-size:11.5px!important;font-weight:600!important;letter-spacing:.34em!important;
+ text-transform:uppercase;padding:0 0 14px;border-bottom:1px solid var(--five-line);
+ border-radius:0}
+.sf-hero{margin-top:5vh}
+.sf-hero h2{font-family:var(--five-serif);font-size:clamp(46px,9vw,72px)!important;
+ font-weight:400;line-height:1.04!important;letter-spacing:-.01em!important;
+ color:var(--five-ink)}
+.sf-hero h2 em{font-style:italic;color:var(--five-violet-soft)!important;
+ background:none!important;-webkit-text-fill-color:var(--five-violet-soft)}
+.sf-sub{font-size:16.5px!important;color:var(--five-mut)!important;
+ max-width:500px!important;line-height:1.65!important;font-weight:400}
+.sf-ask{border:1px solid var(--five-line)!important;border-radius:999px!important;
+ background:var(--five-surface)!important;
+ box-shadow:0 18px 50px rgba(0,0,0,.55)!important}
+.sf-ask-btn{background:#f4f2fa!important;color:#0a0a0f!important;
+ font-size:15px!important;font-weight:600!important;letter-spacing:.02em;
+ padding:14px 26px!important;border-radius:999px!important;box-shadow:none}
+#splash,.splash{background:#000!important}
+.character-btn[aria-pressed="true"]{border-color:var(--five-violet)!important;
+ box-shadow:0 0 0 1px var(--five-line)}
+html[data-theme="dark"] .send{background:#f4f2fa!important;color:#0a0a0f!important;
+ box-shadow:none}
+#form:focus-within{border-color:rgba(167,139,250,.55);
+ box-shadow:0 0 0 3px rgba(167,139,250,.12)}
+/* 2 — 10-second lie check, refined */
+.five-try{margin:38px auto 4px;max-width:540px;text-align:center}
+.five-try p{margin:0 0 18px;font-size:11.5px;font-weight:600;letter-spacing:.32em;
+ text-transform:uppercase;color:var(--five-violet-soft)}
+.five-try-row{display:flex;flex-direction:column;gap:10px}
+.five-try button{min-height:56px;border:1px solid var(--five-line);
+ background:rgba(255,255,255,.02);color:var(--five-ink);font:inherit;
+ font-family:var(--five-serif);font-style:italic;font-size:16.5px;
+ font-weight:400;border-radius:16px;padding:14px 22px;cursor:pointer;
+ text-align:left;transition:border-color .18s,background .18s}
+.five-try button::after{content:" \2192";float:right;font-style:normal;
+ color:var(--five-violet);font-weight:400}
+.five-try button:hover{border-color:rgba(167,139,250,.6);
+ background:rgba(167,139,250,.06)}
+.five-try button:active{transform:scale(.99)}
+.five-trust{margin:20px 0 0;color:var(--five-mut);font-size:13.5px;letter-spacing:.04em}
+.five-trust b{color:var(--five-ink);font-weight:600}
+/* 3 — share card modal, minimal premium */
+.five-modal{position:fixed;inset:0;z-index:230;display:grid;place-items:center;
+ padding:16px;background:rgba(0,0,0,.9);overflow-y:auto}
+.five-modal[hidden]{display:none!important}
+.five-card{width:100%;max-width:440px;background:#0a0a0f;color:var(--five-ink);
+ border:1px solid var(--five-line);border-radius:24px;padding:26px;
+ box-shadow:0 34px 90px rgba(0,0,0,.7)}
+.five-card h3{margin:0;font-family:var(--five-serif);font-size:24px;font-weight:400;
+ letter-spacing:.01em}
+.five-card h3::after{content:" \263E";color:var(--five-violet);font-size:17px}
+.five-head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.five-close{min-height:44px;border:1px solid #2a2a33;background:none;
+ color:var(--five-mut);font:inherit;font-weight:500;border-radius:999px;
+ padding:10px 18px;cursor:pointer}
+.five-desc{color:var(--five-mut);font-size:14px;line-height:1.6;margin:10px 0 18px}
+.five-fmt{display:flex;gap:8px;margin:0 0 16px}
+.five-fmt button{flex:1;min-height:48px;border:1px solid #26262f;background:none;
+ color:var(--five-mut);font:inherit;font-weight:600;font-size:14px;
+ border-radius:999px;cursor:pointer}
+.five-fmt button[aria-pressed="true"]{background:#f4f2fa;color:#0a0a0f;border-color:transparent}
+#fiveSharePreview{display:block;width:100%;max-height:54vh;object-fit:contain;
+ border-radius:16px;border:1px solid #22222b;background:#000}
+.five-row{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.five-btn{flex:1;min-height:52px;border:1px solid #26262f;background:none;
+ color:var(--five-ink);font:inherit;font-weight:600;font-size:15px;
+ border-radius:999px;padding:12px;cursor:pointer}
+.five-btn.primary{background:#f4f2fa;color:#0a0a0f;border-color:transparent}
+.five-note{color:var(--five-mut);font-size:13px;min-height:18px;margin:12px 0 0}
+/* 5 — mobile: clean pills, big targets, safe area */
+#fiveQuick{display:none}
+@media(max-width:820px){
+ #fiveQuick{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;
+  padding:10px 14px 4px;-webkit-overflow-scrolling:touch}
+ #fiveQuick::-webkit-scrollbar{display:none}
+ body.luna-first-run #fiveQuick{display:none}
+ #fiveQuick button{flex:none;min-height:46px;border:1px solid #26262f;
+  background:rgba(255,255,255,.03);color:var(--five-ink);font:inherit;
+  font-size:14.5px;font-weight:500;letter-spacing:.01em;
+  border-radius:999px;padding:11px 18px;cursor:pointer}
+ #fiveQuick button:first-child{border-color:var(--five-line);
+  color:var(--five-violet-soft)}
+ #fiveQuick button:last-child{border-color:rgba(244,242,250,.45)}
+ #fiveQuick button:active{transform:scale(.97)}
+ .side-btn,.cleanui-nav-btn,.character-btn{min-height:50px}
+ .msg-action-btn{min-height:44px;padding:10px 12px}
+ #input{font-size:16px}
+ #form{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+ #sidebar{overflow-y:auto!important;-webkit-overflow-scrolling:touch}
+ #installBtn{min-height:50px;border:1px solid var(--five-line)!important;
+  font-weight:600}
+ .sf-chip{min-height:50px}
+ .lob-skip{min-height:44px;padding:10px 8px}
+}
+@media(prefers-reduced-motion:reduce){.five-try button,#fiveQuick button{transition:none}}
+</style>
+<script id="luna-five-js">
+(function(){
+'use strict';
+function $(id){return document.getElementById(id)}
+function lsSet(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+var SHARE_LINE="Try Luna ✨ the AI that knows when you're lying";
+var TRY_PROMPTS=[
+ 'I studied for five hours today and I definitely did not game at all. Believe me?',
+ "I'll start tomorrow, honest.",
+ 'I have no homework at all today. None.'];
+var QUICK=[
+ ['Arena','cleanuiArenaBtn'],['Trending','cleanuiTrendingBtn'],
+ ['Challenges','cleanuiChallengesBtn'],['Study','cleanuiStudyBtn'],
+ ['Work','cleanuiWorkBtn'],['Features','cleanuiFeaturesBtn'],
+ ['Install Luna','installBtn']];
+function onboardingOpen(){
+  var o=$('lunaOnboard');
+  return !!(o&&!o.hidden&&o.offsetParent!==null);
+}
+function toast(msg){
+  try{
+    if(window.__lunaSendfix2Test&&window.__lunaSendfix2Test.toast){
+      window.__lunaSendfix2Test.toast(msg);return;
+    }
+  }catch(e){}
+  var t=$('fiveToast');
+  if(!t){t=document.createElement('div');t.id='fiveToast';t.setAttribute('role','alert');
+    t.style.cssText='position:fixed;left:50%;bottom:96px;transform:translateX(-50%);'+
+     'z-index:240;background:#111;color:#fff;border:1px solid rgba(167,139,250,.5);border-radius:14px;'+
+     'padding:12px 18px;font-size:14.5px;max-width:90vw;text-align:center';
+    document.body.appendChild(t);}
+  t.textContent=msg;t.hidden=false;
+  clearTimeout(t._h);t._h=setTimeout(function(){t.hidden=true},3400);
+}
+/* Send through the real composer so sendfix guards/toasts/draft
+   preservation all apply. Never remove the hero before dispatch. */
+function sendPrompt(text){
+  if(onboardingOpen()){
+    toast('Finish or skip the intro first — then try the lie check.');
+    var skip=document.querySelector('#lunaOnboard .lob-skip');
+    if(skip)skip.focus();
+    return false;
+  }
+  var input=$('input'),sendBtn=$('send');
+  if(!input||!sendBtn){toast('Chat is still loading — try again in a second.');return false}
+  if(sendBtn.disabled||document.querySelector('.msg.typing')){
+    toast('Luna is still replying — wait a sec. Your text is still here.');
+    return false;
+  }
+  input.value=text;
+  input.dispatchEvent(new Event('input',{bubbles:true}));
+  sendBtn.click();
+  /* Hero steps aside only once a user bubble proves it sent. */
+  var before=document.querySelectorAll('.msg.user').length;
+  setTimeout(function(){
+    if(document.querySelectorAll('.msg.user').length>before){
+      lsSet('luna-first-chat-done','1');
+      document.body.classList.remove('luna-first-run');
+      var hero=$('simpleFirstHero');if(hero)hero.remove();
+    }
+  },900);
+  return true;
+}
+/* 2 — enhance first-run hero (returning users never see it) */
+function enhanceHero(){
+  var hero=$('simpleFirstHero');
+  if(!hero||hero.dataset.five)return;
+  hero.dataset.five='1';
+  var eyebrow=hero.querySelector('.sf-eyebrow');
+  if(eyebrow)eyebrow.textContent='Luna ☾ Honest, not polite';
+  var box=document.createElement('div');
+  box.className='five-try';box.id='fiveTry';
+  box.innerHTML='<p>10-second lie check — tap one</p><div class="five-try-row">'+
+   TRY_PROMPTS.map(function(p,i){
+     return '<button type="button" data-five-try="'+i+'">“'+p+'”</button>';
+   }).join('')+'</div>'+
+   '<p class="five-trust"><b>Free. No sign-up.</b> One tap and Luna judges it.</p>';
+  var note=hero.querySelector('.sf-note');
+  if(note)note.parentNode.insertBefore(box,note);else hero.appendChild(box);
+  box.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-five-try]'):null;
+    if(b)sendPrompt(TRY_PROMPTS[Number(b.dataset.fiveTry)]);
+  });
+}
+/* 5 — mobile quick actions (CSS shows them only on phones) */
+function buildQuick(){
+  if($('fiveQuick'))return true;
+  var form=$('form');if(!form||!form.parentNode)return false;
+  var bar=document.createElement('nav');
+  bar.id='fiveQuick';bar.setAttribute('aria-label','Quick actions');
+  bar.innerHTML=QUICK.map(function(q){
+    return '<button type="button" data-five-quick="'+q[1]+'">'+q[0]+'</button>';
+  }).join('');
+  form.parentNode.insertBefore(bar,form);
+  bar.addEventListener('click',function(e){
+    var b=e.target.closest?e.target.closest('[data-five-quick]'):null;
+    if(!b)return;
+    var target=$(b.dataset.fiveQuick);
+    if(target){target.click();return}
+    var toggle=$('sidebarToggle');
+    if(toggle){toggle.click();toast('Pick it from the menu.')}
+  });
+  return true;
+}
+/* 3 — share card v2: post 1080x1350 / story 1080x1920 */
+function wrapLines(ctx,text,maxWidth,maxLines){
+  var words=String(text||'').replace(/\s+/g,' ').trim().split(' '),lines=[],line='';
+  for(var i=0;i<words.length;i++){
+    var test=line?line+' '+words[i]:words[i];
+    if(ctx.measureText(test).width>maxWidth&&line){
+      lines.push(line);line=words[i];
+      if(lines.length===maxLines)break;
+    }else line=test;
+  }
+  if(lines.length<maxLines&&line)lines.push(line);
+  if(lines.length===maxLines&&words.join(' ').length>lines.join(' ').length)
+    lines[maxLines-1]=lines[maxLines-1].replace(/…?$/,'…');
+  return lines;
+}
+function rr(ctx,x,y,w,h,r){
+  ctx.beginPath();ctx.moveTo(x+r,y);
+  ctx.arcTo(x+w,y,x+w,y+h,r);ctx.arcTo(x+w,y+h,x,y+h,r);
+  ctx.arcTo(x,y+h,x,y,r);ctx.arcTo(x,y,x+w,y,r);ctx.closePath();
+}
+function moon(ctx,cx,cy,r){
+  ctx.save();ctx.fillStyle='#a78bfa';
+  ctx.beginPath();ctx.arc(cx,cy,r,0,Math.PI*2);ctx.fill();
+  ctx.globalCompositeOperation='destination-out';
+  ctx.beginPath();ctx.arc(cx+r*.45,cy-r*.25,r*.82,0,Math.PI*2);ctx.fill();
+  ctx.restore();
+}
+function stars(ctx,W,H){
+  ctx.save();ctx.fillStyle='rgba(255,255,255,.5)';
+  var seed=42;
+  for(var i=0;i<42;i++){
+    seed=(seed*1103515245+12345)%2147483648;
+    var x=seed%W;seed=(seed*1103515245+12345)%2147483648;
+    var y=seed%H,r=(seed%2)+1;
+    ctx.globalAlpha=.08+(seed%30)/100;
+    ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+  }
+  ctx.restore();
+}
+function loadLogo(){
+  return new Promise(function(resolve){
+    var img=new Image(),done=false;
+    function fin(v){if(!done){done=true;resolve(v)}}
+    img.onload=function(){fin(img)};img.onerror=function(){fin(null)};
+    setTimeout(function(){fin(null)},1800);
+    img.src='/luna-hero-logo.png';
+  });
+}
+async function makeCard(ex,story){
+  var W=1080,H=story?1920:1350,M=96;
+  var canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+  var ctx=canvas.getContext('2d');
+  if(!ctx)throw new Error('no canvas');
+  ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+  /* one whisper of violet, top corner only */
+  var g=ctx.createRadialGradient(W,0,0,W,0,720);
+  g.addColorStop(0,'rgba(109,91,208,.20)');g.addColorStop(1,'rgba(0,0,0,0)');
+  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
+  stars(ctx,W,H);
+  ctx.strokeStyle='rgba(167,139,250,.35)';ctx.lineWidth=2;
+  rr(ctx,40,40,W-80,H-80,36);ctx.stroke();
+  var logo=await loadLogo();
+  if(logo){ctx.save();rr(ctx,M,M,104,104,26);ctx.clip();
+    ctx.drawImage(logo,M,M,104,104);ctx.restore();
+    ctx.strokeStyle='rgba(167,139,250,.4)';ctx.lineWidth=2;
+    rr(ctx,M,M,104,104,26);ctx.stroke();}
+  else moon(ctx,M+52,M+52,44);
+  ctx.fillStyle='#eceaf2';ctx.font='600 54px system-ui, sans-serif';
+  ctx.fillText('L U N A',M+142,M+62);
+  moon(ctx,M+142+ctx.measureText('L U N A').width+44,M+42,20);
+  ctx.fillStyle='#a78bfa';ctx.font='600 25px system-ui, sans-serif';
+  ctx.fillText('H O N E S T ,   N O T   P O L I T E .',M+144,M+108);
+  var y=M+196;
+  ctx.fillStyle='rgba(167,139,250,.35)';ctx.fillRect(M,y,W-M*2,1);y+=72;
+  var footY=H-(story?300:238);
+  function label(t){ctx.fillStyle='#a49fb3';
+    ctx.font='600 24px system-ui, sans-serif';ctx.fillText(t,M,y);y+=54}
+  function serif(text,size,maxLines,italic){
+    ctx.font=(italic?'italic ':'')+'400 '+size+'px Georgia, "Times New Roman", serif';
+    var lines=wrapLines(ctx,text,W-M*2,maxLines);
+    ctx.fillStyle='#eceaf2';
+    lines.forEach(function(l){ctx.fillText(l,M,y);y+=Math.round(size*1.32)});
+    y+=18;
+  }
+  if(ex.user){label('Y O U   S A I D');serif('“'+ex.user+'”',42,3,true);y+=26}
+  if(ex.badge){
+    var badge=ex.badge+(ex.suspicion?'  ·  '+ex.suspicion+'%':'');
+    ctx.font='600 27px system-ui, sans-serif';
+    var bw=ctx.measureText(badge).width+84;
+    ctx.strokeStyle=ex.badge==='CHECKS OUT'?'rgba(110,231,168,.55)'
+      :'rgba(167,139,250,.55)';ctx.lineWidth=2;
+    rr(ctx,M,y-40,bw,62,31);ctx.stroke();
+    ctx.fillStyle=ex.badge==='CHECKS OUT'?'#6ee7a8':'#c4b5fd';
+    ctx.beginPath();ctx.arc(M+34,y-9,7,0,Math.PI*2);ctx.fill();
+    ctx.fillText(badge,M+56,y);
+    y+=62;
+    if(ex.suspicion){
+      ctx.fillStyle='rgba(255,255,255,.10)';
+      rr(ctx,M,y,W-M*2,6,3);ctx.fill();
+      ctx.fillStyle='#a78bfa';
+      rr(ctx,M,y,Math.max(6,(W-M*2)*Math.min(100,ex.suspicion)/100),6,3);ctx.fill();
+      y+=56;
+    }else y+=24;
+  }
+  label('L U N A   S A I D');
+  var qSize=story?54:50;
+  var room=Math.floor((footY-24-y)/(qSize*1.32));
+  serif(ex.reply||'Honest, not polite. Ask me anything.',qSize,
+    Math.max(2,Math.min(story?10:6,room)),false);
+  ctx.fillStyle='rgba(167,139,250,.35)';ctx.fillRect(M,footY-56,W-M*2,1);
+  ctx.fillStyle='#eceaf2';ctx.font='italic 400 42px Georgia, "Times New Roman", serif';
+  wrapLines(ctx,SHARE_LINE,W-M*2,2).forEach(function(l,i){
+    ctx.fillText(l,M,footY+i*56)});
+  ctx.fillStyle='#c4b5fd';ctx.font='600 36px system-ui, sans-serif';
+  ctx.fillText('askluna.vercel.app',M,H-92);
+  ctx.fillStyle='#a49fb3';ctx.font='500 28px system-ui, sans-serif';
+  ctx.textAlign='right';ctx.fillText('Free · No sign-up',W-M,H-92);
+  ctx.textAlign='left';
+  var blob=await new Promise(function(r){
+    if(canvas.toBlob)canvas.toBlob(r,'image/png');else r(null)});
+  if(!blob)throw new Error('canvas export failed');
+  return blob;
+}
+function exchangeFromMsg(msg){
+  var ex={user:'',reply:'',badge:'',suspicion:0};
+  try{
+    var nodes=Array.prototype.slice.call(document.querySelectorAll('.msg'));
+    var idx=nodes.indexOf(msg);
+    for(var i=idx-1;i>=0;i--){
+      if(nodes[i].classList.contains('user')){
+        ex.user=(nodes[i].innerText||'').trim().slice(0,300);break;
+      }
+    }
+    var text=(msg.innerText||msg.textContent||'').trim();
+    var m=text.match(/(CHECKS OUT|NOT BUYING IT|CAUGHT YOU)(?:\s*·\s*suspicion\s*(\d+)%?)?/i);
+    if(m){ex.badge=m[1].toUpperCase();ex.suspicion=Number(m[2])||0}
+    ex.reply=text
+      .replace(/(CHECKS OUT|NOT BUYING IT|CAUGHT YOU)(\s*·\s*suspicion\s*\d+%?)?/gi,'')
+      .replace(/\b(Listen|Copy|Regenerate|Report|Share card|Branch|Try again)\b/g,'')
+      .replace(/\s+/g,' ').trim().slice(0,700);
+  }catch(e){}
+  return ex;
+}
+var shareBlob=null,shareEx=null,shareStory=false;
+function ensureModal(){
+  if($('fiveShareModal'))return;
+  var wrap=document.createElement('div');
+  wrap.innerHTML='<div class="five-modal" id="fiveShareModal" hidden role="dialog" '+
+   'aria-modal="true" aria-labelledby="fiveShareTitle"><div class="five-card">'+
+   '<div class="five-head"><h3 id="fiveShareTitle">Share this moment</h3>'+
+   '<button type="button" class="five-close" id="fiveShareClose">Close</button></div>'+
+   '<p class="five-desc">A Luna card from this reply. Nothing posts until you share it.</p>'+
+   '<div class="five-fmt" role="group" aria-label="Card size">'+
+   '<button type="button" id="fiveFmtPost" aria-pressed="true">Post · 4:5</button>'+
+   '<button type="button" id="fiveFmtStory" aria-pressed="false">Story · 9:16</button></div>'+
+   '<img id="fiveSharePreview" alt="Preview of your Luna share card">'+
+   '<div class="five-row"><button type="button" class="five-btn primary" id="fiveShareShare">Share</button>'+
+   '<button type="button" class="five-btn" id="fiveShareDownload">Download</button>'+
+   '<button type="button" class="five-btn" id="fiveShareCopy">Copy</button></div>'+
+   '<p class="five-note" id="fiveShareStatus" role="status" aria-live="polite"></p>'+
+   '</div></div>';
+  document.body.appendChild(wrap);
+  var modal=$('fiveShareModal');
+  $('fiveShareClose').addEventListener('click',function(){modal.hidden=true});
+  modal.addEventListener('click',function(e){if(e.target===modal)modal.hidden=true});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape')modal.hidden=true});
+  $('fiveFmtPost').addEventListener('click',function(){setFormat(false)});
+  $('fiveFmtStory').addEventListener('click',function(){setFormat(true)});
+  $('fiveShareDownload').addEventListener('click',download);
+  $('fiveShareShare').addEventListener('click',shareIt);
+  $('fiveShareCopy').addEventListener('click',copyIt);
+}
+function status(t){var s=$('fiveShareStatus');if(s)s.textContent=t}
+async function renderCard(){
+  status('Making your card…');
+  try{
+    shareBlob=await makeCard(shareEx||{},shareStory);
+    var img=$('fiveSharePreview');
+    if(img.dataset.url)URL.revokeObjectURL(img.dataset.url);
+    var url=URL.createObjectURL(shareBlob);
+    img.dataset.url=url;img.src=url;
+    status('Card ready — share it anywhere.');
+  }catch(e){status('Could not make the card here — download may still work after retry.')}
+}
+function setFormat(story){
+  shareStory=!!story;
+  $('fiveFmtPost').setAttribute('aria-pressed',String(!shareStory));
+  $('fiveFmtStory').setAttribute('aria-pressed',String(shareStory));
+  renderCard();
+}
+function fileName(){return shareStory?'luna-story-card.png':'luna-share-card.png'}
+function download(){
+  if(!shareBlob)return;
+  var a=document.createElement('a');
+  a.href=URL.createObjectURL(shareBlob);a.download=fileName();
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(function(){URL.revokeObjectURL(a.href)},4000);
+  status('Downloaded.');
+}
+async function shareIt(){
+  try{
+    if(!shareBlob)return;
+    var file=new File([shareBlob],fileName(),{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      await navigator.share({files:[file],title:'Luna',
+        text:SHARE_LINE+' — https://askluna.vercel.app'});
+    }else if(navigator.share){
+      await navigator.share({title:'Luna',text:SHARE_LINE,
+        url:'https://askluna.vercel.app'});
+      status('Image sharing is not supported here — download the PNG and post it.');
+    }else{download();status('Sharing is not supported here — PNG downloaded instead.')}
+  }catch(e){
+    if(e&&e.name!=='AbortError')status('Share failed — download the PNG instead.');
+  }
+}
+async function copyIt(){
+  try{
+    if(!shareBlob||!navigator.clipboard||typeof ClipboardItem==='undefined')
+      throw new Error('no image clipboard');
+    await navigator.clipboard.write([new ClipboardItem({'image/png':shareBlob})]);
+    status('Card image copied.');
+  }catch(e){status('Copying images is not supported here — download instead.')}
+}
+function openCard(msg){
+  ensureModal();
+  shareEx=exchangeFromMsg(msg);
+  shareStory=false;
+  $('fiveFmtPost').setAttribute('aria-pressed','true');
+  $('fiveFmtStory').setAttribute('aria-pressed','false');
+  $('fiveShareModal').hidden=false;
+  renderCard();
+}
+/* Intercept the old result-card button (capture, before its handler)
+   so every reply gets the new card. Other share flows untouched. */
+window.addEventListener('click',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('.upg-share-btn'):null;
+  if(!b)return;
+  e.preventDefault();e.stopPropagation();
+  var msg=b.closest?b.closest('.msg'):null;
+  if(msg)openCard(msg);
+},true);
+/* Disabled send never fires click, so busy taps would be silent.
+   pointerdown still fires: surface the reason, keep the draft. */
+document.addEventListener('pointerdown',function(e){
+  var b=e.target&&e.target.closest?e.target.closest('#send'):null;
+  if(b&&b.disabled)toast('Luna is still replying — wait a sec. Your text is still here.');
+},true);
+var tries=0;
+var iv=setInterval(function(){
+  tries++;
+  try{enhanceHero();buildQuick()}catch(e){}
+  if(tries>80)clearInterval(iv);
+},200);
+try{window.__lunaFiveTest={makeCard:makeCard,wrapLines:wrapLines,
+  exchangeFromMsg:exchangeFromMsg,tryPrompts:TRY_PROMPTS,quick:QUICK,
+  shareLine:SHARE_LINE}}catch(e){}
+})();
+</script>
+
 </body>
 </html>
