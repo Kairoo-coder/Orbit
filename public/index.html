@@ -6,6 +6,9 @@
 <title>Luna — Honest, not polite.</title>
 <meta name="description" content="Try Luna ✨ the AI that knows when you're lying. Brutally honest, funny friend — on your side, but she will call out your excuses.">
 <meta name="theme-color" content="#000000">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://askluna.vercel.app/">
 <link rel="manifest" href="/manifest.webmanifest?v=hero1">
 <link rel="apple-touch-icon" sizes="180x180" href="/luna-hero-apple-touch.png">
@@ -8526,10 +8529,10 @@ async function makeShareCard(){
     ax+=104;
   }
   ctx.fillStyle='#ffffff';
-  ctx.font='800 64px system-ui, sans-serif';
+  ctx.font='600 64px "Fraunces", Georgia, serif';
   ctx.fillText(name,ax+24,132);
   ctx.fillStyle='#c9c2e0';
-  ctx.font='500 34px system-ui, sans-serif';
+  ctx.font='500 34px "Fraunces", Georgia, serif';
   ctx.fillText('Honest, not polite.',ax+26,182);
   let y=292;
   function bubble(label,text,fill,alignRight){
@@ -8542,17 +8545,17 @@ async function makeShareCard(){
     roundRectPath(ctx,boxX,y,boxW,boxH,34); ctx.fill();
     ctx.strokeStyle='rgba(255,255,255,.18)'; ctx.lineWidth=2; ctx.stroke();
     ctx.fillStyle='rgba(255,255,255,.72)';
-    ctx.font='700 26px system-ui, sans-serif';
+    ctx.font='600 26px "Fraunces", Georgia, serif';
     ctx.fillText(label.toUpperCase(),boxX+36,y+46);
     ctx.fillStyle='#ffffff';
-    ctx.font='500 38px system-ui, sans-serif';
+    ctx.font='500 38px "Fraunces", Georgia, serif';
     lines.forEach((line,i)=>ctx.fillText(line,boxX+36,y+104+i*46));
     y+=boxH+36;
   }
   bubble('You',userText,'rgba(255,255,255,.10)',true);
   if(ex.badge){
     const badgeText=ex.badge+(ex.badge!=='CHECKS OUT'?' · suspicion '+ex.suspicion+'%':'');
-    ctx.font='800 28px system-ui, sans-serif';
+    ctx.font='600 28px "Fraunces", Georgia, serif';
     const bw=ctx.measureText(badgeText).width+56;
     ctx.fillStyle=ex.badge==='CHECKS OUT'?'rgba(22,163,74,.85)'
       :ex.badge==='CAUGHT YOU'?'rgba(220,38,38,.9)':'rgba(217,119,6,.9)';
@@ -8563,11 +8566,11 @@ async function makeShareCard(){
   }
   bubble(name,replyText,'rgba(124,58,237,.30)',false);
   ctx.fillStyle='#ffffff';
-  ctx.font='800 44px system-ui, sans-serif';
+  ctx.font='600 44px "Fraunces", Georgia, serif';
   const footerLines=allWrapWords('Try Luna ✨ the AI that knows when you\'re lying',34,2);
   footerLines.forEach((line,i)=>ctx.fillText(line,72,H-168+i*54));
   ctx.fillStyle='#f0abfc';
-  ctx.font='700 40px system-ui, sans-serif';
+  ctx.font='600 40px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',72,H-52);
   shareCardBlob=await new Promise(resolve=>canvas.toBlob(resolve,'image/png'));
   if(!shareCardBlob)throw new Error('canvas export failed');
@@ -10785,9 +10788,9 @@ async function makeResultCard(ex){
   var logo=await loadImg('/luna-hero-logo.png');
   if(logo){ctx.save();roundRect(ctx,72,72,112,112,28);ctx.clip();
     ctx.drawImage(logo,72,72,112,112);ctx.restore()}
-  ctx.fillStyle='#ffffff';ctx.font='700 62px system-ui, sans-serif';
+  ctx.fillStyle='#ffffff';ctx.font='600 62px "Fraunces", Georgia, serif';
   ctx.fillText('Luna',216,132);
-  ctx.fillStyle='#a3a3a3';ctx.font='500 34px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='500 34px "Fraunces", Georgia, serif';
   ctx.fillText(cardKind(ex.user)+' · Honest, not polite.',218,180);
   var y=268;
   function bubble(label,text,fill,maxLines){
@@ -10795,25 +10798,25 @@ async function makeResultCard(ex){
     var boxH=64+lines.length*48+30;
     ctx.fillStyle=fill;roundRect(ctx,72,y,W-144,boxH,32);ctx.fill();
     ctx.strokeStyle='#262626';ctx.lineWidth=2;ctx.stroke();
-    ctx.fillStyle='#a3a3a3';ctx.font='700 26px system-ui, sans-serif';
+    ctx.fillStyle='#a3a3a3';ctx.font='600 26px "Fraunces", Georgia, serif';
     ctx.fillText(label.toUpperCase(),108,y+48);
-    ctx.fillStyle='#ffffff';ctx.font='500 39px system-ui, sans-serif';
+    ctx.fillStyle='#ffffff';ctx.font='500 39px "Fraunces", Georgia, serif';
     lines.forEach(function(line,i){ctx.fillText(line,108,y+108+i*48)});
     y+=boxH+34;
   }
   if(ex.user)bubble('You',ex.user,'#111111',4);
   if(ex.badge){
     var badge=ex.badge+(ex.badge!=='CHECKS OUT'?' · suspicion '+ex.suspicion+'%':'');
-    ctx.font='700 29px system-ui, sans-serif';
+    ctx.font='600 29px "Fraunces", Georgia, serif';
     var bw=ctx.measureText(badge).width+56;
     ctx.fillStyle='#ffffff';roundRect(ctx,72,y,bw,56,28);ctx.fill();
     ctx.fillStyle='#000000';ctx.fillText(badge,100,y+38);y+=90;
   }
   bubble('Luna',ex.reply||'Honest, not polite. Ask me anything.','#111111',8);
-  ctx.fillStyle='#ffffff';ctx.font='700 43px system-ui, sans-serif';
+  ctx.fillStyle='#ffffff';ctx.font='600 43px "Fraunces", Georgia, serif';
   wrapText("Try Luna ✨ the AI that knows when you're lying",36,2)
     .forEach(function(line,i){ctx.fillText(line,72,H-166+i*54)});
-  ctx.fillStyle='#a3a3a3';ctx.font='600 40px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='600 40px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',72,H-56);
   shareBlob=await new Promise(function(r){canvas.toBlob(r,'image/png')});
   if(!shareBlob)throw new Error('canvas export failed');
@@ -11743,12 +11746,12 @@ async function makeBattleCard(result){
   if(logo){ctx.save();ctx.beginPath();
     if(ctx.roundRect)ctx.roundRect(72,64,92,92,22);else ctx.rect(72,64,92,92);
     ctx.clip();ctx.drawImage(logo,72,64,92,92);ctx.restore();}
-  ctx.fillStyle='#fff';ctx.font='800 46px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 46px "Fraunces", Georgia, serif';
   ctx.fillText('BATTLE ARENA',190,108);
-  ctx.fillStyle='#a3a3a3';ctx.font='500 30px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='500 30px "Fraunces", Georgia, serif';
   ctx.fillText('One question. Two minds. One winner.',190,148);
   var y=216;
-  ctx.fillStyle='#fff';ctx.font='700 44px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 44px "Fraunces", Georgia, serif';
   wrapText(ctx,result.q,W-180,3).forEach(function(l){ctx.fillText(l,72,y);y+=56});
   y+=18;
   async function fighter(name,role,src,text,won){
@@ -11760,24 +11763,24 @@ async function makeBattleCard(result){
     var img=await loadImg(src);
     if(img){ctx.save();ctx.beginPath();ctx.arc(140,y+68,44,0,Math.PI*2);ctx.clip();
       ctx.drawImage(img,96,y+24,88,88);ctx.restore();}
-    ctx.fillStyle='#fff';ctx.font='800 40px system-ui, sans-serif';
+    ctx.fillStyle='#fff';ctx.font='600 40px "Fraunces", Georgia, serif';
     ctx.fillText(name+(won?' — WINNER':''),208,y+62);
-    ctx.fillStyle='#a3a3a3';ctx.font='500 28px system-ui, sans-serif';
+    ctx.fillStyle='#a3a3a3';ctx.font='500 28px "Fraunces", Georgia, serif';
     ctx.fillText(role,208,y+102);
-    ctx.fillStyle='#e5e5e5';ctx.font='500 33px system-ui, sans-serif';
+    ctx.fillStyle='#e5e5e5';ctx.font='500 33px "Fraunces", Georgia, serif';
     var ly=y+158;
     wrapText(ctx,text||'—',W-240,4).forEach(function(l){ctx.fillText(l,96,ly);ly+=44});
     y+=boxH+26;
   }
   await fighter('Luna','Creative mind','/luna.png',result.sections.luna,result.winner==='luna');
   await fighter('Ezra','Logical mind','/ezra.png',result.sections.ezra,result.winner==='ezra');
-  ctx.fillStyle='#fff';ctx.font='700 36px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 36px "Fraunces", Georgia, serif';
   ctx.fillText('Score — Luna '+result.tally.luna+' · Ezra '+result.tally.ezra+
     ' · Ties '+result.tally.tie,72,y+16);
-  ctx.font='800 40px system-ui, sans-serif';
+  ctx.font='600 40px "Fraunces", Georgia, serif';
   wrapText(ctx,'Try Luna ✨ the AI that knows when you\'re lying',W-180,2)
     .forEach(function(l,i){ctx.fillText(l,72,H-150+i*50)});
-  ctx.fillStyle='#a3a3a3';ctx.font='700 36px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='600 36px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',72,H-58);
   return new Promise(function(resolve){canvas.toBlob(resolve,'image/png')});
 }
@@ -12925,11 +12928,11 @@ async function makeDailyCard(r){
   var logo=await loadImg('/luna-hero-logo.png');
   if(logo){ctx.save();roundRect(ctx,72,64,92,92,22);ctx.clip();
     ctx.drawImage(logo,72,64,92,92);ctx.restore();}
-  ctx.fillStyle='#fff';ctx.font='800 46px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 46px "Fraunces", Georgia, serif';
   ctx.fillText('DAILY DEBATE',190,108);
-  ctx.fillStyle='#a3a3a3';ctx.font='500 30px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='500 30px "Fraunces", Georgia, serif';
   ctx.fillText(r.date+' · streak '+r.streak+(r.streak===1?' day':' days'),190,148);
-  var y=224;ctx.fillStyle='#fff';ctx.font='700 46px system-ui, sans-serif';
+  var y=224;ctx.fillStyle='#fff';ctx.font='600 46px "Fraunces", Georgia, serif';
   wrapText(ctx,r.topic.t,W-180,3).forEach(function(l){ctx.fillText(l,72,y);y+=58});
   y+=16;
   async function side(name,stance,src,text,won,colour){
@@ -12939,20 +12942,20 @@ async function makeDailyCard(r){
     var img=await loadImg(src);
     if(img){ctx.save();ctx.beginPath();ctx.arc(140,y+66,42,0,Math.PI*2);ctx.clip();
       ctx.drawImage(img,98,y+24,84,84);ctx.restore();}
-    ctx.fillStyle='#fff';ctx.font='800 38px system-ui, sans-serif';
+    ctx.fillStyle='#fff';ctx.font='600 38px "Fraunces", Georgia, serif';
     ctx.fillText(name+(won?' — WINNER':''),204,y+58);
-    ctx.fillStyle=colour;ctx.font='600 29px system-ui, sans-serif';
+    ctx.fillStyle=colour;ctx.font='600 29px "Fraunces", Georgia, serif';
     wrapText(ctx,stance,W-360,1).forEach(function(l){ctx.fillText(l,204,y+100)});
-    ctx.fillStyle='#e5e5e5';ctx.font='500 32px system-ui, sans-serif';
+    ctx.fillStyle='#e5e5e5';ctx.font='500 32px "Fraunces", Georgia, serif';
     var ly=y+152;
     wrapText(ctx,text||'—',W-240,4).forEach(function(l){ctx.fillText(l,96,ly);ly+=43});
     y+=boxH+24;
   }
   await side('Luna',r.topic.l,'/luna.png',r.sections.luna,r.winner==='luna','#c4b5fd');
   await side('Ezra',r.topic.e,'/ezra.png',r.sections.ezra,r.winner==='ezra','#7dd3fc');
-  ctx.fillStyle='#fff';ctx.font='800 39px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 39px "Fraunces", Georgia, serif';
   wrapText(ctx,SHARE_LINE,W-180,2).forEach(function(l,i){ctx.fillText(l,72,H-148+i*50)});
-  ctx.fillStyle='#a3a3a3';ctx.font='700 36px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='600 36px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',72,H-56);
   return new Promise(function(res){canvas.toBlob(res,'image/png')});
 }
@@ -13105,12 +13108,12 @@ async function makeWrappedCard(s,includeTitle){
   if(logo){ctx.save();roundRect(ctx,W/2-70,110,140,140,34);ctx.clip();
     ctx.drawImage(logo,W/2-70,110,140,140);ctx.restore();}
   ctx.textAlign='center';
-  ctx.fillStyle='#a3a3a3';ctx.font='700 34px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='600 34px "Fraunces", Georgia, serif';
   ctx.fillText('L U N A   W R A P P E D',W/2,330);
-  ctx.fillStyle='#fff';ctx.font='800 76px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 76px "Fraunces", Georgia, serif';
   wrapText(ctx,s.archetype.name,W-200,2).forEach(function(l,i){
     ctx.fillText(l,W/2,430+i*88)});
-  ctx.fillStyle='#d4d4d4';ctx.font='500 36px system-ui, sans-serif';
+  ctx.fillStyle='#d4d4d4';ctx.font='500 36px "Fraunces", Georgia, serif';
   wrapText(ctx,s.archetype.line,W-240,2).forEach(function(l,i){
     ctx.fillText(l,W/2,620+i*50)});
   var cells=[
@@ -13122,27 +13125,27 @@ async function makeWrappedCard(s,includeTitle){
     var x=gx+(i%2)*(gw+24),y=gy+Math.floor(i/2)*(gh+24);
     ctx.fillStyle='rgba(17,17,17,.92)';ctx.strokeStyle='#2a2a2a';ctx.lineWidth=2;
     roundRect(ctx,x,y,gw,gh,28);ctx.fill();ctx.stroke();
-    ctx.fillStyle='#fff';ctx.font='800 62px system-ui, sans-serif';
+    ctx.fillStyle='#fff';ctx.font='600 62px "Fraunces", Georgia, serif';
     ctx.fillText(cell[0],x+gw/2,y+88);
-    ctx.fillStyle='#a3a3a3';ctx.font='500 32px system-ui, sans-serif';
+    ctx.fillStyle='#a3a3a3';ctx.font='500 32px "Fraunces", Georgia, serif';
     ctx.fillText(cell[1],x+gw/2,y+140);
   });
   var y=gy+3*(gh+24)+36;
-  ctx.fillStyle='#fff';ctx.font='700 40px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 40px "Fraunces", Georgia, serif';
   ctx.fillText('Arena — Luna '+s.arena.luna+' · Ezra '+s.arena.ezra+
     ' · Ties '+s.arena.tie,W/2,y);y+=62;
-  ctx.fillStyle='#d4d4d4';ctx.font='500 36px system-ui, sans-serif';
+  ctx.fillStyle='#d4d4d4';ctx.font='500 36px "Fraunces", Georgia, serif';
   ctx.fillText('Daily Debate streak: '+s.dailyStreak+
     (s.dailyStreak===1?' day':' days')+' · Study: '+s.studyMinutes+' min',W/2,y);y+=62;
   if(includeTitle&&s.longestTitle){
-    ctx.fillStyle='#a3a3a3';ctx.font='500 34px system-ui, sans-serif';
+    ctx.fillStyle='#a3a3a3';ctx.font='500 34px "Fraunces", Georgia, serif';
     wrapText(ctx,'Longest chat: '+s.longestTitle,W-240,2).forEach(function(l){
       ctx.fillText(l,W/2,y);y+=48});
   }
-  ctx.fillStyle='#fff';ctx.font='800 44px system-ui, sans-serif';
+  ctx.fillStyle='#fff';ctx.font='600 44px "Fraunces", Georgia, serif';
   wrapText(ctx,SHARE_LINE,W-200,2).forEach(function(l,i){
     ctx.fillText(l,W/2,H-210+i*56)});
-  ctx.fillStyle='#a3a3a3';ctx.font='700 38px system-ui, sans-serif';
+  ctx.fillStyle='#a3a3a3';ctx.font='600 38px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',W/2,H-84);
   ctx.textAlign='left';
   return new Promise(function(res){canvas.toBlob(res,'image/png')});
@@ -13882,28 +13885,28 @@ function makeChallengeCard(result){
  g.addColorStop(0,'rgba(139,92,246,.45)');g.addColorStop(1,'rgba(139,92,246,0)');
  ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
  ctx.textAlign='left';
- ctx.fillStyle='#a78bfa';ctx.font='700 34px system-ui, sans-serif';
+ ctx.fillStyle='#a78bfa';ctx.font='600 34px "Fraunces", Georgia, serif';
  ctx.fillText('LUNA DAILY CHALLENGE',72,120);
- ctx.fillStyle='#fff';ctx.font='800 64px system-ui, sans-serif';
+ ctx.fillStyle='#fff';ctx.font='600 64px "Fraunces", Georgia, serif';
  wrapLines(ctx,result.title,W-144,3).forEach(function(l,i){
   ctx.fillText(l,72,220+i*76)});
- ctx.font='800 190px system-ui, sans-serif';ctx.fillStyle='#fff';
+ ctx.font='600 190px "Fraunces", Georgia, serif';ctx.fillStyle='#fff';
  ctx.fillText(String(result.score),72,640);
- ctx.font='700 44px system-ui, sans-serif';ctx.fillStyle='#a3a3a3';
+ ctx.font='600 44px "Fraunces", Georgia, serif';ctx.fillStyle='#a3a3a3';
  ctx.fillText('/ 100',72+ctx.measureText(String(result.score)).width+190,640);
  var y=730;
- ctx.font='500 36px system-ui, sans-serif';
+ ctx.font='500 36px "Fraunces", Georgia, serif';
  result.parts.forEach(function(p){
   ctx.fillStyle='#d4d4d4';ctx.fillText(p.label,72,y);
   ctx.fillStyle='#a78bfa';ctx.textAlign='right';
   ctx.fillText('+'+p.points,W-72,y);ctx.textAlign='left';y+=58;
  });
- ctx.fillStyle='#fff';ctx.font='700 40px system-ui, sans-serif';
+ ctx.fillStyle='#fff';ctx.font='600 40px "Fraunces", Georgia, serif';
  ctx.fillText('Streak: '+result.streak+(result.streak===1?' day':' days'),72,y+36);
- ctx.fillStyle='#fff';ctx.font='600 38px system-ui, sans-serif';
+ ctx.fillStyle='#fff';ctx.font='600 38px "Fraunces", Georgia, serif';
  wrapLines(ctx,SHARE_LINE,W-144,2).forEach(function(l,i){
   ctx.fillText(l,72,H-150+i*48)});
- ctx.fillStyle='#a3a3a3';ctx.font='700 36px system-ui, sans-serif';
+ ctx.fillStyle='#a3a3a3';ctx.font='600 36px "Fraunces", Georgia, serif';
  ctx.fillText('askluna.vercel.app',72,H-56);
  return new Promise(function(res){canvas.toBlob(res,'image/png')});
 }
@@ -15917,7 +15920,7 @@ try{window.__lunaSendfix2Test={dispatch:dispatch,toast:toast,busy:busy}}catch(e)
 :root{--five-violet:#a78bfa;--five-violet-soft:#c4b5fd;
  --five-ink:#eceaf2;--five-mut:#a49fb3;
  --five-line:rgba(167,139,250,.28);--five-surface:#0c0c11;
- --five-serif:Georgia,"Times New Roman",Times,serif}
+ --five-serif:"Fraunces",Georgia,"Times New Roman",Times,serif}
 /* 1 — recognisable, classy: letterspaced wordmark + quiet moon */
 .brand h1{letter-spacing:.34em;text-transform:uppercase;font-size:19px;
  font-weight:600;line-height:1.1;color:var(--five-ink)}
@@ -16177,6 +16180,13 @@ function loadLogo(){
   });
 }
 async function makeCard(ex,story){
+  /* Fraunces for the card if it has loaded; never wait long, never fail. */
+  try{
+    if(document.fonts&&document.fonts.ready){
+      await Promise.race([document.fonts.ready,
+        new Promise(function(r){setTimeout(r,1200)})]);
+    }
+  }catch(e){}
   var W=1080,H=story?1920:1350,M=96;
   var canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
   var ctx=canvas.getContext('2d');
@@ -16195,18 +16205,18 @@ async function makeCard(ex,story){
     ctx.strokeStyle='rgba(167,139,250,.4)';ctx.lineWidth=2;
     rr(ctx,M,M,104,104,26);ctx.stroke();}
   else moon(ctx,M+52,M+52,44);
-  ctx.fillStyle='#eceaf2';ctx.font='600 54px system-ui, sans-serif';
+  ctx.fillStyle='#eceaf2';ctx.font='600 54px "Fraunces", Georgia, serif';
   ctx.fillText('L U N A',M+142,M+62);
   moon(ctx,M+142+ctx.measureText('L U N A').width+44,M+42,20);
-  ctx.fillStyle='#a78bfa';ctx.font='600 25px system-ui, sans-serif';
+  ctx.fillStyle='#a78bfa';ctx.font='600 25px "Fraunces", Georgia, serif';
   ctx.fillText('H O N E S T ,   N O T   P O L I T E .',M+144,M+108);
   var y=M+196;
   ctx.fillStyle='rgba(167,139,250,.35)';ctx.fillRect(M,y,W-M*2,1);y+=72;
   var footY=H-(story?300:238);
   function label(t){ctx.fillStyle='#a49fb3';
-    ctx.font='600 24px system-ui, sans-serif';ctx.fillText(t,M,y);y+=54}
+    ctx.font='600 24px "Fraunces", Georgia, serif';ctx.fillText(t,M,y);y+=54}
   function serif(text,size,maxLines,italic){
-    ctx.font=(italic?'italic ':'')+'400 '+size+'px Georgia, "Times New Roman", serif';
+    ctx.font=(italic?'italic ':'')+'400 '+size+'px "Fraunces", Georgia, serif';
     var lines=wrapLines(ctx,text,W-M*2,maxLines);
     ctx.fillStyle='#eceaf2';
     lines.forEach(function(l){ctx.fillText(l,M,y);y+=Math.round(size*1.32)});
@@ -16215,7 +16225,7 @@ async function makeCard(ex,story){
   if(ex.user){label('Y O U   S A I D');serif('“'+ex.user+'”',42,3,true);y+=26}
   if(ex.badge){
     var badge=ex.badge+(ex.suspicion?'  ·  '+ex.suspicion+'%':'');
-    ctx.font='600 27px system-ui, sans-serif';
+    ctx.font='600 27px "Fraunces", Georgia, serif';
     var bw=ctx.measureText(badge).width+84;
     ctx.strokeStyle=ex.badge==='CHECKS OUT'?'rgba(110,231,168,.55)'
       :'rgba(167,139,250,.55)';ctx.lineWidth=2;
@@ -16238,12 +16248,12 @@ async function makeCard(ex,story){
   serif(ex.reply||'Honest, not polite. Ask me anything.',qSize,
     Math.max(2,Math.min(story?10:6,room)),false);
   ctx.fillStyle='rgba(167,139,250,.35)';ctx.fillRect(M,footY-56,W-M*2,1);
-  ctx.fillStyle='#eceaf2';ctx.font='italic 400 42px Georgia, "Times New Roman", serif';
+  ctx.fillStyle='#eceaf2';ctx.font='italic 400 42px "Fraunces", Georgia, serif';
   wrapLines(ctx,SHARE_LINE,W-M*2,2).forEach(function(l,i){
     ctx.fillText(l,M,footY+i*56)});
-  ctx.fillStyle='#c4b5fd';ctx.font='600 36px system-ui, sans-serif';
+  ctx.fillStyle='#c4b5fd';ctx.font='600 36px "Fraunces", Georgia, serif';
   ctx.fillText('askluna.vercel.app',M,H-92);
-  ctx.fillStyle='#a49fb3';ctx.font='500 28px system-ui, sans-serif';
+  ctx.fillStyle='#a49fb3';ctx.font='500 28px "Fraunces", Georgia, serif';
   ctx.textAlign='right';ctx.fillText('Free · No sign-up',W-M,H-92);
   ctx.textAlign='left';
   var blob=await new Promise(function(r){
@@ -16387,5 +16397,29 @@ try{window.__lunaFiveTest={makeCard:makeCard,wrapLines:wrapLines,
 })();
 </script>
 
+<style id="luna-fraunces-css">
+/* Luna Fraunces (vex-v42): Fraunces everywhere, Georgia fallback.
+   Loaded non-blocking with display=swap — if Google Fonts is offline
+   or blocked, Georgia/serif renders instantly and nothing waits.
+   Code stays monospace for readability. */
+:root{--luna-font:"Fraunces",Georgia,"Times New Roman",Times,serif;
+ --luna-mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+html,body{font-family:var(--luna-font)!important}
+body{font-size:16.5px;line-height:1.6}
+button,input,textarea,select,option,label{font-family:var(--luna-font)!important}
+/* every surface inherits Fraunces unless it is code (below) */
+#sidebar,#sidebar *,header,header *,main,main *,
+.five-modal,.five-modal *,[role="dialog"],[role="dialog"] *,
+#fiveQuick,#fiveQuick *,#lunaOnboard,#lunaOnboard *,
+.splash,.splash *,#splash,#splash *{font-family:var(--luna-font)!important}
+/* chat readability: serif needs a touch more size + air on phones */
+.msg{font-size:16.5px;line-height:1.72}
+#input{font-size:16.5px;line-height:1.5}
+#input::placeholder{font-family:var(--luna-font)!important;font-style:italic}
+h1,h2,h3,h4{font-family:var(--luna-font)!important}
+/* code / mono stays mono */
+code,pre,kbd,samp,.code-block,.code-block *, .code-output,
+.phase2-panel textarea{font-family:var(--luna-mono)!important}
+</style>
 </body>
 </html>
