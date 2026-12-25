@@ -10759,7 +10759,7 @@ function exchangeForMsg(msg){
   if(msg){
     fallback.reply=esc(msg.innerText||msg.textContent)
       .replace(/CHECKS OUT|NOT BUYING IT[^A-Z]*|CAUGHT YOU/g,'')
-      .replace(/Listen|Copy|Regenerate|Report|Share card|Try again/g,'')
+      .replace(/Voice unavailable|Listen|Edit|Branch|Copy|Regenerate|Report|Share card|Try again/g,'')
       .replace(/\s+/g,' ').trim().slice(0,600);
   }
   return fallback;
@@ -16262,6 +16262,18 @@ async function makeCard(ex,story){
   if(!blob)throw new Error('canvas export failed');
   return blob;
 }
+function cleanMsgText(node){
+  if(!node)return'';
+  try{
+    var c=node.cloneNode(true);
+    c.querySelectorAll('button,.speak-row,.msg-actions,.thumb-btn,script,style,[hidden]').forEach(function(el){el.remove()});
+    var t=(c.innerText||c.textContent||'').replace(/\s+/g,' ').trim();
+    /* belt: strip any trailing action-label sequence that slipped through */
+    var ui=/(?:\s*(?:Voice unavailable|Listen|Edit|Branch|Copy|Regenerate|Report|Share card|Try again|Good reply|Bad reply))+$/i;
+    while(ui.test(t))t=t.replace(ui,'').trim();
+    return t;
+  }catch(e){return''}
+}
 function exchangeFromMsg(msg){
   var ex={user:'',reply:'',badge:'',suspicion:0};
   try{
@@ -16269,15 +16281,14 @@ function exchangeFromMsg(msg){
     var idx=nodes.indexOf(msg);
     for(var i=idx-1;i>=0;i--){
       if(nodes[i].classList.contains('user')){
-        ex.user=(nodes[i].innerText||'').trim().slice(0,300);break;
+        ex.user=cleanMsgText(nodes[i]).slice(0,300);break;
       }
     }
-    var text=(msg.innerText||msg.textContent||'').trim();
-    var m=text.match(/(CHECKS OUT|NOT BUYING IT|CAUGHT YOU)(?:\s*·\s*suspicion\s*(\d+)%?)?/i);
+    var raw=(msg.innerText||msg.textContent||'').trim();
+    var m=raw.match(/(CHECKS OUT|NOT BUYING IT|CAUGHT YOU)(?:\s*·\s*suspicion\s*(\d+)%?)?/i);
     if(m){ex.badge=m[1].toUpperCase();ex.suspicion=Number(m[2])||0}
-    ex.reply=text
+    ex.reply=cleanMsgText(msg)
       .replace(/(CHECKS OUT|NOT BUYING IT|CAUGHT YOU)(\s*·\s*suspicion\s*\d+%?)?/gi,'')
-      .replace(/\b(Listen|Copy|Regenerate|Report|Share card|Branch|Try again)\b/g,'')
       .replace(/\s+/g,' ').trim().slice(0,700);
   }catch(e){}
   return ex;
@@ -16466,5 +16477,15 @@ try{window.__lunaSidebarCleanTest={resetFilter:resetFilter,
  removeFolderUi:removeFolderUi,filterKeys:FILTER_KEYS.slice()}}catch(e){}
 })();
 </script>
+<style id="luna-sharefix-css">
+/* Luna sharefix (vex-v44): reply action row wraps on phones so
+   Share card is reachable by touch; no button sits off-screen. */
+.msg{max-width:100%;box-sizing:border-box}
+.speak-row,.msg-actions{display:flex;flex-wrap:wrap!important;align-items:center;
+ gap:6px;max-width:100%;overflow:visible}
+.speak-row>* ,.msg-actions>*{flex:0 1 auto;min-height:44px}
+.msg-action-btn,.speak-btn,.thumb-btn{min-height:44px}
+.upg-share-btn{white-space:nowrap}
+</style>
 </body>
 </html>
