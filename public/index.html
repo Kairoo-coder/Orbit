@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400;1,9..144,500;1,9..144,600&display=swap" rel="stylesheet">
 <link rel="canonical" href="https://askluna.vercel.app/">
-<link rel="manifest" href="/manifest.webmanifest?v=hero1">
+<link rel="manifest" href="/manifest.webmanifest?v=shortcuts1">
 <link rel="apple-touch-icon" sizes="180x180" href="/luna-hero-apple-touch.png">
 <meta name="application-name" content="Luna">
 <meta name="mobile-web-app-capable" content="yes">
@@ -16487,5 +16487,49 @@ try{window.__lunaSidebarCleanTest={resetFilter:resetFilter,
 .msg-action-btn,.speak-btn,.thumb-btn{min-height:44px}
 .upg-share-btn{white-space:nowrap}
 </style>
+
+<script id="luna-shortcuts-js">
+/* Luna app shortcuts (vex-v45): Android long-press Study / Work / Group.
+   Deep links: /?shortcut=study#study, /?shortcut=work#work, /?shortcut=group
+   (also accepts ?character=group). Isolated + fail-safe: any error here
+   must never affect chat/send. */
+(function(){
+  try{
+    var q=new URLSearchParams(location.search||'');
+    var target=(q.get('shortcut')||'').toLowerCase();
+    if(!target && (q.get('character')||'').toLowerCase()==='group') target='group';
+    if(['study','work','group'].indexOf(target)<0) return;
+    var done=false, tries=0;
+    function act(){
+      if(done) return;
+      tries++;
+      try{
+        if(target==='study'||target==='work'){
+          var page=document.getElementById('cleanui-'+target+'-page');
+          if(page && !page.hidden){ done=true; return; }
+          var btn=document.getElementById(target==='study'?'cleanuiStudyBtn':'cleanuiWorkBtn');
+          if(btn){ btn.click(); }
+          page=document.getElementById('cleanui-'+target+'-page');
+          if(page && !page.hidden) done=true;
+        }else{ /* group */
+          var cur=(document.documentElement.dataset&&document.documentElement.dataset.character)||'';
+          if(cur==='group'){ done=true; return; }
+          var gb=document.querySelector('.character-btn[data-character="group"]');
+          if(gb){ gb.click(); }
+          else if(typeof switchCharacter==='function'){ switchCharacter('group'); }
+          cur=(document.documentElement.dataset&&document.documentElement.dataset.character)||'';
+          /* switchCharacter persists + reloads into Group; either signal = done */
+          var stored=''; try{stored=localStorage.getItem('luna-ezra-character')||''}catch(e){}
+          if(cur==='group'||stored==='group') done=true;
+        }
+      }catch(e){}
+      if(!done && tries<8) setTimeout(act, 400);
+    }
+    if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',function(){setTimeout(act,50)});
+    else setTimeout(act,50);
+    try{window.__lunaShortcutsTest={target:target,isDone:function(){return done}}}catch(e){}
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
