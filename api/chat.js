@@ -139,6 +139,7 @@ function sanitizePersonalityCustom(v) {
     .trim()
     .slice(0, 240);
 }
+function sanitizeHomeworkAnswers(raw) { return raw === true; }
 // Past-chat recall snippets retrieved on-device; capped hard here too.
 function sanitizeRecallContext(list) {
   if (!Array.isArray(list)) return [];
@@ -190,7 +191,7 @@ module.exports = async (req, res) => {
   }
 
   try {
-    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, toneMode, personalityCustom, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
+    const { messages, now, memory, image, pdfContext, videoContext, live, persona, character, recallContext, gmailContext, calendarContext, gmailError, calendarError, spotifyContext, youtubeContext, robloxContext, spotifyError, youtubeError, robloxError, voiceTone, deepResearch, imageEdit, fileContext, memoryPaused, agentContext, dailyBrief, uniqueMode, toneMode, homeworkAnswers, personalityCustom, pushSubscription, pushNotifyReply, pushReplyTag } = req.body || {};
     if (!Array.isArray(messages) || messages.length === 0) {
       return res.status(400).json({ error: "No messages sent." });
     }
@@ -261,6 +262,7 @@ module.exports = async (req, res) => {
       live: live === true,
       persona: sanitizePersona(persona),
       toneMode: sanitizeToneMode(toneMode),
+      homeworkAnswers: sanitizeHomeworkAnswers(homeworkAnswers),
       personalityCustom: sanitizePersonalityCustom(personalityCustom),
       character: sanitizeCharacter(character),
       recallContext: sanitizeRecallContext(recallContext),
@@ -345,6 +347,7 @@ module.exports.sanitizeGmailContext = sanitizeGmailContext;
 module.exports.sanitizeCalendarContext = sanitizeCalendarContext;
 module.exports.sanitizePersona = sanitizePersona;
 module.exports.sanitizeToneMode = sanitizeToneMode;
+module.exports.sanitizeHomeworkAnswers = sanitizeHomeworkAnswers;
 module.exports.sanitizePersonalityCustom = sanitizePersonalityCustom;
 module.exports.sanitizeCharacter = sanitizeCharacter;
 module.exports.sanitizeRecallContext = sanitizeRecallContext;

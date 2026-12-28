@@ -6847,7 +6847,7 @@ async function send(text){
           new Promise(r=>setTimeout(r, 800))]);
     }catch(e){}
     const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:String(m.text||'').slice(0,1600), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, toneMode:(localStorage.getItem('luna-tone-mode')==='genz'?'genz':'normal'), character: vexCharacter, recallContext: recallSnippets(text), gmailContext:null, calendarContext:null, gmailError:false, calendarError:false, spotifyContext:null, youtubeContext:null, robloxContext:null, spotifyError:false, youtubeError:false, robloxError:false, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
+      body:JSON.stringify({messages:history.slice(-20).map(m=>({role:m.role, text:String(m.text||'').slice(0,1600), document:cleanDoc(m.document), widget:cleanWidgetClient(m.widget), extraMessages:[], ...cleanUniqueClient(m)})), uniqueMode, now:new Date().toString(), memory: memoryPaused ? [] : memory.slice(-24).map(f=>String(f).slice(0,160)), memoryPaused, deepResearch, imageEdit, fileContext: fileCtx, image: img ? {mimeType:img.mimeType, data:img.data} : null, pdfContext: pdf ? {name:pdf.name, pages:pdf.pages, text:String(pdf.text||'').slice(0,12000), truncated:pdf.truncated} : null, videoContext: video ? {name:video.name, duration:video.duration, frames:video.frames.map(f=>({mimeType:f.mimeType,data:f.data,at:f.at}))} : null, live: liveActive, persona: vexPersona, toneMode:(localStorage.getItem('luna-tone-mode')==='genz'?'genz':'normal'), homeworkAnswers:(function(){try{return localStorage.getItem('luna-homework-answers')==='on'}catch(e){return false}})(), character: vexCharacter, recallContext: recallSnippets(text), gmailContext:null, calendarContext:null, gmailError:false, calendarError:false, spotifyContext:null, youtubeContext:null, robloxContext:null, spotifyError:false, youtubeError:false, robloxError:false, voiceTone, agentContext: agentContextForServer(askDailyBrief), dailyBrief: askDailyBrief, pushSubscription: notificationsEnabled ? pushSubscriptionJson : null, pushNotifyReply: !!(notificationsEnabled && pushSubscriptionJson && !liveActive), pushReplyTag: lastPushReplyTag})});
     const data=await res.json(); t.remove();
     if(!res.ok) throw new Error((data.error||'Something broke')+(data.code&&!String(data.error||'').includes(data.code)?' ('+data.code+')':''));
     if(!data.id) data.id = makeMessageId();   // stable key for 👍/👎
@@ -9242,6 +9242,24 @@ document.addEventListener('keydown',e=>{
     if(persona&&persona.after){persona.after(label,btn,note)}else{settings.prepend(note);settings.prepend(btn);settings.prepend(label)}
     paintTone();
 
+    var hwLabel=document.createElement('div');hwLabel.className='clean-sublabel';hwLabel.textContent='Homework';
+    var hwBtn=document.createElement('button');hwBtn.type='button';hwBtn.className='side-btn';hwBtn.id='homeworkAnswersBtn';
+    hwBtn.setAttribute('aria-pressed','false');
+    hwBtn.innerHTML='<span class="btn-label">Direct homework answers</span><span class="btn-meta">Off</span>';
+    hwBtn.title='Off: Luna teaches and stops before the final answer. On: Luna gives straight direct answers.';
+    function paintHomework(){
+      var on=lsGet('luna-homework-answers')==='on';
+      hwBtn.setAttribute('aria-pressed',on?'true':'false');
+      var meta=hwBtn.querySelector('.btn-meta'); if(meta)meta.textContent=on?'On':'Off';
+    }
+    hwBtn.addEventListener('click',function(){
+      lsSet('luna-homework-answers',lsGet('luna-homework-answers')==='on'?'off':'on');paintHomework();try{track('homework_answers_toggled')}catch(e){}
+    });
+    var hwNote=document.createElement('div');hwNote.className='explode-note';
+    hwNote.textContent='Off (default): Luna teaches the method and stops before the final answer. On: she gives straight, direct homework answers with brief working.';
+    note.after(hwLabel,hwBtn,hwNote);
+    paintHomework();
+
     var safetyLabel=document.createElement('div');safetyLabel.className='clean-sublabel';safetyLabel.textContent='Safety & account';
     var reportBtn=document.createElement('button');reportBtn.type='button';reportBtn.className='side-btn';reportBtn.id='reportSafetyBtn';
     reportBtn.innerHTML='<span class="btn-label">Report a reply</span><span class="btn-meta">Safety</span>';
@@ -10208,7 +10226,7 @@ var ICONS={
 function icon(n){return '<svg class="ui-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+ICONS[n]+'</svg>'}
 /* Buttons that toggle a panel/toggle inside the page: keep the page open. */
 var KEEP_OPEN={memoryBtn:1,studyBtn:1,deepResearchSide:1,voiceStudioBtn:1,themeBtn:1,
- autoSpeakBtn:1,idleFollowBtn:1,notificationsBtn:1,genzToneBtn:1,aboutBtn:1,shareBtn:1};
+ autoSpeakBtn:1,idleFollowBtn:1,notificationsBtn:1,genzToneBtn:1,homeworkAnswersBtn:1,aboutBtn:1,shareBtn:1};
 var pages={},lastFocus=null,current=null;
 function makePage(key,title,sub){
  var page=document.createElement('section');
