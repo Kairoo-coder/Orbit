@@ -12147,6 +12147,15 @@ body:has(#premiumHome) #greet,body:has(#premiumHome) #chips,body:has(#premiumHom
 .prem-home h2{font-size:clamp(30px,6vw,46px);line-height:1.08;letter-spacing:-.035em;text-align:center;margin:0 0 10px;color:var(--ink)}
 .prem-home h2 em{font-style:normal;background:linear-gradient(90deg,var(--prem-violet),var(--prem-pink),var(--prem-blue));-webkit-background-clip:text;background-clip:text;color:transparent}
 .prem-sub{text-align:center;color:var(--mut);font-size:15.5px;margin:0 auto 24px;max-width:560px;line-height:1.55}
+/* vex-v47 sample exchange: personality proof, student-first */
+.luna-sample{max-width:560px;margin:0 auto 22px;text-align:left;border:1px solid var(--line);border-radius:20px;padding:16px 18px;background:rgba(167,139,250,.05)}
+.luna-sample .ls-you{margin:0 0 12px auto;width:fit-content;max-width:88%;background:#232323;color:#f5f2ec;border-radius:18px 18px 6px 18px;padding:10px 14px;font-size:15px;line-height:1.45}
+html[data-theme="light"] .luna-sample .ls-you{background:#ece7df;color:#171717}
+.luna-sample .ls-badge{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.12em;color:#c4b5fd;border:1px solid rgba(167,139,250,.45);border-radius:999px;padding:3px 9px;margin-bottom:8px}
+html[data-theme="light"] .luna-sample .ls-badge{color:#6d28d9}
+.luna-sample .ls-luna{margin:0;color:var(--ink);font-size:15.5px;line-height:1.55}
+.luna-sample .ls-luna b{color:#c4b5fd;font-weight:600}
+html[data-theme="light"] .luna-sample .ls-luna b{color:#6d28d9}
 .prem-ask{display:flex;gap:10px;align-items:flex-end;border:1px solid var(--line);border-radius:24px;background:var(--pro-card,#111);padding:12px;box-shadow:0 18px 50px rgba(0,0,0,.35);transition:border-color .2s,box-shadow .2s}
 .prem-ask:focus-within{border-color:var(--prem-violet);box-shadow:0 0 0 3px rgba(139,92,246,.22),0 18px 50px rgba(0,0,0,.35)}
 .prem-ask textarea{flex:1;min-width:0;border:0;outline:0;background:transparent;color:var(--ink);font:inherit;font-size:16.5px;line-height:1.45;resize:none;padding:8px 6px;max-height:140px}
@@ -12344,8 +12353,8 @@ var SHORTCUTS=[
  {id:'viralAgentBtn',icon:'agent',label:'Agent Mode',meta:'Give a goal, Luna works the steps'},
  {id:'cleanuiFeaturesBtn',icon:'grid',label:'All Features',meta:'Every tool in one place'}
 ];
-var PROMPTS=['Help me study this topic','Make a plan for my week',
- 'Write a professional email','Explain this like I am 5'];
+var PROMPTS=['Help me study this topic','Quiz me before my exam',
+ 'Make my revision plan','Explain this like I am 5'];
 function personCard(c,name,role,traits,img){
   var current=character()===c;
   return '<article class="prem-person '+c+'"><div class="prem-person-top">'+
@@ -12373,8 +12382,15 @@ function buildHome(){
   home.innerHTML=
    '<p class="prem-eyebrow">Luna Command Center</p>'+
    '<h2>'+greetingFor(new Date().getHours())+'.<br>Ask <em>'+name+'</em> anything.</h2>'+
-   '<p class="prem-sub">The AI that knows when you are lying — honest answers, '+
-   'study and work tools that actually help. Free to try, no sign-up needed.</p>'+
+   '<p class="prem-sub">Built for students first: the AI that knows when you are lying. '+
+   'Homework taught step by step, flashcards and exam plans — honest, not polite. '+
+   'Free to try, no sign-up needed.</p>'+
+   '<div class="luna-sample" aria-label="Example Luna exchange">'+
+   '<p class="ls-you">I studied all evening, I swear. Just give me the answers — I\'m ready.</p>'+
+   '<span class="ls-badge">NOT BUYING IT · suspicion 87%</span>'+
+   '<p class="ls-luna"><b>Luna:</b> “All evening,” but you asked me for a game at 8. Nice try. '+
+   'Show me question one — I\'ll teach it properly, then you do the last step.</p></div>'+
+   
    '<div class="prem-ask"><textarea id="premiumAsk" rows="2" maxlength="4000" '+
    'placeholder="Message '+name+'…  e.g. Make me a study plan for Friday" '+
    'aria-label="Message '+name+'"></textarea>'+
@@ -13529,8 +13545,14 @@ function build(){
    'onerror="this.src=\'/luna.png\'">'+
    '<p class="sf-eyebrow">Luna</p>'+
    '<h2>Honest, <em>not polite.</em></h2>'+
-   '<p class="sf-sub">The AI that knows when you are lying. Ask anything — '+
-   'you will get the truth, study help that actually teaches, and no flattery.</p>'+
+   '<p class="sf-sub">Built for students first: the AI that knows when you are lying. '+
+   'Homework taught step by step, flashcards and exam plans — and no flattery.</p>'+
+   '<div class="luna-sample" aria-label="Example Luna exchange">'+
+   '<p class="ls-you">I studied all evening, I swear. Just give me the answers — I\'m ready.</p>'+
+   '<span class="ls-badge">NOT BUYING IT · suspicion 87%</span>'+
+   '<p class="ls-luna"><b>Luna:</b> “All evening,” but you asked me for a game at 8. Nice try. '+
+   'Show me question one — I\'ll teach it properly, then you do the last step.</p></div>'+
+   
    '<div class="sf-ask"><textarea id="simpleFirstAsk" rows="2" maxlength="4000" '+
    'placeholder="Message '+name+'…  e.g. I will start tomorrow, honest" '+
    'aria-label="Message '+name+'"></textarea>'+
